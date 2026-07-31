@@ -10,30 +10,10 @@ from risk_rth.evaluation.metrics import summarize_results
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
-from risk_rth.planning.policies import (
-    DeterministicEnergyPolicy,
-    DistanceBasedPolicy,
-    FixedBatteryThresholdPolicy,
-    RiskAwareMonteCarloPolicy,
-)
+from risk_rth.planning.factory import build_policy
 from risk_rth.simulation.simulator import MissionSimulator2D, SimulatorConfig
-from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
 from risk_rth.utils.config import load_yaml
 from risk_rth.visualization.plots import plot_timeseries, plot_trajectory, plot_wind_timeseries
-
-
-def build_policy(name: str, cfg: dict):
-    """Build an RTH policy from YAML configuration."""
-    if name == "fixed_battery_threshold":
-        return FixedBatteryThresholdPolicy(threshold_soc=float(cfg.get("threshold_soc", 0.25)))
-    if name == "distance_based_rth":
-        return DistanceBasedPolicy(max_distance_m=float(cfg.get("max_distance_m", 350.0)))
-    if name == "deterministic_energy_estimate":
-        return DeterministicEnergyPolicy()
-    if name == "risk_aware_mc":
-        estimator = MonteCarloRiskEstimator(n_samples=int(cfg.get("mc_samples", 512)))
-        return RiskAwareMonteCarloPolicy(tau=float(cfg.get("tau", 0.95)), estimator=estimator)
-    raise ValueError(f"Unknown policy: {name}")
 
 
 def main() -> None:
