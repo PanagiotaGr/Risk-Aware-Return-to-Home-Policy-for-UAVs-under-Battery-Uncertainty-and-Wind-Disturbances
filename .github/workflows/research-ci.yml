@@ -31,17 +31,14 @@ jobs:
       - name: Experiment smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/run_experiment.py --config configs/experiments/nominal.yaml --output-dir results/ci-smoke
-      - name: Evaluation analyzer smoke test
+      - name: Paired benchmark and analysis smoke test
         if: matrix.python-version == '3.10'
         run: |
-          cat > /tmp/trials.csv <<'CSV'
-          scenario,seed,policy,success,unsafe_failure,early_return,remaining_soc,distance_completed_m,predicted_safe_probability
-          nominal,1,risk_aware_mc,true,false,true,0.22,400,0.92
-          nominal,1,fixed_battery_threshold,true,false,true,0.18,430,
-          nominal,2,risk_aware_mc,false,true,false,0.00,520,0.35
-          nominal,2,fixed_battery_threshold,false,true,false,0.00,550,
-          CSV
-          python scripts/analyze_policy_results.py --input /tmp/trials.csv --output-dir results/analysis-smoke
+          python scripts/run_policy_benchmark.py \
+            --config configs/experiments/nominal.yaml \
+            --trials 2 \
+            --output-dir results/benchmark-smoke \
+            --analyze
       - name: Demo GIF smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/make_demo_gif.py
@@ -52,4 +49,4 @@ jobs:
           name: research-smoke-evidence
           path: |
             results/ci-smoke
-            results/analysis-smoke
+            results/benchmark-smoke
