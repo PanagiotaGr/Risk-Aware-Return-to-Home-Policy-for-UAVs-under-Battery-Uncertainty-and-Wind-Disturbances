@@ -18,9 +18,9 @@ from risk_rth.evaluation.benchmark import TrialRecord, make_trial_record
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
+from risk_rth.planning.factory import build_policy
 from risk_rth.simulation.simulator import MissionSimulator2D, SimulatorConfig
 from risk_rth.utils.config import load_yaml
-from scripts.run_experiment import build_policy
 
 DEFAULT_POLICIES = (
     "fixed_battery_threshold",
@@ -79,7 +79,9 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", action="append", required=True, help="Repeat for each YAML scenario")
+    parser.add_argument(
+        "--config", action="append", required=True, help="Repeat for each YAML scenario"
+    )
     parser.add_argument("--output-dir", default="results/benchmark")
     parser.add_argument("--trials", type=int, help="Override trials per scenario")
     parser.add_argument("--policy", action="append", dest="policies", help="Repeat to select policies")
