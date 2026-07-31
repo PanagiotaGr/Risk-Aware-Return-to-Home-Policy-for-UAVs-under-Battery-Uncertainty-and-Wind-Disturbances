@@ -35,6 +35,12 @@ def _as_bool(value: str) -> bool:
     raise ValueError(f"Invalid boolean value: {value!r}")
 
 
+def _pairing_key(row: dict[str, str]) -> tuple[str, int]:
+    """Return the scenario-seed key used for paired policy comparisons."""
+
+    return row["scenario"], int(row["seed"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="Long-form trial CSV")
@@ -101,9 +107,12 @@ def main() -> None:
             }
         report["policies"][policy] = policy_report
 
-    key = lambda row: (row["scenario"], int(row["seed"]))
-    candidate = {key(row): row for row in by_policy.get(args.candidate, [])}
-    baseline = {key(row): row for row in by_policy.get(args.baseline, [])}
+    candidate = {
+        _pairing_key(row): row for row in by_policy.get(args.candidate, [])
+    }
+    baseline = {
+        _pairing_key(row): row for row in by_policy.get(args.baseline, [])
+    }
     common = sorted(candidate.keys() & baseline.keys())
     if common:
         report["paired_comparison"] = {
