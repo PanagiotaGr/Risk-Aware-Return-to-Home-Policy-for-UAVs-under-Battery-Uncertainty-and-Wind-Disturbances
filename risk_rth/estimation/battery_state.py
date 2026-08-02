@@ -28,8 +28,8 @@ class BatteryBelief:
 
     @property
     def usable_energy_mean_wh(self) -> float:
-        return max(0.0, self.mean_soc) * max(0.0, self.health_mean) * max(
-            0.0, self.capacity_wh_mean
+        return (
+            max(0.0, self.mean_soc) * max(0.0, self.health_mean) * max(0.0, self.capacity_wh_mean)
         )
 
     @property
@@ -86,9 +86,7 @@ class BayesianBatteryEstimator:
     def predict(self, energy_used_wh: float, dt_s: float) -> BatteryBelief:
         if energy_used_wh < 0 or dt_s < 0:
             raise ValueError("energy_used_wh and dt_s must be non-negative")
-        effective_capacity = max(
-            self._belief.capacity_wh_mean * self._belief.health_mean, 1e-9
-        )
+        effective_capacity = max(self._belief.capacity_wh_mean * self._belief.health_mean, 1e-9)
         predicted_soc = np.clip(
             self._belief.mean_soc - energy_used_wh / effective_capacity, 0.0, 1.0
         )
@@ -112,8 +110,12 @@ class BayesianBatteryEstimator:
         )
         return self._belief
 
-    def update(self, observed_soc: float, measurement_variance: float | None = None) -> BatteryBelief:
-        variance = self.measurement_variance if measurement_variance is None else measurement_variance
+    def update(
+        self, observed_soc: float, measurement_variance: float | None = None
+    ) -> BatteryBelief:
+        variance = (
+            self.measurement_variance if measurement_variance is None else measurement_variance
+        )
         if variance <= 0:
             raise ValueError("measurement variance must be positive")
         prior_var = self._belief.variance_soc

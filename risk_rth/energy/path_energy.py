@@ -55,7 +55,11 @@ class PathEnergyModel:
             uy = dy / horizontal_distance if horizontal_distance else 0.0
             along_wind = wind_x * ux + wind_y * uy
             required_airspeed = max(0.1, commanded_ground_speed_m_s - along_wind)
-            segment_time_s = horizontal_distance / commanded_ground_speed_m_s if horizontal_distance else abs(dz) / 1.0
+            segment_time_s = (
+                horizontal_distance / commanded_ground_speed_m_s
+                if horizontal_distance
+                else abs(dz) / 1.0
+            )
             climb_rate = dz / max(segment_time_s, 1e-9)
             power = self.power_model.estimate(
                 airspeed_m_s=required_airspeed,

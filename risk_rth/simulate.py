@@ -3,7 +3,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import atan2, cos, sin
 
-from .models import EnergyModel, UAVState, Uncertainty, estimate_safe_return_probability, should_trigger_rth
+from .models import (
+    EnergyModel,
+    UAVState,
+    Uncertainty,
+    estimate_safe_return_probability,
+    should_trigger_rth,
+)
 
 
 @dataclass(frozen=True)
@@ -34,7 +40,9 @@ def run_mission(
     mode = "MISSION"
 
     for step in range(max_steps):
-        p_safe = estimate_safe_return_probability(state, uncertainty, model, samples=samples, seed=seed + step)
+        p_safe = estimate_safe_return_probability(
+            state, uncertainty, model, samples=samples, seed=seed + step
+        )
         if mode == "MISSION" and should_trigger_rth(p_safe, threshold):
             mode = "RTH"
         results.append(StepResult(step, state.x_m, state.y_m, state.soc_wh, p_safe, mode))
@@ -63,6 +71,8 @@ def run_mission(
                 mode=mode,
             )
             if state.soc_wh <= 0.0:
-                results.append(StepResult(step + 1, state.x_m, state.y_m, state.soc_wh, 0.0, "FAILED"))
+                results.append(
+                    StepResult(step + 1, state.x_m, state.y_m, state.soc_wh, 0.0, "FAILED")
+                )
                 break
     return results

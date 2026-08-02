@@ -13,7 +13,6 @@ from pathlib import Path
 
 from risk_rth.visualization.plots import plot_policy_comparison
 
-
 DEFAULT_CONFIGS = [
     "configs/experiments/nominal.yaml",
     "configs/experiments/low_battery_uncertainty.yaml",
@@ -39,7 +38,14 @@ def main() -> None:
     generated_metrics: list[Path] = []
     for config in DEFAULT_CONFIGS:
         subprocess.run(
-            [args.python, "scripts/run_experiment.py", "--config", config, "--output-dir", str(output_dir)],
+            [
+                args.python,
+                "scripts/run_experiment.py",
+                "--config",
+                config,
+                "--output-dir",
+                str(output_dir),
+            ],
             check=True,
         )
 
@@ -47,7 +53,9 @@ def main() -> None:
         generated_metrics.append(metrics)
 
     if generated_metrics:
-        plot_policy_comparison(generated_metrics, output_dir / "figures" / "scenario_comparison.png")
+        plot_policy_comparison(
+            generated_metrics, output_dir / "figures" / "scenario_comparison.png"
+        )
 
 
 if __name__ == "__main__":

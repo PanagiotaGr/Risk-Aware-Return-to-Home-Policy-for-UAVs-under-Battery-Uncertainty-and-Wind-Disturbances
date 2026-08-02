@@ -57,9 +57,7 @@ class MultirotorPowerModel:
     @property
     def hover_induced_power_w(self) -> float:
         thrust_n = self.mass_kg * self.gravity_m_s2
-        ideal = thrust_n ** 1.5 / math.sqrt(
-            2.0 * self.air_density_kg_m3 * self.rotor_disk_area_m2
-        )
+        ideal = thrust_n**1.5 / math.sqrt(2.0 * self.air_density_kg_m3 * self.rotor_disk_area_m2)
         return ideal / self.drivetrain_efficiency
 
     def estimate(
@@ -71,7 +69,7 @@ class MultirotorPowerModel:
     ) -> PowerBreakdown:
         if airspeed_m_s < 0 or payload_multiplier <= 0 or safety_factor < 1:
             raise ValueError("invalid speed, payload multiplier, or safety factor")
-        induced = self.hover_induced_power_w * payload_multiplier ** 1.5
+        induced = self.hover_induced_power_w * payload_multiplier**1.5
         profile = self.profile_power_w * (1.0 + 0.015 * airspeed_m_s**2)
         parasitic = (
             0.5
@@ -81,7 +79,11 @@ class MultirotorPowerModel:
             * airspeed_m_s**3
         )
         potential = self.mass_kg * payload_multiplier * self.gravity_m_s2 * climb_rate_m_s
-        climb = potential / self.drivetrain_efficiency if potential >= 0 else potential * self.descent_recovery_factor
+        climb = (
+            potential / self.drivetrain_efficiency
+            if potential >= 0
+            else potential * self.descent_recovery_factor
+        )
         nominal = max(0.0, induced + profile + parasitic + climb + self.avionics_power_w)
         total = nominal * safety_factor
         return PowerBreakdown(

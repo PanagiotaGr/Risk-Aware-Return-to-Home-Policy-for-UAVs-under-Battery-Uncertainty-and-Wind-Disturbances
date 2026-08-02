@@ -107,12 +107,8 @@ def main() -> None:
             }
         report["policies"][policy] = policy_report
 
-    candidate = {
-        _pairing_key(row): row for row in by_policy.get(args.candidate, [])
-    }
-    baseline = {
-        _pairing_key(row): row for row in by_policy.get(args.baseline, [])
-    }
+    candidate = {_pairing_key(row): row for row in by_policy.get(args.candidate, [])}
+    baseline = {_pairing_key(row): row for row in by_policy.get(args.baseline, [])}
     common = sorted(candidate.keys() & baseline.keys())
     if common:
         report["paired_comparison"] = {

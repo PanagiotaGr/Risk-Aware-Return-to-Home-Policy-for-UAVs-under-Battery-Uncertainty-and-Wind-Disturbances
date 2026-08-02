@@ -20,7 +20,10 @@ def brier_score(probabilities: list[float], outcomes: list[bool]) -> float:
     """Mean squared probability error for binary safe-arrival outcomes."""
 
     _validate(probabilities, outcomes)
-    return sum((probability - float(outcome)) ** 2 for probability, outcome in zip(probabilities, outcomes, strict=True)) / len(probabilities)
+    return sum(
+        (probability - float(outcome)) ** 2
+        for probability, outcome in zip(probabilities, outcomes, strict=True)
+    ) / len(probabilities)
 
 
 def reliability_bins(

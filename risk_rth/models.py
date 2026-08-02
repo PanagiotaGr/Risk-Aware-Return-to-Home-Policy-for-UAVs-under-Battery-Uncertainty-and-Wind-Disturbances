@@ -33,7 +33,9 @@ class EnergyModel:
     wind_power_gain: float = 28.0
     reserve_wh: float = 8.0
 
-    def return_energy_wh(self, distance_m: float, speed_mps: float, wind_mps: float, wind_dir_rad: float) -> float:
+    def return_energy_wh(
+        self, distance_m: float, speed_mps: float, wind_mps: float, wind_dir_rad: float
+    ) -> float:
         # Positive headwind component increases power needed for the direct return-to-home leg.
         headwind = max(0.0, wind_mps * cos(wind_dir_rad))
         groundspeed = max(2.0, speed_mps - headwind)

@@ -53,7 +53,9 @@ def test_simulation_loop_returns_result():
         EnergyModel(),
         seed=3,
     )
-    result = simulator.run(RiskAwareMonteCarloPolicy(estimator=MonteCarloRiskEstimator(n_samples=16)))
+    result = simulator.run(
+        RiskAwareMonteCarloPolicy(estimator=MonteCarloRiskEstimator(n_samples=16))
+    )
     assert isinstance(result.history, list)
     assert result.policy_name == "risk_aware_mc"
 

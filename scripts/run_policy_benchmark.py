@@ -84,7 +84,9 @@ def main() -> None:
     )
     parser.add_argument("--output-dir", default="results/benchmark")
     parser.add_argument("--trials", type=int, help="Override trials per scenario")
-    parser.add_argument("--policy", action="append", dest="policies", help="Repeat to select policies")
+    parser.add_argument(
+        "--policy", action="append", dest="policies", help="Repeat to select policies"
+    )
     parser.add_argument("--analyze", action="store_true", help="Generate evaluation_report.json")
     parser.add_argument("--candidate", default="risk_aware_mc")
     parser.add_argument("--baseline", default="fixed_battery_threshold")

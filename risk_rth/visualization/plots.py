@@ -52,7 +52,9 @@ def plot_trajectory(history: list[dict[str, float]], output_path: str | Path) ->
     plt.close(fig)
 
 
-def plot_timeseries(history: list[dict[str, float]], key: str, ylabel: str, output_path: str | Path) -> None:
+def plot_timeseries(
+    history: list[dict[str, float]], key: str, ylabel: str, output_path: str | Path
+) -> None:
     """Save a scalar time-series plot."""
     _apply_research_style()
     output_path = Path(output_path)

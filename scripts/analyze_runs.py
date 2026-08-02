@@ -55,7 +55,19 @@ def main():
         rows.append(r)
 
     res = pd.DataFrame(rows)
-    print(res[["file", "mission_success", "safe_return", "crashed", "reached_goal", "reached_home", "b_final"]])
+    print(
+        res[
+            [
+                "file",
+                "mission_success",
+                "safe_return",
+                "crashed",
+                "reached_goal",
+                "reached_home",
+                "b_final",
+            ]
+        ]
+    )
 
     n = len(res)
     print("\nSummary over", n, "runs")

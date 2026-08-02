@@ -27,8 +27,7 @@ class RTHPolicy(Protocol):
         energy: EnergyModel,
         rng: np.random.Generator,
         time_s: float,
-    ) -> tuple[bool, RiskEstimate | None]:
-        ...
+    ) -> tuple[bool, RiskEstimate | None]: ...
 
 
 @dataclass(frozen=True)
@@ -74,7 +73,9 @@ class RiskAwareMonteCarloPolicy:
     name: str = "risk_aware_mc"
 
     def should_return(self, position, home, estimated_soc, battery, wind, energy, rng, time_s):
-        estimate = self.estimator.estimate(position, home, estimated_soc, battery, wind, energy, rng, time_s)
+        estimate = self.estimator.estimate(
+            position, home, estimated_soc, battery, wind, energy, rng, time_s
+        )
         return estimate.p_safe < self.tau, estimate
 
 

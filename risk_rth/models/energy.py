@@ -39,7 +39,9 @@ class EnergyModel:
         wind_multiplier = 1.0 + self.headwind_gain * headwind + self.crosswind_gain * crosswind
         return distance * self.base_wh_per_m * wind_multiplier * self.safety_factor
 
-    def step_energy_wh(self, velocity_xy_mps: NDArray[np.float64], wind_xy_mps: NDArray[np.float64], dt_s: float) -> float:
+    def step_energy_wh(
+        self, velocity_xy_mps: NDArray[np.float64], wind_xy_mps: NDArray[np.float64], dt_s: float
+    ) -> float:
         air_velocity = velocity_xy_mps - wind_xy_mps
         airspeed = float(np.linalg.norm(air_velocity))
         return self.base_wh_per_m * airspeed * dt_s * (1.0 + 0.01 * airspeed**2)

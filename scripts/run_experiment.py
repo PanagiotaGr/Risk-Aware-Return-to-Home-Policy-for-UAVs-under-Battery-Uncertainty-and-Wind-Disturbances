@@ -50,7 +50,9 @@ def main() -> None:
     representative = results[0]
     if representative.history:
         plot_trajectory(representative.history, figures_dir / "trajectory.png")
-        plot_timeseries(representative.history, "soc", "battery_soc", figures_dir / "battery_soc.png")
+        plot_timeseries(
+            representative.history, "soc", "battery_soc", figures_dir / "battery_soc.png"
+        )
         plot_timeseries(
             representative.history,
             "p_safe",

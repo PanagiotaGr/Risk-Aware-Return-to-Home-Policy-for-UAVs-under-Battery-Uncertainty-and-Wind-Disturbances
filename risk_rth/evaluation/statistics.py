@@ -81,9 +81,7 @@ def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float
     denominator = 1.0 + z**2 / trials
     centre = (p_hat + z**2 / (2.0 * trials)) / denominator
     half_width = (
-        z
-        * math.sqrt(p_hat * (1.0 - p_hat) / trials + z**2 / (4.0 * trials**2))
-        / denominator
+        z * math.sqrt(p_hat * (1.0 - p_hat) / trials + z**2 / (4.0 * trials**2)) / denominator
     )
     return max(0.0, centre - half_width), min(1.0, centre + half_width)
 

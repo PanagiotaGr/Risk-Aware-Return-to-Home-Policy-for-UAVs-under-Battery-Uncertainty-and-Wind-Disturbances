@@ -1,7 +1,9 @@
 """Sequential multi-action mission-management policy."""
+
 from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
+
 
 class MissionAction(str, Enum):
     CONTINUE_MISSION = "CONTINUE_MISSION"
@@ -15,6 +17,7 @@ class MissionAction(str, Enum):
     LAND_AT_ALTERNATE_SITE = "LAND_AT_ALTERNATE_SITE"
     EMERGENCY_LAND = "EMERGENCY_LAND"
     ABORT_MISSION = "ABORT_MISSION"
+
 
 @dataclass(frozen=True)
 class ActionEvaluation:
@@ -31,6 +34,7 @@ class ActionEvaluation:
     recovery_value: float = 0.0
     score: float = float("-inf")
 
+
 @dataclass(frozen=True)
 class PolicyWeights:
     energy: float = 0.02
@@ -39,21 +43,46 @@ class PolicyWeights:
     reserve: float = 0.05
     recoverability: float = 1.0
 
+
 class SequentialRiskPolicy:
     """Scores feasible actions while enforcing explicit chance constraints."""
-    def __init__(self, safe_return_threshold: float = 0.95, minimum_reserve_wh: float = 5.0, weights: PolicyWeights | None = None) -> None:
+
+    def __init__(
+        self,
+        safe_return_threshold: float = 0.95,
+        minimum_reserve_wh: float = 5.0,
+        weights: PolicyWeights | None = None,
+    ) -> None:
         self.safe_return_threshold = safe_return_threshold
         self.minimum_reserve_wh = minimum_reserve_wh
         self.weights = weights or PolicyWeights()
 
     def score(self, candidate: ActionEvaluation) -> ActionEvaluation:
         uncertainty = candidate.residual_energy_variance_wh2**0.5
-        failure_risk = 1.0 - min(candidate.probability_safe_completion, candidate.probability_safe_return)
-        value = candidate.mission_progress - self.weights.energy * candidate.expected_energy_wh - self.weights.risk * failure_risk - self.weights.uncertainty * uncertainty + self.weights.reserve * candidate.residual_energy_mean_wh + self.weights.recoverability * candidate.recovery_value
-        feasible = candidate.safety_feasible and candidate.residual_energy_mean_wh >= self.minimum_reserve_wh
+        failure_risk = 1.0 - min(
+            candidate.probability_safe_completion, candidate.probability_safe_return
+        )
+        value = (
+            candidate.mission_progress
+            - self.weights.energy * candidate.expected_energy_wh
+            - self.weights.risk * failure_risk
+            - self.weights.uncertainty * uncertainty
+            + self.weights.reserve * candidate.residual_energy_mean_wh
+            + self.weights.recoverability * candidate.recovery_value
+        )
+        feasible = (
+            candidate.safety_feasible
+            and candidate.residual_energy_mean_wh >= self.minimum_reserve_wh
+        )
         if candidate.action == MissionAction.CONTINUE_MISSION:
             feasible = feasible and candidate.probability_safe_return >= self.safe_return_threshold
-        return ActionEvaluation(**{**candidate.__dict__, "safety_feasible": feasible, "score": value if feasible else float("-inf")})
+        return ActionEvaluation(
+            **{
+                **candidate.__dict__,
+                "safety_feasible": feasible,
+                "score": value if feasible else float("-inf"),
+            }
+        )
 
     def select(self, candidates: list[ActionEvaluation]) -> ActionEvaluation:
         if not candidates:
@@ -62,5 +91,9 @@ class SequentialRiskPolicy:
         feasible = [c for c in scored if c.safety_feasible]
         if feasible:
             return max(feasible, key=lambda c: c.score)
-        emergency = [c for c in scored if c.action in {MissionAction.EMERGENCY_LAND, MissionAction.ABORT_MISSION}]
+        emergency = [
+            c
+            for c in scored
+            if c.action in {MissionAction.EMERGENCY_LAND, MissionAction.ABORT_MISSION}
+        ]
         return max(emergency or scored, key=lambda c: c.score)
