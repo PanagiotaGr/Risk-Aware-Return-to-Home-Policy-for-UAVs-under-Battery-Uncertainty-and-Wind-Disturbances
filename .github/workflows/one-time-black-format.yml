@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/one-time-black-format.yml"
 
+# Temporary branch trigger: this comment is reverted after Black commits formatting.
 permissions:
   contents: write
 
