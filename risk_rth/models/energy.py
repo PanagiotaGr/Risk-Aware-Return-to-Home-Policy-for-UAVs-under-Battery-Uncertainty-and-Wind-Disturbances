@@ -22,6 +22,16 @@ class EnergyModel:
     crosswind_gain: float = 0.03
     safety_factor: float = 1.15
 
+    def __post_init__(self) -> None:
+        if self.base_wh_per_m <= 0:
+            raise ValueError("base_wh_per_m must be positive")
+        if self.airspeed_mps <= 0:
+            raise ValueError("airspeed_mps must be positive")
+        if self.headwind_gain < 0 or self.crosswind_gain < 0:
+            raise ValueError("wind gains must be non-negative")
+        if self.safety_factor < 1.0:
+            raise ValueError("safety_factor must be at least 1")
+
     def required_energy_wh(
         self,
         position: NDArray[np.float64],
@@ -37,11 +47,13 @@ class EnergyModel:
         headwind = max(0.0, -wind_along_return)
         crosswind = float(np.linalg.norm(wind_xy_mps - wind_along_return * direction_home))
         wind_multiplier = 1.0 + self.headwind_gain * headwind + self.crosswind_gain * crosswind
-        return distance * self.base_wh_per_m * wind_multiplier * self.safety_factor
+        return max(0.0, distance * self.base_wh_per_m * wind_multiplier * self.safety_factor)
 
     def step_energy_wh(
         self, velocity_xy_mps: NDArray[np.float64], wind_xy_mps: NDArray[np.float64], dt_s: float
     ) -> float:
+        if dt_s < 0:
+            raise ValueError("dt_s must be non-negative")
         air_velocity = velocity_xy_mps - wind_xy_mps
         airspeed = float(np.linalg.norm(air_velocity))
-        return self.base_wh_per_m * airspeed * dt_s * (1.0 + 0.01 * airspeed**2)
+        return max(0.0, self.base_wh_per_m * airspeed * dt_s * (1.0 + 0.01 * airspeed**2))
