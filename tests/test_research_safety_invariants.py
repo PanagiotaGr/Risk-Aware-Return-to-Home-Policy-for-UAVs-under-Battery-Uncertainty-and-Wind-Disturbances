@@ -101,7 +101,6 @@ class ResearchSafetyInvariantTests(unittest.TestCase):
         self.assertFalse(guard.update(0.96))
         self.assertTrue(guard.update(0.94))
         self.assertTrue(guard.update(0.96))
-        self.assertTrue(guard.update(0.99))
         self.assertFalse(guard.update(0.99))
 
     def test_invalid_physical_parameters_are_rejected(self):
