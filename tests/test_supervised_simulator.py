@@ -72,9 +72,7 @@ class SupervisedSimulatorTests(unittest.TestCase):
                 SupervisorDecision(evaluation(MissionAction.CONTINUE_MISSION)),
             ]
         )
-        result = self.make_simulator(target=(8.0, 0.0), max_time_s=5.0).run_supervised(
-            supervisor
-        )
+        result = self.make_simulator(target=(8.0, 0.0), max_time_s=5.0).run_supervised(supervisor)
         self.assertTrue(result.success)
         self.assertEqual(result.history[0]["action"], MissionAction.HOLD_POSITION.value)
         self.assertEqual(result.history[0]["speed_mps"], 0.0)
@@ -91,9 +89,7 @@ class SupervisedSimulatorTests(unittest.TestCase):
                 ),
             ]
         )
-        result = self.make_simulator(target=(80.0, 0.0), max_time_s=10.0).run_supervised(
-            supervisor
-        )
+        result = self.make_simulator(target=(80.0, 0.0), max_time_s=10.0).run_supervised(supervisor)
         self.assertTrue(result.success)
         self.assertTrue(result.early_return)
         self.assertEqual(result.rth_trigger_time_s, 1.0)
