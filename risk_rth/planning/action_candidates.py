@@ -14,8 +14,6 @@ def _candidate(
     assessment: DestinationAssessment,
     available_energy_wh: float,
     mission_progress: float,
-    time_cost_s: float,
-    wind_exposure: float,
     recovery_value: float = 0.0,
 ) -> ActionEvaluation:
     required = assessment.mean_required_energy_wh
@@ -29,8 +27,8 @@ def _candidate(
         probability_safe_return=assessment.estimate.p_safe,
         residual_energy_mean_wh=residual,
         residual_energy_variance_wh2=variance,
-        wind_exposure=wind_exposure,
-        time_cost_s=time_cost_s,
+        wind_exposure=0.0,
+        time_cost_s=0.0,
         safety_feasible=assessment.estimate.ci_low > 0.0,
         recovery_value=recovery_value,
     )
@@ -41,17 +39,17 @@ def build_recovery_candidates(
     battery: BatteryModel,
     estimated_soc: float,
     mission_progress: float,
-    cruise_speed_mps: float,
+    safe_return_threshold: float,
 ) -> list[ActionEvaluation]:
-    """Map destination risk estimates into executable supervisor actions.
+    """Map shared-sample destination estimates into executable actions.
 
-    The current 2D simulator can faithfully execute continue, direct return,
-    alternate landing, reduced-speed flight, hold, and emergency landing.
-    Energy-optimal rerouting and altitude actions remain explicit future-model
-    actions rather than being assigned fabricated dynamics here.
+    Continue, reduced-speed flight and hold are permitted only while the lower
+    confidence bound for home satisfies the configured chance constraint.
+    Recovery actions use their destination-specific risk estimate. Actions that
+    require unmodelled altitude or route dynamics are intentionally excluded.
     """
-    if cruise_speed_mps <= 0:
-        raise ValueError("cruise_speed_mps must be positive")
+    if not 0.0 <= safe_return_threshold <= 1.0:
+        raise ValueError("safe_return_threshold must lie in [0, 1]")
     if not assessments:
         raise ValueError("assessments must not be empty")
 
@@ -59,8 +57,8 @@ def build_recovery_candidates(
     home = next((item for item in assessments if item.name == "home"), None)
     if home is None:
         raise ValueError("assessments must include home")
+    normal_flight_safe = home.estimate.ci_low >= safe_return_threshold
 
-    home_time = home.mean_required_energy_wh / max(available, 1e-9)
     candidates = [
         ActionEvaluation(
             action=MissionAction.CONTINUE_MISSION,
@@ -72,15 +70,13 @@ def build_recovery_candidates(
             residual_energy_variance_wh2=0.0,
             wind_exposure=0.0,
             time_cost_s=0.0,
-            safety_feasible=True,
+            safety_feasible=normal_flight_safe,
         ),
         _candidate(
             MissionAction.RETURN_HOME_DIRECT,
             home,
             available,
             mission_progress,
-            home_time,
-            0.0,
             recovery_value=home.estimate.ci_low,
         ),
         ActionEvaluation(
@@ -93,7 +89,7 @@ def build_recovery_candidates(
             residual_energy_variance_wh2=0.0,
             wind_exposure=0.0,
             time_cost_s=1.0,
-            safety_feasible=True,
+            safety_feasible=normal_flight_safe,
         ),
         ActionEvaluation(
             action=MissionAction.HOLD_POSITION,
@@ -105,24 +101,21 @@ def build_recovery_candidates(
             residual_energy_variance_wh2=0.0,
             wind_exposure=0.0,
             time_cost_s=1.0,
-            safety_feasible=True,
+            safety_feasible=normal_flight_safe,
         ),
     ]
 
     for assessment in assessments:
-        if assessment.name == "home":
-            continue
-        candidates.append(
-            _candidate(
-                MissionAction.LAND_AT_ALTERNATE_SITE,
-                assessment,
-                available,
-                mission_progress,
-                assessment.mean_required_energy_wh / max(available, 1e-9),
-                0.0,
-                recovery_value=assessment.estimate.ci_low,
+        if assessment.name != "home":
+            candidates.append(
+                _candidate(
+                    MissionAction.LAND_AT_ALTERNATE_SITE,
+                    assessment,
+                    available,
+                    mission_progress,
+                    recovery_value=assessment.estimate.ci_low,
+                )
             )
-        )
 
     candidates.append(
         ActionEvaluation(
