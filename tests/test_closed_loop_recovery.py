@@ -34,25 +34,25 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
             SimulatorConfig(
                 target_xy_m=(600.0, 0.0),
                 initial_soc=0.18,
-                max_time_s=40.0,
+                max_time_s=60.0,
             ),
-            BatteryModel(capacity_wh=100.0, soc_noise_std=0.01),
+            BatteryModel(capacity_wh=10.0, soc_noise_std=0.01),
             WindModel(std_mps=0.0),
             EnergyModel(),
             seed=4,
         )
-        # Starting at home would trivially select home, so place the home away
-        # from the launch point by using a mission whose launch/home is at zero
-        # and an alternate within the landing radius. The high threshold forces
-        # immediate conservative recovery and verifies alternate bookkeeping.
+        # The aircraft first makes mission progress. As the home-return lower
+        # confidence bound falls, the nearby alternate becomes the safer
+        # recovery destination and the commitment is recorded in the trace.
         result = simulator.run_risk_aware_recovery(
-            self.make_selector(1.0),
-            alternate_sites={"alternate": (4.0, 0.0)},
+            self.make_selector(0.95),
+            alternate_sites={"alternate": (80.0, 0.0)},
         )
         self.assertTrue(result.success)
         self.assertTrue(result.early_return)
-        self.assertEqual(result.rth_trigger_time_s, 0.0)
-        self.assertTrue(any(row["alternate_landing"] == 1.0 for row in result.history) or not result.history)
+        self.assertIsNotNone(result.rth_trigger_time_s)
+        self.assertGreater(result.rth_trigger_time_s, 0.0)
+        self.assertTrue(any(row["alternate_landing"] == 1.0 for row in result.history))
 
     def test_decision_interval_must_be_positive(self):
         simulator = MissionSimulator2D(
