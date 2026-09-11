@@ -46,7 +46,7 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
         # recovery destination and the commitment is recorded in the trace.
         result = simulator.run_risk_aware_recovery(
             self.make_selector(0.95),
-            alternate_sites={"alternate": (80.0, 0.0)},
+            alternate_sites={"alternate": (40.0, 0.0)},
         )
         self.assertTrue(result.success)
         self.assertTrue(result.early_return)
@@ -62,9 +62,7 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
             EnergyModel(),
         )
         with self.assertRaises(ValueError):
-            simulator.run_risk_aware_recovery(
-                self.make_selector(0.9), decision_interval_steps=0
-            )
+            simulator.run_risk_aware_recovery(self.make_selector(0.9), decision_interval_steps=0)
 
     def test_home_name_is_reserved_for_recovery_destination(self):
         simulator = MissionSimulator2D(

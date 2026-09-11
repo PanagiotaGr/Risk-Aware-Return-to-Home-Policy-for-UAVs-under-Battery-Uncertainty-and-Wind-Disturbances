@@ -201,6 +201,22 @@ class MissionSimulator2D:
             distance_to_goal = float(np.linalg.norm(delta))
             if distance_to_goal <= self.config.landing_radius_m:
                 if recovery_goal is not None:
+                    wind_xy = self.wind.deterministic(time_s)
+                    history.append(
+                        {
+                            "time_s": time_s,
+                            "x_m": float(position[0]),
+                            "y_m": float(position[1]),
+                            "soc": float(soc),
+                            "wind_x_mps": float(wind_xy[0]),
+                            "wind_y_mps": float(wind_xy[1]),
+                            "p_safe": float(last_p_safe),
+                            "p_safe_ci_low": float(last_ci_low),
+                            "returning_home": float(recovery_name == "home"),
+                            "recovering": 1.0,
+                            "alternate_landing": float(recovery_name != "home"),
+                        }
+                    )
                     return SimulationResult(
                         policy_name="risk_aware_recovery",
                         success=True,
