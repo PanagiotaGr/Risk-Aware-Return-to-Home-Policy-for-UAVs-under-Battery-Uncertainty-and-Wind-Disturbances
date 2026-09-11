@@ -18,8 +18,12 @@ from risk_rth.evaluation.benchmark import TrialRecord, make_trial_record
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
+from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.factory import build_policy
+from risk_rth.planning.sequential_policy import SequentialRiskPolicy
+from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
 from risk_rth.simulation.simulator import MissionSimulator2D, SimulatorConfig
+from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
 from risk_rth.utils.config import load_yaml
 
 DEFAULT_POLICIES = (
@@ -27,6 +31,7 @@ DEFAULT_POLICIES = (
     "distance_based_rth",
     "deterministic_energy_estimate",
     "risk_aware_mc",
+    "sequential_risk_supervisor",
 )
 
 
@@ -47,6 +52,32 @@ def _policy_config(name: str, source: dict) -> dict:
     return config
 
 
+def _run_policy(
+    policy_name: str,
+    simulator: MissionSimulator2D,
+    source_policy_cfg: dict,
+    alternate_sites: dict[str, tuple[float, float]],
+):
+    if policy_name != "sequential_risk_supervisor":
+        policy = build_policy(policy_name, _policy_config(policy_name, source_policy_cfg))
+        return simulator.run(policy)
+
+    threshold = float(source_policy_cfg.get("tau", 0.95))
+    supervisor = RiskAwareMissionSupervisor(
+        selector=RiskAwareDestinationSelector(
+            minimum_safe_probability=threshold,
+            estimator=MonteCarloRiskEstimator(
+                n_samples=int(source_policy_cfg.get("mc_samples", 512))
+            ),
+        ),
+        policy=SequentialRiskPolicy(
+            safe_return_threshold=threshold,
+            minimum_reserve_wh=float(source_policy_cfg.get("minimum_reserve_wh", 5.0)),
+        ),
+    )
+    return simulator.run_supervised(supervisor, alternate_sites=alternate_sites)
+
+
 def run_config(config_path: Path, policies: list[str], trials: int | None) -> list[TrialRecord]:
     cfg = load_yaml(config_path)
     scenario = str(cfg.get("name", config_path.stem))
@@ -58,6 +89,10 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
     wind_cfg = cfg.get("wind", {})
     energy_cfg = cfg.get("energy", {})
     source_policy_cfg = cfg.get("policy", {})
+    alternate_sites = {
+        str(name): tuple(float(value) for value in xy)
+        for name, xy in cfg.get("alternate_sites", {}).items()
+    }
 
     records: list[TrialRecord] = []
     for offset in range(n_trials):
@@ -72,8 +107,13 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
                 EnergyModel(**energy_cfg),
                 seed=seed,
             )
-            policy = build_policy(policy_name, _policy_config(policy_name, source_policy_cfg))
-            records.append(make_trial_record(scenario, seed, simulator.run(policy)))
+            result = _run_policy(
+                policy_name,
+                simulator,
+                source_policy_cfg,
+                alternate_sites,
+            )
+            records.append(make_trial_record(scenario, seed, result))
     return records
 
 
@@ -88,7 +128,7 @@ def main() -> None:
         "--policy", action="append", dest="policies", help="Repeat to select policies"
     )
     parser.add_argument("--analyze", action="store_true", help="Generate evaluation_report.json")
-    parser.add_argument("--candidate", default="risk_aware_mc")
+    parser.add_argument("--candidate", default="sequential_risk_supervisor")
     parser.add_argument("--baseline", default="fixed_battery_threshold")
     args = parser.parse_args()
 
