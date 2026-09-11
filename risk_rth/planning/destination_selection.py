@@ -68,7 +68,11 @@ class RiskAwareDestinationSelector:
             time_s=time_s,
         )
         return [
-            DestinationAssessment(name=name, position_xy_m=destinations[name], estimate=estimate)
+            DestinationAssessment(
+                name=name,
+                position_xy_m=destinations[name],
+                estimate=estimate,
+            )
             for name, estimate in estimates.items()
         ]
 
