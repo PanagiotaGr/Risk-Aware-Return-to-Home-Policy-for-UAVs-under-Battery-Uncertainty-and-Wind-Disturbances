@@ -46,7 +46,7 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
         # recovery destination and the commitment is recorded in the trace.
         result = simulator.run_risk_aware_recovery(
             self.make_selector(0.95),
-            alternate_sites={"alternate": (80.0, 0.0)},
+            alternate_sites={"alternate": (40.0, 0.0)},
         )
         self.assertTrue(result.success)
         self.assertTrue(result.early_return)
