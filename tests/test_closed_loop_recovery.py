@@ -62,9 +62,7 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
             EnergyModel(),
         )
         with self.assertRaises(ValueError):
-            simulator.run_risk_aware_recovery(
-                self.make_selector(0.9), decision_interval_steps=0
-            )
+            simulator.run_risk_aware_recovery(self.make_selector(0.9), decision_interval_steps=0)
 
     def test_home_name_is_reserved_for_recovery_destination(self):
         simulator = MissionSimulator2D(

@@ -80,9 +80,7 @@ class RiskAwareDestinationSelector:
         if not assessments:
             raise ValueError("at least one destination assessment is required")
         feasible = [
-            item
-            for item in assessments
-            if item.estimate.ci_low >= self.minimum_safe_probability
+            item for item in assessments if item.estimate.ci_low >= self.minimum_safe_probability
         ]
         pool = feasible or assessments
         return max(
