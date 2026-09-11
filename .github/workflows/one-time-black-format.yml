@@ -42,3 +42,5 @@ jobs:
           git add risk_rth tests scripts
           git commit -m "Format Python files with Black"
           git push
+
+# one-time trigger for PR 46
