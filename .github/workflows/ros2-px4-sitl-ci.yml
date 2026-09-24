@@ -34,7 +34,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-colcon-common-extensions python3-pip
-          python3 -m pip install --break-system-packages -e .
 
       - name: Fetch matching px4_msgs
         run: |
@@ -72,12 +71,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y             python3-colcon-common-extensions             python3-pip             cmake             build-essential
-          python3 -m pip install --break-system-packages -e .
 
       - name: Prepare pinned PX4, px4_msgs, Gazebo dependencies, and DDS agent
         env:
           INSTALL_SYSTEM_DEPS: "1"
         run: scripts/sitl/prepare_dependencies.sh
+
+      - name: Prebuild PX4 SITL firmware
+        run: |
+          cd .deps/PX4-Autopilot
+          make px4_sitl_default
 
       - name: Resolve ROS dependencies
         run: |
