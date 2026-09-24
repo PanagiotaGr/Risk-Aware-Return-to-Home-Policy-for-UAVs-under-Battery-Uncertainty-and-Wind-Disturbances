@@ -1,0 +1,22 @@
+std_msgs/Header header
+
+string action
+float64 probability_safe_completion
+float64 probability_safe_return
+float64 safe_return_threshold
+bool safety_feasible
+bool recovery_action
+
+string destination_name
+bool has_destination
+float64 destination_x
+float64 destination_y
+
+float64 expected_energy_wh
+float64 residual_energy_mean_wh
+float64 residual_energy_variance_wh2
+float64 action_score
+
+uint32 monte_carlo_samples
+uint64 decision_index
+string reason
