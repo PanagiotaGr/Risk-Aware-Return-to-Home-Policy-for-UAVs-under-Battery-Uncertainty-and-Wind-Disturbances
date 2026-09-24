@@ -1,0 +1,104 @@
+name: ros2-px4-sitl-ci
+
+on:
+  pull_request:
+    paths:
+      - "risk_rth/**"
+      - "src/uav_interfaces/**"
+      - "src/uav_planner/**"
+      - "src/uav_px4/**"
+      - "src/uav_bringup/**"
+      - "src/uav_sim/**"
+      - "scripts/sitl/**"
+      - ".github/workflows/ros2-px4-sitl-ci.yml"
+  workflow_dispatch:
+
+env:
+  ROS_DISTRO: jazzy
+  PX4_TAG: v1.17.0
+  PX4_MSGS_TAG: v1.17.0
+  AGENT_TAG: v2.4.3
+
+jobs:
+  ros2-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      - name: Install build tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-colcon-common-extensions python3-pip
+          python3 -m pip install --break-system-packages -e .
+
+      - name: Fetch matching px4_msgs
+        run: |
+          mkdir -p .deps
+          git clone --depth 1 --branch "$PX4_MSGS_TAG"             https://github.com/PX4/px4_msgs.git .deps/px4_msgs
+
+      - name: Resolve ROS dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          rosdep update
+          rosdep install             --from-paths src .deps/px4_msgs             --ignore-src -r -y             --rosdistro jazzy
+
+      - name: Build and test ROS 2 packages
+        run: scripts/sitl/build_ros2.sh
+
+      - name: Verify generated interfaces and launch surface
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          ros2 interface show uav_interfaces/msg/MissionSupervisorDecision
+          ros2 launch uav_bringup px4_risk_sitl.launch.py --show-args
+
+  px4-gazebo-sitl:
+    runs-on: ubuntu-24.04
+    needs: ros2-build
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      - name: Install host build tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y             python3-colcon-common-extensions             python3-pip             cmake             build-essential
+          python3 -m pip install --break-system-packages -e .
+
+      - name: Prepare pinned PX4, px4_msgs, Gazebo dependencies, and DDS agent
+        env:
+          INSTALL_SYSTEM_DEPS: "1"
+        run: scripts/sitl/prepare_dependencies.sh
+
+      - name: Resolve ROS dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          rosdep update
+          rosdep install             --from-paths src .deps/px4_msgs             --ignore-src -r -y             --rosdistro jazzy
+
+      - name: Build and test ROS 2 packages
+        run: scripts/sitl/build_ros2.sh
+
+      - name: Run headless PX4 Gazebo deterministic recovery scenario
+        env:
+          TIMEOUT_S: "150"
+          PX4_WORLD: default
+        run: scripts/sitl/verify_scenario.sh high_risk
+
+      - name: Upload SITL evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: px4-gazebo-sitl-evidence
+          if-no-files-found: warn
+          path: |
+            results/sitl/high_risk/*.log
