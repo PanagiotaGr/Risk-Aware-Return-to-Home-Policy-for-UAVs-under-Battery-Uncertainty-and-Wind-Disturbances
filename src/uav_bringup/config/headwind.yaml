@@ -1,0 +1,46 @@
+uav_px4_telemetry:
+  ros__parameters:
+    target_distance_m: 300.0
+    soc_uncertainty: 0.03
+    fallback_wind_north_mps: -4.0
+    fallback_wind_east_mps: 0.0
+    fallback_wind_std_mps: 0.4
+    wind_stale_s: 2.0
+
+uav_planner:
+  ros__parameters:
+    decision_period_s: 0.5
+    seed: 11
+    safe_return_threshold: 0.95
+    minimum_reserve_wh: 1.0
+    mc_samples: 512
+    home_x_m: 0.0
+    home_y_m: 0.0
+    alternate_sites: ""
+    battery.capacity_wh: 14.0
+    battery.soc_noise_std_fallback: 0.03
+    battery.health: 1.0
+    battery.reserve_soc: 0.15
+    wind.std_mps_fallback: 0.4
+    wind.gust_amplitude_mps: 0.0
+    wind.gust_period_s: 20.0
+    energy.base_wh_per_m: 0.020
+    energy.airspeed_mps: 8.0
+    energy.headwind_gain: 0.08
+    energy.crosswind_gain: 0.03
+    energy.safety_factor: 1.15
+
+uav_px4_executor:
+  ros__parameters:
+    simulation_only: true
+    execute_commands: true
+
+uav_px4_scenario:
+  ros__parameters:
+    enabled: true
+    target_x_m: 300.0
+    target_y_m: 0.0
+    altitude_m: 10.0
+    rate_hz: 10.0
+    warmup_setpoints: 20
+    yield_hold_s: 1.0
