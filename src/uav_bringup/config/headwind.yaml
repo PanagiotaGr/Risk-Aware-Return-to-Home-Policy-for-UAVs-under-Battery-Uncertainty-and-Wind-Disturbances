@@ -2,7 +2,7 @@ uav_px4_telemetry:
   ros__parameters:
     target_distance_m: 300.0
     soc_uncertainty: 0.03
-    fallback_wind_north_mps: -4.0
+    fallback_wind_north_mps: 4.0
     fallback_wind_east_mps: 0.0
     fallback_wind_std_mps: 0.4
     wind_stale_s: 2.0

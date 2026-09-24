@@ -141,7 +141,7 @@ Three configuration files are installed with `uav_bringup`:
 - `nominal.yaml`: short, high-energy outbound leg; command execution disabled by default;
 - `high_risk.yaml`: long outbound leg with a deliberately stressed research energy
   configuration intended to cross the existing safe-return constraint and exercise PX4 RTL;
-- `headwind.yaml`: deterministic negative-north wind fallback with a stressed energy
+- `headwind.yaml`: deterministic positive-north wind fallback with a stressed energy
   configuration. For physical Gazebo wind studies, run it with a suitable Gazebo world
   and keep the fallback/observed-wind provenance in the recorded logs.
 
