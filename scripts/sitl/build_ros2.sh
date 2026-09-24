@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PX4_MSGS_DIR="${PX4_MSGS_DIR:-$ROOT_DIR/.deps/px4_msgs}"
+
+if [[ ! -f /opt/ros/jazzy/setup.bash ]]; then
+  echo "ROS 2 Jazzy is required at /opt/ros/jazzy." >&2
+  exit 2
+fi
+if [[ ! -f "$PX4_MSGS_DIR/package.xml" ]]; then
+  echo "px4_msgs not found at $PX4_MSGS_DIR. Run scripts/sitl/prepare_dependencies.sh." >&2
+  exit 2
+fi
+
+source /opt/ros/jazzy/setup.bash
+cd "$ROOT_DIR"
+
+python3 -m pip install -e .
+colcon build   --symlink-install   --base-paths "$ROOT_DIR/src" "$PX4_MSGS_DIR"   --packages-select     px4_msgs     uav_interfaces     uav_planner     uav_px4     uav_bringup     uav_sim
+
+source "$ROOT_DIR/install/setup.bash"
+colcon test   --base-paths "$ROOT_DIR/src" "$PX4_MSGS_DIR"   --packages-select uav_interfaces uav_planner uav_px4 uav_bringup uav_sim   --event-handlers console_direct+
+colcon test-result --verbose

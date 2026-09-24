@@ -3,19 +3,15 @@ build/
 install/
 log/
 
+# Reproducible external dependencies
+.deps/
+
 # Python
 __pycache__/
 *.pyc
 
 # OS
 .DS_Store
-
-logs/
-results/
-
-
-logs/
-results/
 
 logs/
 results/
