@@ -12,6 +12,15 @@ from uav_interfaces.msg import MissionSupervisorDecision
 from uav_px4.qos import px4_qos_profile
 
 
+def px4_command_for_action(action: str) -> tuple[int, str] | None:
+    """Return the explicit PX4 mapping for a supervisor recovery action."""
+    if action == "RETURN_HOME_DIRECT":
+        return VehicleCommand.VEHICLE_CMD_NAV_RETURN_TO_LAUNCH, "PX4 native RTL"
+    if action in {"EMERGENCY_LAND", "ABORT_MISSION"}:
+        return VehicleCommand.VEHICLE_CMD_NAV_LAND, "PX4 native land at current location"
+    return None
+
+
 class Px4MissionExecutor(Node):
     """Map validated recovery actions to PX4 vehicle commands.
 
@@ -56,25 +65,18 @@ class Px4MissionExecutor(Node):
         if not msg.recovery_action or msg.action == self.last_executed_action:
             return
 
-        if msg.action == "RETURN_HOME_DIRECT":
-            self._execute_or_report(
-                msg.action,
-                VehicleCommand.VEHICLE_CMD_NAV_RETURN_TO_LAUNCH,
-                "PX4 native RTL",
-            )
-        elif msg.action in {"EMERGENCY_LAND", "ABORT_MISSION"}:
-            self._execute_or_report(
-                msg.action,
-                VehicleCommand.VEHICLE_CMD_NAV_LAND,
-                "PX4 native land at current location",
-            )
-        else:
+        mapping = px4_command_for_action(msg.action)
+        if mapping is None:
             self._publish_status(
                 f"unsupported:{msg.action}:decision published but no PX4 command was issued"
             )
             self.get_logger().warning(
                 f"Supervisor selected {msg.action}; no validated PX4 mapping is implemented."
             )
+            return
+
+        command, description = mapping
+        self._execute_or_report(msg.action, command, description)
 
     def _execute_or_report(self, action: str, command: int, description: str) -> None:
         if not self.execute_commands:
@@ -102,6 +104,7 @@ class Px4MissionExecutor(Node):
 
 
 def main(args=None) -> None:
+    """Run the simulation-only PX4 mission-executor node."""
     rclpy.init(args=args)
     node = Px4MissionExecutor()
     try:
