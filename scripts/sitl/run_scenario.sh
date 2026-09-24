@@ -5,9 +5,12 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SCENARIO="${1:-high_risk}"
 DEPS_DIR="${DEPS_DIR:-$ROOT_DIR/.deps}"
 PX4_DIR="${PX4_DIR:-$DEPS_DIR/PX4-Autopilot}"
-AGENT_BIN="${AGENT_BIN:-$DEPS_DIR/Micro-XRCE-DDS-Agent/install/bin/MicroXRCEAgent}"
+AGENT_DIR="${AGENT_DIR:-$DEPS_DIR/Micro-XRCE-DDS-Agent}"
+AGENT_BIN="${AGENT_BIN:-$AGENT_DIR/install/bin/MicroXRCEAgent}"
 PX4_WORLD="${PX4_WORLD:-default}"
 RESULT_DIR="${RESULT_DIR:-$ROOT_DIR/results/sitl/$SCENARIO}"
+export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
+export LD_LIBRARY_PATH="$AGENT_DIR/install/lib:$AGENT_DIR/install/lib64:${LD_LIBRARY_PATH:-}"
 
 if [[ ! -x "$AGENT_BIN" ]]; then
   echo "MicroXRCEAgent not found: $AGENT_BIN" >&2
@@ -37,6 +40,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 "$AGENT_BIN" udp4 -p 8888 >"$RESULT_DIR/microxrce.log" 2>&1 &
 (
   cd "$PX4_DIR"

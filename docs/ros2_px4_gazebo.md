@@ -142,8 +142,8 @@ Three configuration files are installed with `uav_bringup`:
 - `high_risk.yaml`: long outbound leg with a deliberately stressed research energy
   configuration intended to cross the existing safe-return constraint and exercise PX4 RTL;
 - `headwind.yaml`: deterministic positive-north wind fallback with a stressed energy
-  configuration. For physical Gazebo wind studies, run it with a suitable Gazebo world
-  and keep the fallback/observed-wind provenance in the recorded logs.
+  configuration. The outbound target is north of home, so the RTH direction is south and
+  positive-north wind is a headwind under the unchanged core energy-model sign convention.
 
 Scenario values are research stress-test parameters. They are not calibrated parameters
 for the Gazebo x500 vehicle and do not make the core probability estimate physically
@@ -179,11 +179,10 @@ Run the automated end-to-end verification:
 TIMEOUT_S=150 scripts/sitl/verify_scenario.sh high_risk
 ```
 
-For the headwind configuration with PX4's Gazebo windy world:
-
-```bash
-PX4_WORLD=windy scripts/sitl/run_scenario.sh headwind
-```
+Use `ROS_DOMAIN_ID=0` by default so ROS 2 and the PX4 uXRCE-DDS client share the
+standard SITL DDS domain. Override it only if PX4 is configured for the same nonzero
+domain. The run and verification scripts also expose the locally installed XRCE-Agent
+libraries through `LD_LIBRARY_PATH`.
 
 Logs are written under `results/sitl/<scenario>/`.
 
@@ -199,9 +198,9 @@ to parse/show the integration launch arguments.
 
 ### Stage 2: headless PX4 + Gazebo SITL
 
-It prepares the pinned PX4 and XRCE-DDS dependencies, builds the ROS 2 workspace, starts
-the DDS Agent and headless `gz_x500` SITL, launches the deterministic `high_risk`
-scenario, and runs `sitl_probe`.
+It prepares the pinned PX4 and XRCE-DDS dependencies, prebuilds PX4 SITL firmware, builds
+the ROS 2 workspace, starts the DDS Agent and headless `gz_x500` SITL, launches the
+deterministic `high_risk` scenario, and runs `sitl_probe`.
 
 The probe passes only after all three are observed:
 
@@ -209,7 +208,7 @@ The probe passes only after all three are observed:
 2. `RETURN_HOME_DIRECT` from the repository's mission supervisor;
 3. PX4 `VehicleStatus` entering `AUTO_RTL`.
 
-SITL logs are uploaded as CI artifacts even when this stage fails.
+SITL logs are uploaded as CI artifacts even when this stage fails after execution starts.
 
 ## Assumptions
 
@@ -218,12 +217,45 @@ SITL logs are uploaded as CI artifacts even when this stage fails.
    outbound mission-progress proxy.
 3. PX4 and `px4_msgs` use matching v1.17.0 message definitions.
 4. The integration uses one PX4 vehicle with system/component IDs set to 1.
-5. The core battery capacity, health, reserve, energy coefficients, risk threshold, and
+5. ROS 2 and PX4 SITL use DDS domain 0 unless both are explicitly reconfigured together.
+6. The core battery capacity, health, reserve, energy coefficients, risk threshold, and
    wind uncertainty are research configuration inputs, not values identified for x500.
-6. ROS wall/steady execution time is used for decision-time evolution; Gazebo lock-step
+7. The core risk model remains two-dimensional. PX4 altitude is adapted and published,
+   but the supervisor passes only horizontal XY position to the existing risk equations.
+8. ROS wall-clock execution time is used for decision-time evolution; Gazebo lock-step
    time is not currently bridged into the research node.
-7. When PX4 wind estimation is unavailable, configured fallback wind is an experiment
+9. When PX4 wind estimation is unavailable, configured fallback wind is an experiment
    input rather than telemetry evidence.
+
+## Validation attempt on 2026-09-24
+
+The implementation was submitted to the repository's existing `research-ci` workflow
+and the new `ros2-px4-sitl-ci` workflow. The available GitHub-hosted runner did not
+actually start either job. On `research-ci` run 89 and `ros2-px4-sitl-ci` run 3,
+GitHub reported an empty runner name and zero executed steps for every runnable job; the
+dependent PX4/Gazebo SITL job was therefore skipped. This is an infrastructure/runner
+allocation result, not evidence that the source build passed or failed.
+
+The interactive execution host available during implementation is Debian 13 rather than
+Ubuntu 24.04 and does not provide `ros2`, `colcon`, `gz`, or
+`MicroXRCEAgent`. A direct dependency clone also failed because that host could not
+resolve `github.com`. Consequently, ROS 2 compilation and Gazebo/PX4 execution could
+not be substituted onto that host.
+
+A repository diff from `main` to the integration branch confirms that no file under
+`risk_rth/` is modified. That verifies preservation of the mathematical source, but it
+is not runtime validation.
+
+Current validation status:
+
+- core mathematical source unchanged: **verified by repository diff**;
+- ROS 2 package build: **not executed because no compatible runner was allocated**;
+- ROS 2 package tests: **not executed for the same reason**;
+- PX4/Gazebo SITL scenario: **not executed; the dependent job was skipped**;
+- hardware or real flight: **outside scope and not attempted**.
+
+The pull request remains a draft until a compatible runner completes the build/test stage
+and the headless SITL probe.
 
 ## Known validation limits
 
@@ -234,8 +266,8 @@ SITL logs are uploaded as CI artifacts even when this stage fails.
 - No formal or regulatory safety guarantee is claimed.
 - Alternate-site, hold, reduced-speed, and wind-aware route actions do not yet have
   validated PX4 execution mappings.
-- A passing deterministic SITL run validates software/data-flow integration for that
-  configuration; it does not validate real-world probability calibration or safety.
+- A passing deterministic SITL run would validate software/data-flow integration for that
+  configuration; it would not validate real-world probability calibration or safety.
 
 ## External references
 

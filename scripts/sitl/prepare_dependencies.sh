@@ -33,12 +33,13 @@ if [[ "${INSTALL_SYSTEM_DEPS:-0}" == "1" ]]; then
   bash "$PX4_DIR/Tools/setup/ubuntu.sh" --no-nuttx
 fi
 
-cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build"   -DCMAKE_BUILD_TYPE=Release   -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install"
+cmake   -S "$AGENT_DIR"   -B "$AGENT_DIR/build"   -DCMAKE_BUILD_TYPE=Release   -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install"
 cmake --build "$AGENT_DIR/build" --parallel
 cmake --install "$AGENT_DIR/build"
 
 echo
 echo "Pinned dependencies prepared:"
-echo "  PX4:       $PX4_TAG at $PX4_DIR"
-echo "  px4_msgs:  $PX4_MSGS_TAG at $PX4_MSGS_DIR"
-echo "  XRCE Agent:$AGENT_TAG at $AGENT_DIR/install/bin/MicroXRCEAgent"
+echo "  PX4:        $PX4_TAG at $PX4_DIR"
+echo "  px4_msgs:   $PX4_MSGS_TAG at $PX4_MSGS_DIR"
+echo "  XRCE Agent: $AGENT_TAG at $AGENT_DIR/install/bin/MicroXRCEAgent"
+echo "  DDS domain: ROS_DOMAIN_ID=0 by default in run/verify scripts"
