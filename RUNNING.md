@@ -1,16 +1,53 @@
-# Running the UAV RTH simulator
+# Running the UAV RTH research software
 
-This repository now includes a dependency-light Python path for validating the risk-aware return-to-home logic without requiring a full ROS 2 Jazzy installation.
+## Core dependency-light research path
 
-## Local Python demo
+Python 3.10 or newer:
 
 ```bash
-python -m unittest discover -s tests
-python run_experiment.py --threshold 0.70 --battery-wh 80 --wind 3 --samples 800 --csv trace.csv
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+ruff check .
+black --check .
+pytest -q
 ```
 
-The simulation estimates `P(safe return)` by Monte Carlo sampling battery state-of-charge and wind conditions. RTH is triggered when the estimated probability drops below the selected risk threshold.
+A controlled core experiment can be run without ROS 2:
 
-## ROS 2 path
+```bash
+python scripts/run_experiment.py \
+  --config configs/experiments/nominal.yaml \
+  --output-dir results/verification/nominal
+```
 
-The README still describes the intended ROS 2 architecture. The Python modules here are separated so they can be wrapped later by ROS 2 nodes (`uav_sim`, `uav_planner`, `uav_interfaces`) without duplicating the core decision logic.
+## ROS 2 / PX4 / Gazebo SITL path
+
+The integration is simulation-only and preserves the core `risk_rth` mathematical model.
+It targets ROS 2 Jazzy, PX4 v1.17.0, matching `px4_msgs` v1.17.0, Micro XRCE-DDS Agent
+v2.4.3, and PX4 Gazebo `gz_x500`.
+
+Prepare pinned dependencies and system simulation packages:
+
+```bash
+INSTALL_SYSTEM_DEPS=1 scripts/sitl/prepare_dependencies.sh
+```
+
+Build and test:
+
+```bash
+scripts/sitl/build_ros2.sh
+```
+
+Run the deterministic recovery verification:
+
+```bash
+TIMEOUT_S=150 scripts/sitl/verify_scenario.sh high_risk
+```
+
+See `docs/ros2_px4_gazebo.md` for interfaces, assumptions, action mappings, scenarios,
+validation criteria, and limitations.
+
+A successful SITL run is integration evidence only. It is not real-flight validation and
+does not establish a safety guarantee.
