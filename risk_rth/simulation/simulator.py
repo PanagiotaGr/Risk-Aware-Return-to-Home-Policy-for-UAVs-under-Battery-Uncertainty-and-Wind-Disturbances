@@ -229,6 +229,7 @@ class MissionSimulator2D:
                             "p_safe_ci_low": float(last_ci_low),
                             "returning_home": float(recovery_name == "home"),
                             "recovering": 1.0,
+                            "destination": recovery_name or "target",
                             "alternate_landing": float(recovery_name != "home"),
                         }
                     )
@@ -291,6 +292,7 @@ class MissionSimulator2D:
                     "p_safe_ci_low": float(last_ci_low),
                     "returning_home": float(recovery_name == "home"),
                     "recovering": float(recovery_goal is not None),
+                    "destination": recovery_name or "target",
                     "alternate_landing": float(
                         recovery_name is not None and recovery_name != "home"
                     ),
