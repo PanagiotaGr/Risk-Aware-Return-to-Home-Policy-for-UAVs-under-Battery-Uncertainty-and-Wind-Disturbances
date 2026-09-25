@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from risk_rth.evaluation.metrics import summarize_results
 from risk_rth.models.battery import BatteryModel
@@ -30,6 +31,21 @@ def test_energy_increases_with_headwind():
     assert headwind > calm
 
 
+
+def test_matched_low_order_energy_prediction_matches_integrated_steps():
+    energy = EnergyModel(safety_factor=1.0)
+    position = np.array([100.0, 0.0])
+    home = np.array([0.0, 0.0])
+    wind = np.array([3.0, 1.0])
+    predicted = energy.required_energy_wh(position, home, wind)
+
+    velocity = np.array([-5.0, 0.0])
+    step_energy = energy.step_energy_wh(velocity, wind, dt_s=1.0)
+    integrated = step_energy * 20.0
+
+    assert integrated == pytest.approx(predicted)
+
+
 def test_monte_carlo_probability_bounds():
     estimator = MonteCarloRiskEstimator(n_samples=32)
     estimate = estimator.estimate(
@@ -58,6 +74,31 @@ def test_simulation_loop_returns_result():
     )
     assert isinstance(result.history, list)
     assert result.policy_name == "risk_aware_mc"
+
+
+
+def test_truth_wind_sequence_is_independent_of_monte_carlo_sample_count():
+    config = SimulatorConfig(max_time_s=20.0, target_xy_m=(32.0, 0.0))
+    battery = BatteryModel(capacity_wh=1000.0, soc_noise_std=0.02)
+    wind = WindModel(mean_xy_mps=(1.0, 0.0), std_mps=0.8)
+    energy = EnergyModel(base_wh_per_m=0.001, safety_factor=1.0)
+
+    small_mc = MissionSimulator2D(config, battery, wind, energy, seed=17).run(
+        RiskAwareMonteCarloPolicy(
+            tau=0.01,
+            estimator=MonteCarloRiskEstimator(n_samples=16),
+        )
+    )
+    large_mc = MissionSimulator2D(config, battery, wind, energy, seed=17).run(
+        RiskAwareMonteCarloPolicy(
+            tau=0.01,
+            estimator=MonteCarloRiskEstimator(n_samples=256),
+        )
+    )
+
+    small_wind = [(row["wind_x_mps"], row["wind_y_mps"]) for row in small_mc.history]
+    large_wind = [(row["wind_x_mps"], row["wind_y_mps"]) for row in large_mc.history]
+    assert small_wind == large_wind
 
 
 def test_evaluation_metrics():

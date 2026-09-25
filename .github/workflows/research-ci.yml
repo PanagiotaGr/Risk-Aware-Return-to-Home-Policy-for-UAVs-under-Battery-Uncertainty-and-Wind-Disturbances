@@ -39,6 +39,14 @@ jobs:
             --trials 2 \
             --output-dir results/benchmark-smoke \
             --analyze
+      - name: Calibration benchmark smoke test
+        if: matrix.python-version == '3.10'
+        run: |
+          python scripts/run_calibration_benchmark.py \
+            --config configs/paper/matched_model.yaml \
+            --states 4 \
+            --output-dir results/calibration-smoke
+
       - name: Demo GIF smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/make_demo_gif.py
@@ -50,3 +58,4 @@ jobs:
           path: |
             results/ci-smoke
             results/benchmark-smoke
+            results/calibration-smoke

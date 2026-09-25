@@ -76,7 +76,11 @@ class RiskAwareDestinationSelector:
             for name, estimate in estimates.items()
         ]
 
-    def select(self, assessments: list[DestinationAssessment]) -> DestinationAssessment:
+    def select(
+        self,
+        assessments: list[DestinationAssessment],
+        position: NDArray[np.float64] | None = None,
+    ) -> DestinationAssessment:
         if not assessments:
             raise ValueError("at least one destination assessment is required")
         feasible = [
@@ -90,4 +94,32 @@ class RiskAwareDestinationSelector:
                 item.estimate.p_safe,
                 -item.mean_required_energy_wh,
             ),
+        )
+
+
+class NearestAlternateDestinationSelector(RiskAwareDestinationSelector):
+    """Contingency baseline that diverts to the geometrically nearest alternate.
+
+    The trigger condition remains the same probabilistic home-feasibility check
+    used by the closed-loop recovery simulator. Once that trigger fires, this
+    baseline ignores destination-specific risk ranking and chooses the nearest
+    configured alternate site. It isolates the value of risk-aware destination
+    selection from the value of merely having an alternate site available.
+    """
+
+    def select(
+        self,
+        assessments: list[DestinationAssessment],
+        position: NDArray[np.float64] | None = None,
+    ) -> DestinationAssessment:
+        if not assessments:
+            raise ValueError("at least one destination assessment is required")
+        alternates = [item for item in assessments if item.name != "home"]
+        if not alternates:
+            return super().select(assessments, position=position)
+        if position is None:
+            raise ValueError("position is required for nearest-alternate selection")
+        return min(
+            alternates,
+            key=lambda item: float(np.linalg.norm(item.position_xy_m - position)),
         )

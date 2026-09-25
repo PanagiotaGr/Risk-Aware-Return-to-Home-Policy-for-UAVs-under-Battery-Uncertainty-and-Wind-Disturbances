@@ -37,12 +37,33 @@ class MissionSimulator2D:
         wind: WindModel,
         energy: EnergyModel,
         seed: int = 7,
+        belief_battery: BatteryModel | None = None,
+        belief_wind: WindModel | None = None,
+        belief_energy: EnergyModel | None = None,
     ) -> None:
         self.config = config
+
+        # Truth models drive the simulated vehicle. Belief models are what the
+        # decision policy assumes. Keeping them separate is essential for
+        # model-mismatch experiments and prevents the controller from receiving
+        # privileged access to the simulator's true physics.
         self.battery = battery
         self.wind = wind
         self.energy = energy
-        self.rng = np.random.default_rng(seed)
+        self.belief_battery = belief_battery or battery
+        self.belief_wind = belief_wind or wind
+        self.belief_energy = belief_energy or energy
+
+        # Keep environment randomness independent from Monte Carlo / policy
+        # randomness. This guarantees that changing MC sample count or policy
+        # internals does not silently change the truth disturbance sequence.
+        truth_seed, belief_seed = np.random.SeedSequence(seed).spawn(2)
+        self.truth_rng = np.random.default_rng(truth_seed)
+        self.rng = np.random.default_rng(belief_seed)
+
+    def _sample_truth_wind(self, time_s: float) -> np.ndarray:
+        """Sample the simulator-truth wind at one execution step."""
+        return self.wind.sample(1, self.truth_rng, time_s=time_s)[0]
 
     def run(self, policy: RTHPolicy) -> SimulationResult:
         """Run the legacy binary continue/return-home policy interface."""
@@ -61,26 +82,27 @@ class MissionSimulator2D:
             delta = goal - position
             distance_to_goal = float(np.linalg.norm(delta))
             if distance_to_goal <= self.config.landing_radius_m:
-                if returning_home or np.allclose(goal, home):
-                    return SimulationResult(
-                        policy_name=policy.name,
-                        success=True,
-                        unsafe_failure=False,
-                        early_return=returning_home,
-                        remaining_soc=soc,
-                        distance_completed_m=distance_completed,
-                        rth_trigger_time_s=rth_trigger_time_s,
-                        history=history,
-                    )
-                returning_home = True
-                rth_trigger_time_s = time_s
-                goal = home
-                delta = goal - position
-                distance_to_goal = float(np.linalg.norm(delta))
+                return SimulationResult(
+                    policy_name=policy.name,
+                    success=True,
+                    unsafe_failure=False,
+                    early_return=returning_home,
+                    remaining_soc=soc,
+                    distance_completed_m=distance_completed,
+                    rth_trigger_time_s=rth_trigger_time_s,
+                    history=history,
+                )
 
             if not returning_home:
                 trigger, estimate = policy.should_return(
-                    position, home, soc, self.battery, self.wind, self.energy, self.rng, time_s
+                    position,
+                    home,
+                    soc,
+                    self.belief_battery,
+                    self.belief_wind,
+                    self.belief_energy,
+                    self.rng,
+                    time_s,
                 )
                 if trigger:
                     returning_home = True
@@ -93,7 +115,7 @@ class MissionSimulator2D:
 
             direction = delta / max(distance_to_goal, 1e-9)
             velocity = direction * self.config.cruise_speed_mps
-            wind_xy = self.wind.deterministic(time_s)
+            wind_xy = self._sample_truth_wind(time_s)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
@@ -172,9 +194,9 @@ class MissionSimulator2D:
                     position=position,
                     destinations=destinations,
                     estimated_soc=soc,
-                    battery=self.battery,
-                    wind=self.wind,
-                    energy=self.energy,
+                    battery=self.belief_battery,
+                    wind=self.belief_wind,
+                    energy=self.belief_energy,
                     rng=self.rng,
                     time_s=time_s,
                 )
@@ -182,7 +204,7 @@ class MissionSimulator2D:
                 last_p_safe = home_assessment.estimate.p_safe
                 last_ci_low = home_assessment.estimate.ci_low
                 if last_ci_low < selector.minimum_safe_probability:
-                    selected = selector.select(assessments)
+                    selected = selector.select(assessments, position=position)
                     recovery_name = selected.name
                     recovery_goal = selected.position_xy_m.copy()
                     rth_trigger_time_s = time_s
@@ -194,7 +216,7 @@ class MissionSimulator2D:
             distance_to_goal = float(np.linalg.norm(delta))
             if distance_to_goal <= self.config.landing_radius_m:
                 if recovery_goal is not None:
-                    wind_xy = self.wind.deterministic(time_s)
+                    wind_xy = self._sample_truth_wind(time_s)
                     history.append(
                         {
                             "time_s": time_s,
@@ -207,6 +229,7 @@ class MissionSimulator2D:
                             "p_safe_ci_low": float(last_ci_low),
                             "returning_home": float(recovery_name == "home"),
                             "recovering": 1.0,
+                            "destination": recovery_name or "target",
                             "alternate_landing": float(recovery_name != "home"),
                         }
                     )
@@ -237,7 +260,7 @@ class MissionSimulator2D:
                 distance_to_goal,
             )
             velocity = direction * (step_distance / self.config.dt_s)
-            wind_xy = self.wind.deterministic(time_s)
+            wind_xy = self._sample_truth_wind(time_s)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
@@ -269,6 +292,7 @@ class MissionSimulator2D:
                     "p_safe_ci_low": float(last_ci_low),
                     "returning_home": float(recovery_name == "home"),
                     "recovering": float(recovery_goal is not None),
+                    "destination": recovery_name or "target",
                     "alternate_landing": float(
                         recovery_name is not None and recovery_name != "home"
                     ),
@@ -334,9 +358,9 @@ class MissionSimulator2D:
                     position=position,
                     destinations=destinations,
                     estimated_soc=soc,
-                    battery=self.battery,
-                    wind=self.wind,
-                    energy=self.energy,
+                    battery=self.belief_battery,
+                    wind=self.belief_wind,
+                    energy=self.belief_energy,
                     rng=self.rng,
                     mission_progress=mission_progress,
                     time_s=time_s,
@@ -355,7 +379,7 @@ class MissionSimulator2D:
                     committed_name = decision.destination_name
                     rth_trigger_time_s = time_s
                 elif current_action == MissionAction.EMERGENCY_LAND:
-                    wind_xy = self.wind.deterministic(time_s)
+                    wind_xy = self._sample_truth_wind(time_s)
                     history.append(
                         {
                             "time_s": time_s,
@@ -408,7 +432,7 @@ class MissionSimulator2D:
                 step_distance = min(speed * self.config.dt_s, distance_to_goal)
                 velocity = direction * (step_distance / self.config.dt_s)
 
-            wind_xy = self.wind.deterministic(time_s)
+            wind_xy = self._sample_truth_wind(time_s)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:

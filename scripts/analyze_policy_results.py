@@ -1,8 +1,10 @@
-"""Analyze long-form policy trial results with paired and calibration metrics.
+"""Analyze long-form policy trial results with paired outcome metrics.
 
 Input CSV columns:
 scenario, seed, policy, success, unsafe_failure, early_return,
-remaining_soc, distance_completed_m, predicted_safe_probability
+mission_completed, planned_recovery, controlled_emergency,
+recovery_destination, remaining_soc, distance_completed_m,
+predicted_safe_probability
 
 The prediction column may be empty for non-probabilistic baselines. The script
 never fabricates missing outcomes or probabilities.
@@ -17,12 +19,6 @@ from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
-from risk_rth.evaluation.calibration import (
-    brier_score,
-    expected_calibration_error,
-    maximum_calibration_error,
-    reliability_bins,
-)
 from risk_rth.evaluation.statistics import paired_mean_difference, summarize, wilson_interval
 
 
@@ -47,7 +43,6 @@ def main() -> None:
     parser.add_argument("--output-dir", default="results/analysis")
     parser.add_argument("--candidate", default="risk_aware_mc")
     parser.add_argument("--baseline", default="fixed_battery_threshold")
-    parser.add_argument("--calibration-bins", type=int, default=10)
     args = parser.parse_args()
 
     rows: list[dict[str, str]] = []
@@ -67,43 +62,75 @@ def main() -> None:
         success = [_as_bool(row["success"]) for row in policy_rows]
         unsafe = [_as_bool(row["unsafe_failure"]) for row in policy_rows]
         early = [_as_bool(row["early_return"]) for row in policy_rows]
+        mission_completed = [
+            _as_bool(row["mission_completed"]) for row in policy_rows
+        ]
+        planned_recovery = [
+            _as_bool(row["planned_recovery"]) for row in policy_rows
+        ]
+        controlled_emergency = [
+            _as_bool(row["controlled_emergency"]) for row in policy_rows
+        ]
         remaining_soc = [float(row["remaining_soc"]) for row in policy_rows]
         distance = [float(row["distance_completed_m"]) for row in policy_rows]
-        success_ci = wilson_interval(sum(success), len(success))
+        safe_destination_ci = wilson_interval(sum(success), len(success))
+        mission_completion_ci = wilson_interval(
+            sum(mission_completed), len(mission_completed)
+        )
         unsafe_ci = wilson_interval(sum(unsafe), len(unsafe))
+        recovery_ci = wilson_interval(sum(planned_recovery), len(planned_recovery))
+        emergency_ci = wilson_interval(
+            sum(controlled_emergency), len(controlled_emergency)
+        )
+
+        recovery_destinations: dict[str, int] = defaultdict(int)
+        for row in policy_rows:
+            destination = row.get("recovery_destination", "").strip()
+            if destination:
+                recovery_destinations[destination] += 1
+
         policy_report: dict[str, object] = {
             "n_trials": len(policy_rows),
-            "mission_success_rate": sum(success) / len(success),
-            "mission_success_wilson95": list(success_ci),
+            "safe_destination_arrival_rate": sum(success) / len(success),
+            "safe_destination_arrival_wilson95": list(safe_destination_ci),
+            "mission_completion_rate": sum(mission_completed) / len(mission_completed),
+            "mission_completion_wilson95": list(mission_completion_ci),
+            "planned_recovery_rate": sum(planned_recovery) / len(planned_recovery),
+            "planned_recovery_wilson95": list(recovery_ci),
+            "controlled_emergency_rate": (
+                sum(controlled_emergency) / len(controlled_emergency)
+            ),
+            "controlled_emergency_wilson95": list(emergency_ci),
             "unsafe_failure_rate": sum(unsafe) / len(unsafe),
             "unsafe_failure_wilson95": list(unsafe_ci),
             "early_return_rate": sum(early) / len(early),
+            "recovery_destination_counts": dict(sorted(recovery_destinations.items())),
+            "home_recovery_rate": recovery_destinations.get("home", 0) / len(policy_rows),
+            "alternate_recovery_rate": (
+                sum(
+                    count
+                    for destination, count in recovery_destinations.items()
+                    if destination not in {"home", "emergency_site"}
+                )
+                / len(policy_rows)
+            ),
             "remaining_soc": asdict(summarize(remaining_soc)),
             "distance_completed_m": asdict(summarize(distance)),
         }
         predicted = [
-            (float(row["predicted_safe_probability"]), _as_bool(row["success"]))
+            float(row["predicted_safe_probability"])
             for row in policy_rows
             if row.get("predicted_safe_probability", "").strip()
         ]
         if predicted:
-            probabilities = [item[0] for item in predicted]
-            outcomes = [item[1] for item in predicted]
-            policy_report["calibration"] = {
+            policy_report["model_probability_diagnostic"] = {
                 "n_predictions": len(predicted),
-                "brier_score": brier_score(probabilities, outcomes),
-                "expected_calibration_error": expected_calibration_error(
-                    probabilities, outcomes, n_bins=args.calibration_bins
+                "predicted_safe_probability": asdict(summarize(predicted)),
+                "interpretation": (
+                    "Descriptive only. Policy-trial mission success is not used "
+                    "as a calibration target; canonical calibration is produced "
+                    "by scripts/run_calibration_benchmark.py."
                 ),
-                "maximum_calibration_error": maximum_calibration_error(
-                    probabilities, outcomes, n_bins=args.calibration_bins
-                ),
-                "bins": [
-                    asdict(item)
-                    for item in reliability_bins(
-                        probabilities, outcomes, n_bins=args.calibration_bins
-                    )
-                ],
             }
         report["policies"][policy] = policy_report
 

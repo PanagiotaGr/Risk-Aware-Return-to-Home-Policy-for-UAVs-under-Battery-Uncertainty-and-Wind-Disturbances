@@ -28,9 +28,20 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     sim_cfg = SimulatorConfig(**cfg.get("simulation", {}))
-    battery = BatteryModel(**cfg.get("battery", {}))
-    wind = WindModel(**cfg.get("wind", {}))
-    energy = EnergyModel(**cfg.get("energy", {}))
+    battery_cfg = cfg.get("battery", {})
+    wind_cfg = cfg.get("wind", {})
+    energy_cfg = cfg.get("energy", {})
+
+    battery = BatteryModel(**battery_cfg)
+    wind = WindModel(**wind_cfg)
+    energy = EnergyModel(**energy_cfg)
+
+    # Optional policy-belief overrides allow controlled model-mismatch studies.
+    # Any field not overridden inherits the simulator truth configuration.
+    belief_battery = BatteryModel(**{**battery_cfg, **cfg.get("belief_battery", {})})
+    belief_wind = WindModel(**{**wind_cfg, **cfg.get("belief_wind", {})})
+    belief_energy = EnergyModel(**{**energy_cfg, **cfg.get("belief_energy", {})})
+
     policy_cfg = cfg.get("policy", {})
     policy = build_policy(str(policy_cfg.get("name", "risk_aware_mc")), policy_cfg)
 
@@ -38,7 +49,16 @@ def main() -> None:
     seed = int(cfg.get("seed", 7))
     results = []
     for i in range(trials):
-        simulator = MissionSimulator2D(sim_cfg, battery, wind, energy, seed=seed + i)
+        simulator = MissionSimulator2D(
+            sim_cfg,
+            battery,
+            wind,
+            energy,
+            seed=seed + i,
+            belief_battery=belief_battery,
+            belief_wind=belief_wind,
+            belief_energy=belief_energy,
+        )
         results.append(simulator.run(policy))
 
     metrics = summarize_results(results)

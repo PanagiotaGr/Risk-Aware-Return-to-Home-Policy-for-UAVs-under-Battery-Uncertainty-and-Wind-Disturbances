@@ -23,7 +23,10 @@ At minimum, compare:
 1. fixed battery threshold;
 2. distance-based return;
 3. deterministic energy-margin return;
-4. Monte Carlo risk-aware return.
+4. Monte Carlo risk-aware return using the point estimate;
+5. home-only Monte Carlo return using the Wilson lower confidence bound;
+6. nearest-alternate contingency with the same lower-bound trigger;
+7. risk-aware multi-destination recovery.
 
 An oracle may be used only as a non-deployable upper bound and must be labelled accordingly.
 

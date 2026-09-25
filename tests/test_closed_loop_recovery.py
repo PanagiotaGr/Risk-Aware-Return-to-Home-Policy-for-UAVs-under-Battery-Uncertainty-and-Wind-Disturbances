@@ -53,6 +53,39 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
         self.assertIsNotNone(result.rth_trigger_time_s)
         self.assertGreater(result.rth_trigger_time_s, 0.0)
         self.assertTrue(any(row["alternate_landing"] == 1.0 for row in result.history))
+        self.assertTrue(any(row.get("destination") == "alternate" for row in result.history))
+
+    def test_belief_model_can_differ_from_simulator_truth(self):
+        config = SimulatorConfig(
+            target_xy_m=(400.0, 0.0),
+            initial_soc=0.50,
+            max_time_s=120.0,
+        )
+        battery = BatteryModel(capacity_wh=100.0, soc_noise_std=0.0)
+        wind = WindModel(std_mps=0.0)
+        truth_energy = EnergyModel(base_wh_per_m=0.001)
+
+        matched = MissionSimulator2D(
+            config,
+            battery,
+            wind,
+            truth_energy,
+            seed=9,
+        ).run_risk_aware_recovery(self.make_selector(0.95))
+        self.assertTrue(matched.success)
+        self.assertFalse(matched.early_return)
+
+        conservative_mismatch = MissionSimulator2D(
+            config,
+            battery,
+            wind,
+            truth_energy,
+            seed=9,
+            belief_energy=EnergyModel(base_wh_per_m=0.20),
+        ).run_risk_aware_recovery(self.make_selector(0.95))
+        self.assertTrue(conservative_mismatch.success)
+        self.assertTrue(conservative_mismatch.early_return)
+        self.assertIsNotNone(conservative_mismatch.rth_trigger_time_s)
 
     def test_decision_interval_must_be_positive(self):
         simulator = MissionSimulator2D(
