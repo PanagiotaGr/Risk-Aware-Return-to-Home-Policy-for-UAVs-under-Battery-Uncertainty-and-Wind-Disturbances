@@ -52,5 +52,76 @@ def test_trial_record_uses_long_form_schema_and_blank_missing_values() -> None:
     assert row["scenario"] == "headwind"
     assert row["seed"] == 11
     assert row["policy"] == "fixed_battery_threshold"
+    assert row["mission_completed"] is False
+    assert row["planned_recovery"] is False
+    assert row["controlled_emergency"] is False
+    assert row["recovery_destination"] == ""
     assert row["predicted_safe_probability"] == ""
     assert row["rth_trigger_time_s"] == ""
+
+
+
+def test_trial_record_distinguishes_mission_completion_from_recovery() -> None:
+    mission = SimulationResult(
+        policy_name="risk_aware_mc",
+        success=True,
+        unsafe_failure=False,
+        early_return=False,
+        remaining_soc=0.4,
+        distance_completed_m=600.0,
+        rth_trigger_time_s=None,
+        history=[],
+    )
+    recovery = SimulationResult(
+        policy_name="risk_aware_multi_destination",
+        success=True,
+        unsafe_failure=False,
+        early_return=True,
+        remaining_soc=0.25,
+        distance_completed_m=320.0,
+        rth_trigger_time_s=40.0,
+        history=[
+            {
+                "p_safe": 0.7,
+                "alternate_landing": 1.0,
+                "returning_home": 0.0,
+            }
+        ],
+    )
+
+    mission_record = make_trial_record("nominal", 1, mission)
+    recovery_record = make_trial_record("nominal", 1, recovery)
+
+    assert mission_record.mission_completed
+    assert not mission_record.planned_recovery
+    assert mission_record.recovery_destination is None
+
+    assert not recovery_record.mission_completed
+    assert recovery_record.planned_recovery
+    assert recovery_record.recovery_destination == "alternate"
+
+
+def test_trial_record_identifies_controlled_emergency() -> None:
+    result = SimulationResult(
+        policy_name="sequential_risk_supervisor",
+        success=False,
+        unsafe_failure=False,
+        early_return=True,
+        remaining_soc=0.05,
+        distance_completed_m=200.0,
+        rth_trigger_time_s=25.0,
+        history=[
+            {
+                "p_safe": 0.1,
+                "action": "EMERGENCY_LAND",
+                "destination": "emergency_site",
+            }
+        ],
+    )
+
+    record = make_trial_record("joint_mismatch", 9, result)
+
+    assert not record.mission_completed
+    assert not record.planned_recovery
+    assert record.controlled_emergency
+    assert record.recovery_destination == "emergency_site"
