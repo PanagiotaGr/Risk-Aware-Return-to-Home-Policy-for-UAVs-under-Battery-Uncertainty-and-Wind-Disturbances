@@ -1,0 +1,37 @@
+name: paper_battery_capacity_mismatch
+seed: 3000
+trials: 100
+simulation:
+  dt_s: 1.0
+  cruise_speed_mps: 8.0
+  max_time_s: 400.0
+  initial_soc: 0.75
+  home_xy_m: [0.0, 0.0]
+  target_xy_m: [1000.0, 0.0]
+  landing_radius_m: 5.0
+battery:
+  capacity_wh: 25.0
+  soc_noise_std: 0.03
+  health: 0.90
+  reserve_soc: 0.08
+belief_battery:
+  capacity_wh: 30.0
+  health: 1.0
+wind:
+  mean_xy_mps: [0.0, 0.0]
+  std_mps: 0.6
+  gust_amplitude_mps: 0.0
+energy:
+  base_wh_per_m: 0.012
+  airspeed_mps: 8.0
+  headwind_gain: 0.08
+  crosswind_gain: 0.03
+  safety_factor: 1.0
+alternate_sites:
+  alternate_north: [650.0, 160.0]
+  alternate_south: [820.0, -140.0]
+policy:
+  name: risk_aware_mc
+  tau: 0.95
+  mc_samples: 512
+  minimum_reserve_wh: 0.0
