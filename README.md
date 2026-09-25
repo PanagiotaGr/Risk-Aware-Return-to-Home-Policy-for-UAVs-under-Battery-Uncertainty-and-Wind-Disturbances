@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-simulation--only-orange)](#evidence-boundary)
 
-**When should an autonomous UAV continue, return, reroute, hold, or land safely when energy and weather are uncertain?**
+**When should an autonomous UAV continue, return home, or divert to a safer alternate landing site when battery and wind models are uncertain?**
 
 <img src="assets/readme/risk_aware_uav_return_map.svg" alt="Risk-aware UAV return decision map" width="100%">
 
@@ -30,6 +30,16 @@
 | **Policies** | Threshold, distance, deterministic margin, and probabilistic return baselines |
 | **Validation** | Deterministic synthetic experiments, tests, configs, and generated reports |
 | **Boundary** | Simulation-only; no flight validation or certified safety claim |
+
+## 2026 paper direction
+
+The current paper-oriented branch studies **risk-calibrated multi-destination return-to-safety under joint battery/wind uncertainty and explicit model mismatch**.
+
+- Targeted prior-art review: `docs/LITERATURE_REVIEW_2026.md`
+- Pre-specified paper experiment plan: `paper/PAPER_PLAN_2026.md`
+- Working contributions: `paper/contributions.md`
+
+The paper does not claim that Monte Carlo risk, wind-aware planning, battery estimation, chance constraints, or emergency landing are individually novel. The scoped contribution is their closed-loop integration and evaluation with alternate destinations, calibration analysis, and deliberate truth-versus-belief mismatch.
 
 ## Research question
 
@@ -188,7 +198,7 @@ Aggregate reports should include run count, failed runs, mean, standard deviatio
 | 2.5D path-energy integration | **Research prototype** | Segment-wise energy and uncertainty |
 | Monte Carlo safe-return estimation | **Implemented** | Includes finite-sample interval |
 | Threshold and deterministic baselines | **Implemented** | Controlled comparators |
-| Sequential multi-action policy | **Planned** | Full closed-loop decision process pending |
+| Sequential multi-action policy | **Implemented — simulation** | Continue, reduced speed, hold, home return, alternate landing, and emergency recovery are executable in the current 2D simulator |
 | Spatial wind belief | **Planned** | Needed for wind-aware route hypotheses |
 | Probability calibration | **Planned** | Reliability and threshold diagnostics |
 | ROS 2 / PX4 / Gazebo bridge | **Prototype / pending validation** | No flight evidence |
@@ -232,7 +242,7 @@ Deployment on a physical aircraft requires platform identification, hardware-in-
 4. Implement sequential multi-action decision-making.
 5. Separate policy utility from an independent safety supervisor.
 6. Evaluate alternate landing sites when home is unsafe.
-7. Add chance-constraint and probability-calibration experiments.
+7. Execute probability-calibration and explicit truth-versus-belief model-mismatch experiments.
 8. Run identical-seed baseline, ablation, and sensitivity studies.
 9. Validate ROS 2/PX4/Gazebo integration before hardware experiments.
 
