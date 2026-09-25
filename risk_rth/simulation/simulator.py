@@ -200,7 +200,7 @@ class MissionSimulator2D:
                 last_p_safe = home_assessment.estimate.p_safe
                 last_ci_low = home_assessment.estimate.ci_low
                 if last_ci_low < selector.minimum_safe_probability:
-                    selected = selector.select(assessments)
+                    selected = selector.select(assessments, position=position)
                     recovery_name = selected.name
                     recovery_goal = selected.position_xy_m.copy()
                     rth_trigger_time_s = time_s
