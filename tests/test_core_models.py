@@ -76,6 +76,31 @@ def test_simulation_loop_returns_result():
     assert result.policy_name == "risk_aware_mc"
 
 
+
+def test_truth_wind_sequence_is_independent_of_monte_carlo_sample_count():
+    config = SimulatorConfig(max_time_s=20.0, target_xy_m=(32.0, 0.0))
+    battery = BatteryModel(capacity_wh=1000.0, soc_noise_std=0.02)
+    wind = WindModel(mean_xy_mps=(1.0, 0.0), std_mps=0.8)
+    energy = EnergyModel(base_wh_per_m=0.001, safety_factor=1.0)
+
+    small_mc = MissionSimulator2D(config, battery, wind, energy, seed=17).run(
+        RiskAwareMonteCarloPolicy(
+            tau=0.01,
+            estimator=MonteCarloRiskEstimator(n_samples=16),
+        )
+    )
+    large_mc = MissionSimulator2D(config, battery, wind, energy, seed=17).run(
+        RiskAwareMonteCarloPolicy(
+            tau=0.01,
+            estimator=MonteCarloRiskEstimator(n_samples=256),
+        )
+    )
+
+    small_wind = [(row["wind_x_mps"], row["wind_y_mps"]) for row in small_mc.history]
+    large_wind = [(row["wind_x_mps"], row["wind_y_mps"]) for row in large_mc.history]
+    assert small_wind == large_wind
+
+
 def test_evaluation_metrics():
     result = SimulationResult("p", True, False, True, 0.4, 10.0, 2.0, [])
     metrics = summarize_results([result])
