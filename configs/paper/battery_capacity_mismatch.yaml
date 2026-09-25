@@ -42,3 +42,5 @@ calibration:
   min_soc: 0.12
   max_soc: 0.90
   lateral_std_m: 40.0
+  boundary_fraction: 0.80
+  boundary_soc_std: 0.03
