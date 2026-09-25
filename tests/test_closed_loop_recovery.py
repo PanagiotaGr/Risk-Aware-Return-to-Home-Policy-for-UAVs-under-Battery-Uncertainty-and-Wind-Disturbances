@@ -53,6 +53,7 @@ class ClosedLoopRecoveryTests(unittest.TestCase):
         self.assertIsNotNone(result.rth_trigger_time_s)
         self.assertGreater(result.rth_trigger_time_s, 0.0)
         self.assertTrue(any(row["alternate_landing"] == 1.0 for row in result.history))
+        self.assertTrue(any(row.get("destination") == "alternate" for row in result.history))
 
     def test_belief_model_can_differ_from_simulator_truth(self):
         config = SimulatorConfig(
