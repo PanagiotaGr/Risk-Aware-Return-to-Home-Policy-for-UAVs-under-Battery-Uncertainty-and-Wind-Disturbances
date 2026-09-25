@@ -5,7 +5,10 @@ import numpy as np
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
-from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
+from risk_rth.planning.destination_selection import (
+    NearestAlternateDestinationSelector,
+    RiskAwareDestinationSelector,
+)
 from risk_rth.planning.sequential_policy import ReturnDecisionGuard
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
 
@@ -90,6 +93,28 @@ class ResearchSafetyInvariantTests(unittest.TestCase):
         )
         selected = selector.select(assessments)
         self.assertEqual(selected.name, "alternate")
+
+    def test_nearest_alternate_baseline_uses_geometry_not_risk_ranking(self):
+        selector = NearestAlternateDestinationSelector(
+            minimum_safe_probability=0.95,
+            estimator=MonteCarloRiskEstimator(n_samples=64),
+        )
+        position = np.array([500.0, 0.0])
+        assessments = selector.assess(
+            position=position,
+            destinations={
+                "home": np.array([0.0, 0.0]),
+                "near": np.array([490.0, 0.0]),
+                "far": np.array([300.0, 0.0]),
+            },
+            estimated_soc=0.3,
+            battery=BatteryModel(soc_noise_std=0.0),
+            wind=WindModel(std_mps=0.0),
+            energy=EnergyModel(),
+            rng=np.random.default_rng(5),
+        )
+        selected = selector.select(assessments, position=position)
+        self.assertEqual(selected.name, "near")
 
     def test_hysteresis_prevents_probability_chatter(self):
         guard = ReturnDecisionGuard(
