@@ -25,10 +25,11 @@ The 2026 paper direction is **risk-calibrated multi-destination return-to-safety
 1. fixed battery threshold;
 2. distance-based return;
 3. deterministic energy-margin return;
-4. probabilistic home-only return;
-5. nearest-alternate contingency;
-6. risk-aware multi-destination recovery;
-7. sequential risk supervisor.
+4. probabilistic home-only return using the point estimate;
+5. probabilistic home-only return using the Wilson lower bound;
+6. nearest-alternate contingency;
+7. risk-aware multi-destination recovery;
+8. sequential risk supervisor.
 
 ## Evidence rules
 
