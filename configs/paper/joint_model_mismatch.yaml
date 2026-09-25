@@ -1,0 +1,47 @@
+name: paper_joint_model_mismatch
+seed: 4000
+trials: 100
+simulation:
+  dt_s: 1.0
+  cruise_speed_mps: 8.0
+  max_time_s: 400.0
+  initial_soc: 0.75
+  home_xy_m: [0.0, 0.0]
+  target_xy_m: [1000.0, 0.0]
+  landing_radius_m: 5.0
+battery:
+  capacity_wh: 25.0
+  soc_noise_std: 0.05
+  health: 0.85
+  reserve_soc: 0.08
+belief_battery:
+  capacity_wh: 30.0
+  soc_noise_std: 0.02
+  health: 1.0
+wind:
+  mean_xy_mps: [4.0, 0.0]
+  std_mps: 1.5
+  gust_amplitude_mps: 1.5
+  gust_period_s: 24.0
+belief_wind:
+  mean_xy_mps: [1.0, 0.0]
+  std_mps: 0.5
+  gust_amplitude_mps: 0.0
+energy:
+  base_wh_per_m: 0.014
+  airspeed_mps: 8.0
+  headwind_gain: 0.10
+  crosswind_gain: 0.04
+  safety_factor: 1.0
+belief_energy:
+  base_wh_per_m: 0.012
+  headwind_gain: 0.08
+  crosswind_gain: 0.03
+alternate_sites:
+  alternate_north: [650.0, 160.0]
+  alternate_south: [820.0, -140.0]
+policy:
+  name: risk_aware_mc
+  tau: 0.95
+  mc_samples: 512
+  minimum_reserve_wh: 0.0
