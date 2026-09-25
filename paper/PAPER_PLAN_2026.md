@@ -25,11 +25,12 @@ Use the same scenario/seed pairs for every policy.
 1. **Fixed SoC threshold**.
 2. **Distance-based RTH**.
 3. **Deterministic energy-margin RTH**.
-4. **Probabilistic home-only RTH** using Monte Carlo point probability.
-5. **Nearest-alternate contingency**: when home becomes infeasible, choose the geometrically nearest alternate.
-6. **Risk-aware multi-destination recovery**: shared battery/wind samples, destination-specific safe-arrival probability, Wilson lower bound.
-7. **Sequential risk supervisor**: continue / reduce speed / hold / home / alternate / emergency actions that are physically implemented in the current simulator.
-8. **Oracle analysis** only if a true-future-information upper bound is implemented; never present it as deployable.
+4. **Probabilistic home-only RTH (point estimate)** using Monte Carlo point probability.
+5. **Probabilistic home-only RTH (LCB)** using the same Wilson lower-bound trigger as the multi-destination method.
+6. **Nearest-alternate contingency**: when home becomes infeasible, choose the geometrically nearest alternate.
+7. **Risk-aware multi-destination recovery**: shared battery/wind samples, destination-specific safe-arrival probability, Wilson lower bound.
+8. **Sequential risk supervisor**: continue / reduce speed / hold / home / alternate / emergency actions that are physically implemented in the current simulator.
+9. **Oracle analysis** only if a true-future-information upper bound is implemented; never present it as deployable.
 
 ## Truth-vs-belief mismatch matrix
 
