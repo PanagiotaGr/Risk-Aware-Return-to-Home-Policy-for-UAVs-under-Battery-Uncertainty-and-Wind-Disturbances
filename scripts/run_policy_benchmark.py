@@ -35,6 +35,7 @@ DEFAULT_POLICIES = (
     "distance_based_rth",
     "deterministic_energy_estimate",
     "risk_aware_mc",
+    "risk_aware_home_lcb",
     "risk_aware_multi_destination",
     "nearest_alternate",
     "sequential_risk_supervisor",
@@ -68,6 +69,16 @@ def _run_policy(
     estimator = MonteCarloRiskEstimator(
         n_samples=int(source_policy_cfg.get("mc_samples", 512))
     )
+
+    if policy_name == "risk_aware_home_lcb":
+        result = simulator.run_risk_aware_recovery(
+            RiskAwareDestinationSelector(
+                minimum_safe_probability=threshold,
+                estimator=estimator,
+            ),
+            alternate_sites={},
+        )
+        return replace(result, policy_name=policy_name)
 
     if policy_name == "risk_aware_multi_destination":
         result = simulator.run_risk_aware_recovery(
