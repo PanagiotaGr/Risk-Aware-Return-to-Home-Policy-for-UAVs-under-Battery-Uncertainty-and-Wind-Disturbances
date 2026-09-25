@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from dataclasses import replace
 import platform
 import subprocess
 import sys
@@ -18,7 +19,10 @@ from risk_rth.evaluation.benchmark import TrialRecord, make_trial_record
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
-from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
+from risk_rth.planning.destination_selection import (
+    NearestAlternateDestinationSelector,
+    RiskAwareDestinationSelector,
+)
 from risk_rth.planning.factory import build_policy
 from risk_rth.planning.sequential_policy import SequentialRiskPolicy
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
@@ -31,6 +35,8 @@ DEFAULT_POLICIES = (
     "distance_based_rth",
     "deterministic_energy_estimate",
     "risk_aware_mc",
+    "risk_aware_multi_destination",
+    "nearest_alternate",
     "sequential_risk_supervisor",
 )
 
@@ -58,17 +64,39 @@ def _run_policy(
     source_policy_cfg: dict,
     alternate_sites: dict[str, tuple[float, float]],
 ):
+    threshold = float(source_policy_cfg.get("tau", 0.95))
+    estimator = MonteCarloRiskEstimator(
+        n_samples=int(source_policy_cfg.get("mc_samples", 512))
+    )
+
+    if policy_name == "risk_aware_multi_destination":
+        result = simulator.run_risk_aware_recovery(
+            RiskAwareDestinationSelector(
+                minimum_safe_probability=threshold,
+                estimator=estimator,
+            ),
+            alternate_sites=alternate_sites,
+        )
+        return replace(result, policy_name=policy_name)
+
+    if policy_name == "nearest_alternate":
+        result = simulator.run_risk_aware_recovery(
+            NearestAlternateDestinationSelector(
+                minimum_safe_probability=threshold,
+                estimator=estimator,
+            ),
+            alternate_sites=alternate_sites,
+        )
+        return replace(result, policy_name=policy_name)
+
     if policy_name != "sequential_risk_supervisor":
         policy = build_policy(policy_name, _policy_config(policy_name, source_policy_cfg))
         return simulator.run(policy)
 
-    threshold = float(source_policy_cfg.get("tau", 0.95))
     supervisor = RiskAwareMissionSupervisor(
         selector=RiskAwareDestinationSelector(
             minimum_safe_probability=threshold,
-            estimator=MonteCarloRiskEstimator(
-                n_samples=int(source_policy_cfg.get("mc_samples", 512))
-            ),
+            estimator=estimator,
         ),
         policy=SequentialRiskPolicy(
             safe_return_threshold=threshold,
@@ -88,6 +116,9 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
     battery_cfg = cfg.get("battery", {})
     wind_cfg = cfg.get("wind", {})
     energy_cfg = cfg.get("energy", {})
+    belief_battery_cfg = {**battery_cfg, **cfg.get("belief_battery", {})}
+    belief_wind_cfg = {**wind_cfg, **cfg.get("belief_wind", {})}
+    belief_energy_cfg = {**energy_cfg, **cfg.get("belief_energy", {})}
     source_policy_cfg = cfg.get("policy", {})
     alternate_sites = {
         str(name): tuple(float(value) for value in xy)
@@ -106,6 +137,9 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
                 WindModel(**wind_cfg),
                 EnergyModel(**energy_cfg),
                 seed=seed,
+                belief_battery=BatteryModel(**belief_battery_cfg),
+                belief_wind=WindModel(**belief_wind_cfg),
+                belief_energy=EnergyModel(**belief_energy_cfg),
             )
             result = _run_policy(
                 policy_name,
