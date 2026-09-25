@@ -1,4 +1,3 @@
-# Paper-branch formatting trigger
 name: One-time Black formatting
 
 on:
