@@ -35,3 +35,10 @@ policy:
   tau: 0.95
   mc_samples: 512
   minimum_reserve_wh: 0.0
+calibration:
+  states: 500
+  min_route_fraction: 0.05
+  max_route_fraction: 0.95
+  min_soc: 0.12
+  max_soc: 0.90
+  lateral_std_m: 40.0
