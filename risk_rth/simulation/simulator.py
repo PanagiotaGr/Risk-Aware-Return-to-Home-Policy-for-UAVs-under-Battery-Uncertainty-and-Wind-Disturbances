@@ -82,22 +82,16 @@ class MissionSimulator2D:
             delta = goal - position
             distance_to_goal = float(np.linalg.norm(delta))
             if distance_to_goal <= self.config.landing_radius_m:
-                if returning_home or np.allclose(goal, home):
-                    return SimulationResult(
-                        policy_name=policy.name,
-                        success=True,
-                        unsafe_failure=False,
-                        early_return=returning_home,
-                        remaining_soc=soc,
-                        distance_completed_m=distance_completed,
-                        rth_trigger_time_s=rth_trigger_time_s,
-                        history=history,
-                    )
-                returning_home = True
-                rth_trigger_time_s = time_s
-                goal = home
-                delta = goal - position
-                distance_to_goal = float(np.linalg.norm(delta))
+                return SimulationResult(
+                    policy_name=policy.name,
+                    success=True,
+                    unsafe_failure=False,
+                    early_return=returning_home,
+                    remaining_soc=soc,
+                    distance_completed_m=distance_completed,
+                    rth_trigger_time_s=rth_trigger_time_s,
+                    history=history,
+                )
 
             if not returning_home:
                 trigger, estimate = policy.should_return(
