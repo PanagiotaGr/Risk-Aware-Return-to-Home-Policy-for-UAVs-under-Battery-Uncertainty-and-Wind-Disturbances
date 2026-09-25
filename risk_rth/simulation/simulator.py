@@ -98,7 +98,7 @@ class MissionSimulator2D:
                     self.belief_wind,
                     self.belief_energy,
                     self.rng,
-                    time_s
+                    time_s,
                 )
                 if trigger:
                     returning_home = True
