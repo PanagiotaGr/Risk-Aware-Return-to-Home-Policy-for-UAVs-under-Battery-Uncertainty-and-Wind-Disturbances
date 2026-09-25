@@ -1,4 +1,4 @@
-"""Analyze long-form policy trial results with paired and calibration metrics.
+"""Analyze long-form policy trial results with paired outcome metrics.
 
 Input CSV columns:
 scenario, seed, policy, success, unsafe_failure, early_return,
@@ -17,12 +17,6 @@ from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
-from risk_rth.evaluation.calibration import (
-    brier_score,
-    expected_calibration_error,
-    maximum_calibration_error,
-    reliability_bins,
-)
 from risk_rth.evaluation.statistics import paired_mean_difference, summarize, wilson_interval
 
 
@@ -47,7 +41,6 @@ def main() -> None:
     parser.add_argument("--output-dir", default="results/analysis")
     parser.add_argument("--candidate", default="risk_aware_mc")
     parser.add_argument("--baseline", default="fixed_battery_threshold")
-    parser.add_argument("--calibration-bins", type=int, default=10)
     args = parser.parse_args()
 
     rows: list[dict[str, str]] = []
@@ -82,28 +75,19 @@ def main() -> None:
             "distance_completed_m": asdict(summarize(distance)),
         }
         predicted = [
-            (float(row["predicted_safe_probability"]), _as_bool(row["success"]))
+            float(row["predicted_safe_probability"])
             for row in policy_rows
             if row.get("predicted_safe_probability", "").strip()
         ]
         if predicted:
-            probabilities = [item[0] for item in predicted]
-            outcomes = [item[1] for item in predicted]
-            policy_report["calibration"] = {
+            policy_report["model_probability_diagnostic"] = {
                 "n_predictions": len(predicted),
-                "brier_score": brier_score(probabilities, outcomes),
-                "expected_calibration_error": expected_calibration_error(
-                    probabilities, outcomes, n_bins=args.calibration_bins
+                "predicted_safe_probability": asdict(summarize(predicted)),
+                "interpretation": (
+                    "Descriptive only. Policy-trial mission success is not used "
+                    "as a calibration target; canonical calibration is produced "
+                    "by scripts/run_calibration_benchmark.py."
                 ),
-                "maximum_calibration_error": maximum_calibration_error(
-                    probabilities, outcomes, n_bins=args.calibration_bins
-                ),
-                "bins": [
-                    asdict(item)
-                    for item in reliability_bins(
-                        probabilities, outcomes, n_bins=args.calibration_bins
-                    )
-                ],
             }
         report["policies"][policy] = policy_report
 
