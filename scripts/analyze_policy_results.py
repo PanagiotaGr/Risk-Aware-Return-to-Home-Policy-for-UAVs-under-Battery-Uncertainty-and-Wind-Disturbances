@@ -105,6 +105,15 @@ def main() -> None:
             "unsafe_failure_wilson95": list(unsafe_ci),
             "early_return_rate": sum(early) / len(early),
             "recovery_destination_counts": dict(sorted(recovery_destinations.items())),
+            "home_recovery_rate": recovery_destinations.get("home", 0) / len(policy_rows),
+            "alternate_recovery_rate": (
+                sum(
+                    count
+                    for destination, count in recovery_destinations.items()
+                    if destination not in {"home", "emergency_site"}
+                )
+                / len(policy_rows)
+            ),
             "remaining_soc": asdict(summarize(remaining_soc)),
             "distance_completed_m": asdict(summarize(distance)),
         }
