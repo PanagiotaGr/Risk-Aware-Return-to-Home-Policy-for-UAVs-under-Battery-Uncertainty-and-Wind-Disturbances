@@ -2,7 +2,9 @@
 
 Input CSV columns:
 scenario, seed, policy, success, unsafe_failure, early_return,
-remaining_soc, distance_completed_m, predicted_safe_probability
+mission_completed, planned_recovery, controlled_emergency,
+recovery_destination, remaining_soc, distance_completed_m,
+predicted_safe_probability
 
 The prediction column may be empty for non-probabilistic baselines. The script
 never fabricates missing outcomes or probabilities.
@@ -60,17 +62,49 @@ def main() -> None:
         success = [_as_bool(row["success"]) for row in policy_rows]
         unsafe = [_as_bool(row["unsafe_failure"]) for row in policy_rows]
         early = [_as_bool(row["early_return"]) for row in policy_rows]
+        mission_completed = [
+            _as_bool(row["mission_completed"]) for row in policy_rows
+        ]
+        planned_recovery = [
+            _as_bool(row["planned_recovery"]) for row in policy_rows
+        ]
+        controlled_emergency = [
+            _as_bool(row["controlled_emergency"]) for row in policy_rows
+        ]
         remaining_soc = [float(row["remaining_soc"]) for row in policy_rows]
         distance = [float(row["distance_completed_m"]) for row in policy_rows]
-        success_ci = wilson_interval(sum(success), len(success))
+        safe_destination_ci = wilson_interval(sum(success), len(success))
+        mission_completion_ci = wilson_interval(
+            sum(mission_completed), len(mission_completed)
+        )
         unsafe_ci = wilson_interval(sum(unsafe), len(unsafe))
+        recovery_ci = wilson_interval(sum(planned_recovery), len(planned_recovery))
+        emergency_ci = wilson_interval(
+            sum(controlled_emergency), len(controlled_emergency)
+        )
+
+        recovery_destinations: dict[str, int] = defaultdict(int)
+        for row in policy_rows:
+            destination = row.get("recovery_destination", "").strip()
+            if destination:
+                recovery_destinations[destination] += 1
+
         policy_report: dict[str, object] = {
             "n_trials": len(policy_rows),
-            "mission_success_rate": sum(success) / len(success),
-            "mission_success_wilson95": list(success_ci),
+            "safe_destination_arrival_rate": sum(success) / len(success),
+            "safe_destination_arrival_wilson95": list(safe_destination_ci),
+            "mission_completion_rate": sum(mission_completed) / len(mission_completed),
+            "mission_completion_wilson95": list(mission_completion_ci),
+            "planned_recovery_rate": sum(planned_recovery) / len(planned_recovery),
+            "planned_recovery_wilson95": list(recovery_ci),
+            "controlled_emergency_rate": (
+                sum(controlled_emergency) / len(controlled_emergency)
+            ),
+            "controlled_emergency_wilson95": list(emergency_ci),
             "unsafe_failure_rate": sum(unsafe) / len(unsafe),
             "unsafe_failure_wilson95": list(unsafe_ci),
             "early_return_rate": sum(early) / len(early),
+            "recovery_destination_counts": dict(sorted(recovery_destinations.items())),
             "remaining_soc": asdict(summarize(remaining_soc)),
             "distance_completed_m": asdict(summarize(distance)),
         }
