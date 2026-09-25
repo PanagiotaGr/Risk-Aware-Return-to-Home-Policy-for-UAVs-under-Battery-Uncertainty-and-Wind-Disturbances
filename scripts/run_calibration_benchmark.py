@@ -89,6 +89,8 @@ def _scenario_records(
     min_soc = float(calibration_cfg.get("min_soc", 0.12))
     max_soc = float(calibration_cfg.get("max_soc", 0.90))
     lateral_std_m = float(calibration_cfg.get("lateral_std_m", 40.0))
+    boundary_fraction = float(calibration_cfg.get("boundary_fraction", 0.8))
+    boundary_soc_std = float(calibration_cfg.get("boundary_soc_std", 0.03))
 
     if not 0.0 <= min_fraction < max_fraction <= 1.0:
         raise ValueError("route fractions must satisfy 0 <= min < max <= 1")
@@ -96,6 +98,10 @@ def _scenario_records(
         raise ValueError("SoC range must satisfy 0 <= min < max <= 1")
     if lateral_std_m < 0.0:
         raise ValueError("lateral_std_m must be non-negative")
+    if not 0.0 <= boundary_fraction <= 1.0:
+        raise ValueError("boundary_fraction must lie in [0, 1]")
+    if boundary_soc_std < 0.0:
+        raise ValueError("boundary_soc_std must be non-negative")
 
     home = np.asarray(
         simulation_cfg.get("home_xy_m", [0.0, 0.0]),
@@ -127,7 +133,42 @@ def _scenario_records(
         fraction = float(state_rng.uniform(min_fraction, max_fraction))
         lateral_offset = float(state_rng.normal(0.0, lateral_std_m))
         position = home + fraction * route + lateral_offset * normal
-        true_soc = float(state_rng.uniform(min_soc, max_soc))
+        start_time_s = float(state_rng.uniform(0.0, max_time_s))
+
+        # Calibration needs both representative operating states and enough
+        # samples near the decision boundary to populate intermediate
+        # probability bins. Boundary-focused states are generated from the
+        # controller belief only; truth outcomes are never used to choose them.
+        if state_rng.random() < boundary_fraction:
+            destination_items = list(destinations.items())
+            anchor_index = int(state_rng.integers(0, len(destination_items)))
+            anchor_name, anchor_destination = destination_items[anchor_index]
+            anchor_required_wh = belief_energy.required_energy_wh(
+                position,
+                anchor_destination,
+                belief_wind.deterministic(start_time_s),
+            )
+            effective_belief_capacity_wh = (
+                belief_battery.capacity_wh * max(belief_battery.health, 1e-9)
+            )
+            critical_soc = (
+                belief_battery.reserve_soc
+                + anchor_required_wh / effective_belief_capacity_wh
+            )
+            true_soc = float(
+                np.clip(
+                    state_rng.normal(critical_soc, boundary_soc_std),
+                    min_soc,
+                    max_soc,
+                )
+            )
+            sampling_mode = "boundary"
+            anchor_destination_name = anchor_name
+        else:
+            true_soc = float(state_rng.uniform(min_soc, max_soc))
+            sampling_mode = "broad"
+            anchor_destination_name = ""
+
         estimated_soc = float(
             np.clip(
                 true_soc
@@ -139,7 +180,6 @@ def _scenario_records(
                 1.0,
             )
         )
-        start_time_s = float(state_rng.uniform(0.0, max_time_s))
 
         prediction_rng = _seeded_rng(seed, state_id, 202)
         estimates = estimator.estimate_destinations(
@@ -180,6 +220,8 @@ def _scenario_records(
                     "scenario": scenario,
                     "state_id": state_id,
                     "seed": seed,
+                    "sampling_mode": sampling_mode,
+                    "anchor_destination": anchor_destination_name,
                     "destination": destination_name,
                     "x_m": float(position[0]),
                     "y_m": float(position[1]),
