@@ -250,10 +250,24 @@ def _calibration_summary(
         for row in rows
     ]
     outcomes = [bool(row["safe_arrival"]) for row in rows]
+    low_extreme = sum(probability <= 0.05 for probability in probabilities)
+    high_extreme = sum(probability >= 0.95 for probability in probabilities)
+    intermediate = len(probabilities) - low_extreme - high_extreme
+    sampling_modes: dict[str, int] = defaultdict(int)
+    for row in rows:
+        sampling_modes[str(row["sampling_mode"])] += 1
+
     return {
         "n": len(rows),
         "empirical_safe_arrival_rate": sum(outcomes) / len(outcomes),
         "mean_predicted_probability": sum(probabilities) / len(probabilities),
+        "probability_coverage": {
+            "p_le_0_05": low_extreme,
+            "p_between_0_05_and_0_95": intermediate,
+            "p_ge_0_95": high_extreme,
+            "intermediate_fraction": intermediate / len(probabilities),
+        },
+        "sampling_modes": dict(sorted(sampling_modes.items())),
         "brier_score": brier_score(probabilities, outcomes),
         "expected_calibration_error": expected_calibration_error(
             probabilities,
