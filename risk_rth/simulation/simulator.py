@@ -37,11 +37,22 @@ class MissionSimulator2D:
         wind: WindModel,
         energy: EnergyModel,
         seed: int = 7,
+        belief_battery: BatteryModel | None = None,
+        belief_wind: WindModel | None = None,
+        belief_energy: EnergyModel | None = None,
     ) -> None:
         self.config = config
+
+        # Truth models drive the simulated vehicle. Belief models are what the
+        # decision policy assumes. Keeping them separate is essential for
+        # model-mismatch experiments and prevents the controller from receiving
+        # privileged access to the simulator's true physics.
         self.battery = battery
         self.wind = wind
         self.energy = energy
+        self.belief_battery = belief_battery or battery
+        self.belief_wind = belief_wind or wind
+        self.belief_energy = belief_energy or energy
         self.rng = np.random.default_rng(seed)
 
     def run(self, policy: RTHPolicy) -> SimulationResult:
@@ -80,7 +91,14 @@ class MissionSimulator2D:
 
             if not returning_home:
                 trigger, estimate = policy.should_return(
-                    position, home, soc, self.battery, self.wind, self.energy, self.rng, time_s
+                    position,
+                    home,
+                    soc,
+                    self.belief_battery,
+                    self.belief_wind,
+                    self.belief_energy,
+                    self.rng,
+                    time_s
                 )
                 if trigger:
                     returning_home = True
@@ -172,9 +190,9 @@ class MissionSimulator2D:
                     position=position,
                     destinations=destinations,
                     estimated_soc=soc,
-                    battery=self.battery,
-                    wind=self.wind,
-                    energy=self.energy,
+                    battery=self.belief_battery,
+                    wind=self.belief_wind,
+                    energy=self.belief_energy,
                     rng=self.rng,
                     time_s=time_s,
                 )
@@ -334,9 +352,9 @@ class MissionSimulator2D:
                     position=position,
                     destinations=destinations,
                     estimated_soc=soc,
-                    battery=self.battery,
-                    wind=self.wind,
-                    energy=self.energy,
+                    battery=self.belief_battery,
+                    wind=self.belief_wind,
+                    energy=self.belief_energy,
                     rng=self.rng,
                     mission_progress=mission_progress,
                     time_s=time_s,
