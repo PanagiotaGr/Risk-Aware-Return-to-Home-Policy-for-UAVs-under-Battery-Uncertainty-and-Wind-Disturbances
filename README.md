@@ -208,6 +208,10 @@ Git commit · timestamp · command · runtime · output paths · summary metrics
 
 Generated data belong under `results/`. Public-facing figures belong under `assets/` only when their source and generation path are documented.
 
+## Independent evaluation audit
+
+A targeted code-level audit is documented in [docs/INDEPENDENT_EVIDENCE_AUDIT.md](docs/INDEPENDENT_EVIDENCE_AUDIT.md). The audit distinguishes implementation from empirical evidence, flags forecast/outcome calibration mismatches and common-random-number limitations, and recommends validation before research claims. Deadline-limited runs are now classified as incomplete rather than unsafe battery depletion; terminal-reason reporting remains future work. The audit does **not** claim that the complete test suite or multi-seed benchmarks have been independently executed.
+
 ## Evidence boundary
 
 This repository is a **simulation-only research platform**.
