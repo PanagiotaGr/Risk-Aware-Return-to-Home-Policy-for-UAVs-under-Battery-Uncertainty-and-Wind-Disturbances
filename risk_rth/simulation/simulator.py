@@ -71,6 +71,7 @@ class MissionSimulator2D:
                         distance_completed_m=distance_completed,
                         rth_trigger_time_s=rth_trigger_time_s,
                         history=history,
+                    termination_reason="completed",
                     )
                 returning_home = True
                 rth_trigger_time_s = time_s
@@ -106,6 +107,7 @@ class MissionSimulator2D:
                     distance_completed,
                     rth_trigger_time_s,
                     history,
+                    termination_reason="energy_depleted",
                 )
 
             previous = position.copy()
@@ -136,6 +138,7 @@ class MissionSimulator2D:
             distance_completed,
             rth_trigger_time_s,
             history,
+            termination_reason="timeout",
         )
 
     def run_risk_aware_recovery(
@@ -220,6 +223,7 @@ class MissionSimulator2D:
                         distance_completed_m=distance_completed,
                         rth_trigger_time_s=rth_trigger_time_s,
                         history=history,
+                    termination_reason="completed",
                     )
                 return SimulationResult(
                     policy_name="risk_aware_recovery",
@@ -230,6 +234,7 @@ class MissionSimulator2D:
                     distance_completed_m=distance_completed,
                     rth_trigger_time_s=None,
                     history=history,
+                termination_reason="completed",
                 )
 
             direction = delta / max(distance_to_goal, 1e-9)
@@ -251,6 +256,7 @@ class MissionSimulator2D:
                     distance_completed,
                     rth_trigger_time_s,
                     history,
+                    termination_reason="energy_depleted",
                 )
 
             previous = position.copy()
@@ -286,6 +292,7 @@ class MissionSimulator2D:
             distance_completed,
             rth_trigger_time_s,
             history,
+            termination_reason="timeout",
         )
 
     def run_supervised(
@@ -383,6 +390,7 @@ class MissionSimulator2D:
                         distance_completed_m=distance_completed,
                         rth_trigger_time_s=time_s,
                         history=history,
+                    termination_reason="completed",
                     )
 
             goal = committed_goal if committed_goal is not None else target
@@ -398,6 +406,7 @@ class MissionSimulator2D:
                     distance_completed_m=distance_completed,
                     rth_trigger_time_s=rth_trigger_time_s,
                     history=history,
+                termination_reason="completed",
                 )
 
             if current_action == MissionAction.HOLD_POSITION and committed_goal is None:
@@ -423,6 +432,7 @@ class MissionSimulator2D:
                     distance_completed,
                     rth_trigger_time_s,
                     history,
+                    termination_reason="energy_depleted",
                 )
 
             previous = position.copy()
@@ -457,4 +467,5 @@ class MissionSimulator2D:
             distance_completed,
             rth_trigger_time_s,
             history,
+            termination_reason="timeout",
         )
