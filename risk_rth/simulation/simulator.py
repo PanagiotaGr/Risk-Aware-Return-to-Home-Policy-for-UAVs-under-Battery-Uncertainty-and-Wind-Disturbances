@@ -93,7 +93,8 @@ class MissionSimulator2D:
                 estimate = None
 
             direction = delta / max(distance_to_goal, 1e-9)
-            velocity = direction * self.config.cruise_speed_mps
+            step_distance = min(self.config.cruise_speed_mps * self.config.dt_s, distance_to_goal)
+            velocity = direction * (step_distance / self.config.dt_s)
             wind_xy = self.wind.deterministic(time_s)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
