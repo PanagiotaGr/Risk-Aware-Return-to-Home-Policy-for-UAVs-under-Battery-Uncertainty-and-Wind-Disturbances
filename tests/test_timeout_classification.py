@@ -56,18 +56,18 @@ class TimeoutClassificationTests(unittest.TestCase):
         self.assertEqual(result.termination_reason, "timeout")
 
     def test_legacy_timeout_is_not_energy_failure(self):
-        self.assert_incomplete_not_unsafe(
-            self.make_simulator().run(NeverReturnPolicy())
-        )
+        simulator = self.make_simulator()
+        result = simulator.run(NeverReturnPolicy())
+        self.assert_incomplete_not_unsafe(result)
 
     def test_recovery_timeout_is_not_energy_failure(self):
         selector = RiskAwareDestinationSelector(
             minimum_safe_probability=0.8,
             estimator=MonteCarloRiskEstimator(n_samples=64),
         )
-        self.assert_incomplete_not_unsafe(
-            self.make_simulator().run_risk_aware_recovery(selector)
-        )
+        simulator = self.make_simulator()
+        result = simulator.run_risk_aware_recovery(selector)
+        self.assert_incomplete_not_unsafe(result)
 
     def test_legacy_controller_does_not_overshoot_target(self):
         simulator = MissionSimulator2D(
@@ -87,9 +87,9 @@ class TimeoutClassificationTests(unittest.TestCase):
         self.assertAlmostEqual(result.distance_completed_m, 10.0)
 
     def test_sequential_timeout_is_not_energy_failure(self):
-        self.assert_incomplete_not_unsafe(
-            self.make_simulator().run_supervised(AlwaysContinueSupervisor())
-        )
+        simulator = self.make_simulator()
+        result = simulator.run_supervised(AlwaysContinueSupervisor())
+        self.assert_incomplete_not_unsafe(result)
 
 
 if __name__ == "__main__":
