@@ -54,3 +54,20 @@ def test_trial_record_uses_long_form_schema_and_blank_missing_values() -> None:
     assert row["policy"] == "fixed_battery_threshold"
     assert row["predicted_safe_probability"] == ""
     assert row["rth_trigger_time_s"] == ""
+
+
+def test_trial_record_exports_termination_reason() -> None:
+    result = SimulationResult(
+        policy_name="sequential_risk_supervisor",
+        success=False,
+        unsafe_failure=False,
+        early_return=False,
+        remaining_soc=0.6,
+        distance_completed_m=8.0,
+        rth_trigger_time_s=None,
+        history=[],
+        termination_reason="timeout",
+    )
+    row = make_trial_record("nominal", 42, result).as_csv_row()
+    assert row["termination_reason"] == "timeout"
+    assert row["unsafe_failure"] is False
