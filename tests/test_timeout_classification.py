@@ -53,6 +53,7 @@ class TimeoutClassificationTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertFalse(result.unsafe_failure)
         self.assertGreater(result.remaining_soc, 0.0)
+        self.assertEqual(result.termination_reason, "timeout")
 
     def test_legacy_timeout_is_not_energy_failure(self):
         self.assert_incomplete_not_unsafe(self.make_simulator().run(NeverReturnPolicy()))
