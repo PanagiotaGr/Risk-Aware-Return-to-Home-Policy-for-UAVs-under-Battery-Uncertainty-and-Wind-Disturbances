@@ -126,10 +126,11 @@ class MissionSimulator2D:
                 }
             )
 
+        # Time limit is a censored/incomplete mission, not evidence of unsafe depletion.
         return SimulationResult(
             policy.name,
             False,
-            True,
+            False,
             returning_home,
             soc,
             distance_completed,
@@ -275,10 +276,11 @@ class MissionSimulator2D:
                 }
             )
 
+        # Time limit is a censored/incomplete mission, not evidence of unsafe depletion.
         return SimulationResult(
             "risk_aware_recovery",
             False,
-            True,
+            False,
             recovery_goal is not None,
             soc,
             distance_completed,
@@ -445,10 +447,11 @@ class MissionSimulator2D:
                 }
             )
 
+        # Time limit is a censored/incomplete mission, not evidence of unsafe depletion.
         return SimulationResult(
             "sequential_risk_supervisor",
             False,
-            True,
+            False,
             committed_goal is not None,
             soc,
             distance_completed,
