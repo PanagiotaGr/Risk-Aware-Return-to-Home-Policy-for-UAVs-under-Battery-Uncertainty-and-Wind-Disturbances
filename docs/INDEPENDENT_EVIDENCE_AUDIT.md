@@ -38,3 +38,10 @@ All three simulator modes previously set `unsafe_failure=True` when the configur
 ## Audit limitations
 
 The changes in this branch have not been independently executed against the full environment. The inspected repository is simulation-only. No operational UAV, hardware-in-the-loop, PX4 integration, airworthiness or certified safety conclusion follows from this audit.
+
+## Follow-up changes in this PR
+
+- `SimulationResult.termination_reason` is now populated by all three `MissionSimulator2D` execution paths with `completed`, `energy_depleted`, `timeout`, or `emergency_landing`, subject to the intentionally simplified terminal semantics of the simulator. `TrialRecord` exports this field for later analysis. Older externally generated CSVs may lack the column and are counted as `unrecorded` by the analysis script.
+- The analysis script publishes termination counts and labels its terminal-success versus predicted-probability diagnostics as **exploratory association**, explicitly *not* calibrated safe-return probabilities.
+- Regression tests assert timeout classification and CSV export.
+- This is a code-level patch; **the entire test suite and benchmarks have not yet been independently executed**. No claim of tested performance follows.
