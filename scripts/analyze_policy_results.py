@@ -95,9 +95,12 @@ def main() -> None:
             probabilities = [item[0] for item in predicted]
             outcomes = [item[1] for item in predicted]
             policy_report["exploratory_probability_outcome_association"] = {
-                "warning": ("Forecast safe-return events are not paired to matching realized "
-                            "counterfactual safe-return outcomes. These scores use terminal "
-                            "success and must NOT be interpreted as safe-return probability calibration."),
+                "warning": (
+                    "Forecast safe-return events are not paired to matching "
+                    "realized counterfactual safe-return outcomes. These "
+                    "scores use terminal success and must NOT be interpreted "
+                    "as safe-return probability calibration."
+                ),
                 "n_predictions": len(predicted),
                 "brier_score": brier_score(probabilities, outcomes),
                 "expected_calibration_error": expected_calibration_error(
