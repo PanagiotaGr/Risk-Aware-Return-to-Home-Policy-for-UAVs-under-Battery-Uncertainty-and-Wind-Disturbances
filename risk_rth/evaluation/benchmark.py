@@ -23,6 +23,7 @@ class TrialRecord:
     distance_completed_m: float
     predicted_safe_probability: float | None
     rth_trigger_time_s: float | None
+    termination_reason: str | None = None
 
     def as_csv_row(self) -> dict[str, Any]:
         row = asdict(self)
@@ -64,4 +65,5 @@ def make_trial_record(scenario: str, seed: int, result: SimulationResult) -> Tri
         distance_completed_m=result.distance_completed_m,
         predicted_safe_probability=last_pre_return_probability(result),
         rth_trigger_time_s=result.rth_trigger_time_s,
+        termination_reason=result.termination_reason,
     )
