@@ -391,7 +391,7 @@ class MissionSimulator2D:
                         distance_completed_m=distance_completed,
                         rth_trigger_time_s=time_s,
                         history=history,
-                        termination_reason="completed",
+                        termination_reason="emergency_landing",
                     )
 
             goal = committed_goal if committed_goal is not None else target
