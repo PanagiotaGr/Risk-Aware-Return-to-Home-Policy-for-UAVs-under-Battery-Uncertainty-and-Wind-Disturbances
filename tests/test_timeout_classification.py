@@ -39,6 +39,24 @@ class AlwaysContinueSupervisor:
         )
 
 
+class AlwaysEmergencyLandSupervisor:
+    def decide(self, **_kwargs):
+        return SupervisorDecision(
+            evaluation=ActionEvaluation(
+                action=MissionAction.EMERGENCY_LAND,
+                mission_progress=0.0,
+                expected_energy_wh=0.0,
+                probability_safe_completion=0.0,
+                probability_safe_return=0.0,
+                residual_energy_mean_wh=100.0,
+                residual_energy_variance_wh2=0.0,
+                wind_exposure=0.0,
+                time_cost_s=0.0,
+                safety_feasible=True,
+            )
+        )
+
+
 class TimeoutClassificationTests(unittest.TestCase):
     def make_simulator(self):
         return MissionSimulator2D(
@@ -85,6 +103,14 @@ class TimeoutClassificationTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(result.termination_reason, "completed")
         self.assertAlmostEqual(result.distance_completed_m, 10.0)
+
+    def test_emergency_landing_is_distinct_from_normal_completion(self):
+        result = self.make_simulator().run_supervised(AlwaysEmergencyLandSupervisor())
+        self.assertEqual(result.termination_reason, "emergency_landing")
+        self.assertFalse(result.success)
+        self.assertFalse(result.unsafe_failure)
+        self.assertTrue(result.early_return)
+        self.assertEqual(result.history[-1]["action"], MissionAction.EMERGENCY_LAND.value)
 
     def test_sequential_timeout_is_not_energy_failure(self):
         simulator = self.make_simulator()
