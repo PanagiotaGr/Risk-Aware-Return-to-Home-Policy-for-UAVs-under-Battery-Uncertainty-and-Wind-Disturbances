@@ -44,10 +44,7 @@ def evaluate(rows):
     exact = probabilities(ratios, BUDGETS)
     scenarios = []
     for budget, p in zip(BUDGETS, exact):
-        labels = [
-            int(float(r["measured_wh"]) <= budget * float(r["calibrated_wh"]))
-            for r in test
-        ]
+        labels = [int(float(r["measured_wh"]) <= budget * float(r["calibrated_wh"])) for r in test]
         scenarios.append(
             dict(
                 budget_multiplier=budget,
@@ -71,9 +68,7 @@ def evaluate(rows):
                 seed_count=32,
                 rmse=math.sqrt(sum(e**2 for e in errors) / len(errors)),
                 max_absolute_error=max(abs(e) for e in errors),
-                expected_rmse=math.sqrt(
-                    sum(p * (1 - p) / n for p in exact) / len(exact)
-                ),
+                expected_rmse=math.sqrt(sum(p * (1 - p) / n for p in exact) / len(exact)),
             )
         )
     return {

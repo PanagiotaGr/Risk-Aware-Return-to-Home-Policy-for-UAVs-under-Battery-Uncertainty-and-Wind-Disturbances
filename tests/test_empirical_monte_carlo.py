@@ -10,9 +10,7 @@ from scripts.evaluate_empirical_monte_carlo import evaluate, probabilities, samp
 
 
 def test_exact_probability_and_monotonicity():
-    assert probabilities([0.9, 1.0, 1.1], [0.8, 1.0, 1.1]) == pytest.approx(
-        [0.0, 2 / 3, 1.0]
-    )
+    assert probabilities([0.9, 1.0, 1.1], [0.8, 1.0, 1.1]) == pytest.approx([0.0, 2 / 3, 1.0])
 
 
 def test_deterministic_sampling():
