@@ -1,0 +1,94 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "history_s": 10,
+  "ewma_half_life_s": 5,
+  "selected_segments": 9,
+  "overall": [
+    {
+      "horizon_s": 5,
+      "instant": {
+        "n": 721,
+        "mae_wh": 0.028794122610044912,
+        "rmse_wh": 0.04323820089136808,
+        "bias_wh": -0.0005072801825567627
+      },
+      "trailing": {
+        "n": 721,
+        "mae_wh": 0.02466341433018466,
+        "rmse_wh": 0.033773146982933815,
+        "bias_wh": 0.00035761248075897537
+      },
+      "ewma": {
+        "n": 721,
+        "mae_wh": 0.022749240945540233,
+        "rmse_wh": 0.03082291589503922,
+        "bias_wh": 0.0007071431399327472
+      }
+    },
+    {
+      "horizon_s": 10,
+      "instant": {
+        "n": 362,
+        "mae_wh": 0.05937388105195652,
+        "rmse_wh": 0.08858476086551778,
+        "bias_wh": -0.0019991731424155446
+      },
+      "trailing": {
+        "n": 362,
+        "mae_wh": 0.03667635806056132,
+        "rmse_wh": 0.051751308187636756,
+        "bias_wh": 0.0009594672279429214
+      },
+      "ewma": {
+        "n": 362,
+        "mae_wh": 0.03629169846864612,
+        "rmse_wh": 0.04888201730282273,
+        "bias_wh": 0.0015770111187301862
+      }
+    },
+    {
+      "horizon_s": 20,
+      "instant": {
+        "n": 179,
+        "mae_wh": 0.11900749765540326,
+        "rmse_wh": 0.17135500420446145,
+        "bias_wh": -0.011034621764955975
+      },
+      "trailing": {
+        "n": 179,
+        "mae_wh": 0.07340698395437838,
+        "rmse_wh": 0.10488664532535222,
+        "bias_wh": -0.00036348746619908
+      },
+      "ewma": {
+        "n": 179,
+        "mae_wh": 0.06622905789989755,
+        "rmse_wh": 0.09366893345355028,
+        "bias_wh": 0.00038756980505770555
+      }
+    },
+    {
+      "horizon_s": 30,
+      "instant": {
+        "n": 118,
+        "mae_wh": 0.18617442054809663,
+        "rmse_wh": 0.2674082604132017,
+        "bias_wh": 0.011054865453185903
+      },
+      "trailing": {
+        "n": 118,
+        "mae_wh": 0.08377501718659873,
+        "rmse_wh": 0.11745094414974211,
+        "bias_wh": 0.014806177012030611
+      },
+      "ewma": {
+        "n": 118,
+        "mae_wh": 0.07793255641570788,
+        "rmse_wh": 0.11511473865553604,
+        "bias_wh": 0.014624963576268708
+      }
+    }
+  ],
+  "scope": "Exploratory multi-horizon causal power persistence benchmark; not frozen CMU model transfer or RTH safety validation."
+}

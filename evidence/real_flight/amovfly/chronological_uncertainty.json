@@ -1,0 +1,92 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "metadata_blob_sha": "489a8166e7f375d96a971951478e03e15c7d7844",
+  "cutoff": "2024-11-22",
+  "horizon_s": 10,
+  "history_s": 10,
+  "ewma_half_life_s": 5,
+  "nominal_coverage": 0.9,
+  "calibration_flights": [
+    {
+      "path": "FAVS/FAVS/UavG_P0A20VarS2_1.csv",
+      "date": "2024-10-15",
+      "platform": "G",
+      "n": 47
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P200A10VarS4_1.csv",
+      "date": "2024-11-01",
+      "platform": "G",
+      "n": 43
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P200A20VarS2_3.csv",
+      "date": "2024-10-16",
+      "platform": "G",
+      "n": 49
+    },
+    {
+      "path": "FAVS/FAVS/UavY_P0A20VarS6_1.csv",
+      "date": "2024-10-25",
+      "platform": "Y",
+      "n": 55
+    }
+  ],
+  "calibration_n": 194,
+  "lower_error_wh": -0.05450030101055858,
+  "upper_error_wh": 0.04406413022958111,
+  "test_flights": [
+    {
+      "path": "FAFS/FAFS/UavY_P200A20S8_1.csv",
+      "date": "2024-11-29",
+      "platform": "Y",
+      "n": 2,
+      "covered": 2,
+      "above": 0,
+      "below": 0
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "date": "2024-11-22",
+      "platform": "R",
+      "n": 51,
+      "covered": 37,
+      "above": 7,
+      "below": 7
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "date": "2024-12-02",
+      "platform": "R",
+      "n": 45,
+      "covered": 19,
+      "above": 13,
+      "below": 13
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "date": "2024-11-22",
+      "platform": "Y",
+      "n": 38,
+      "covered": 21,
+      "above": 9,
+      "below": 8
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "date": "2024-11-30",
+      "platform": "Y",
+      "n": 32,
+      "covered": 14,
+      "above": 10,
+      "below": 8
+    }
+  ],
+  "test_n": 168,
+  "covered": 93,
+  "above": 39,
+  "below": 36,
+  "coverage": 0.5535714285714286,
+  "scope": "Exploratory chronological transfer of additive EWMA forecast residual quantiles; not RTH safety calibration."
+}
