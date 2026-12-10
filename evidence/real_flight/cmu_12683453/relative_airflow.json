@@ -1,0 +1,67 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "horizon_s": 5,
+  "lower_error_m_s": -5.700000047683716,
+  "upper_error_m_s": 5.5999996662139875,
+  "train": {
+    "flights": 148,
+    "intervals": 3621,
+    "mae_m_s": 1.813220075042688,
+    "rmse_m_s": 2.9476272629574156,
+    "bias_m_s": -0.02649212050065226,
+    "covered": 3260,
+    "coverage": 0.9003037834852251
+  },
+  "test": {
+    "flights": 47,
+    "intervals": 1208,
+    "mae_m_s": 1.8374519052340519,
+    "rmse_m_s": 3.0272326300424557,
+    "bias_m_s": -0.009182206874769856,
+    "covered": 1069,
+    "coverage": 0.8849337748344371
+  },
+  "by_test_date": [
+    {
+      "date": "2019-07-24",
+      "flights": 16,
+      "intervals": 420,
+      "mae_m_s": 1.8194972459779175,
+      "rmse_m_s": 3.0274981247831394,
+      "bias_m_s": -0.018106577087556926,
+      "covered": 375,
+      "coverage": 0.8928571428571429
+    },
+    {
+      "date": "2019-08-05",
+      "flights": 21,
+      "intervals": 542,
+      "mae_m_s": 1.6638840084285222,
+      "rmse_m_s": 2.835865091464166,
+      "bias_m_s": -0.010133034987550603,
+      "covered": 485,
+      "coverage": 0.8948339483394834
+    },
+    {
+      "date": "2019-09-19",
+      "flights": 6,
+      "intervals": 179,
+      "mae_m_s": 2.1036702367101268,
+      "rmse_m_s": 3.241780666968504,
+      "bias_m_s": 0.008965147816459388,
+      "covered": 155,
+      "coverage": 0.8659217877094972
+    },
+    {
+      "date": "2019-10-24",
+      "flights": 4,
+      "intervals": 67,
+      "mae_m_s": 2.642850048845341,
+      "rmse_m_s": 3.8258621447679393,
+      "bias_m_s": 0.0059701488978827575,
+      "covered": 54,
+      "coverage": 0.8059701492537313
+    }
+  ],
+  "scope": "Relative-airflow magnitude persistence, not ambient wind or RTH safety."
+}
