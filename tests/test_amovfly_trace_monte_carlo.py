@@ -28,7 +28,8 @@ def test_reproducibility_and_pairing():
         assert result["overall"][mode]["depleted"] == 0
     assert result["overall"]["point"] == result["overall"]["adaptive"]
     assert result["paired_adaptive_minus_fixed"]["completion"] == {
-        "mean_difference": 0, "conditional_mcse": 0
+        "mean_difference": 0,
+        "conditional_mcse": 0,
     }
 
 
@@ -45,7 +46,7 @@ def test_common_draws(monkeypatch):
     mc.evaluate_records(records, draws=4, seed=11)
     assert len(calls) == 24
     for i in range(0, len(calls), 3):
-        triple = calls[i:i + 3]
+        triple = calls[i : i + 3]
         assert [x[2] for x in triple] == list(mc.pilot.MODES)
         assert len({(x[0], x[1], x[3]) for x in triple}) == 1
         assert len(triple[0][0]) == 21
