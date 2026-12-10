@@ -1,0 +1,158 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "metadata_blob_sha": "489a8166e7f375d96a971951478e03e15c7d7844",
+  "cutoff": "2024-11-22",
+  "horizon_s": 10,
+  "calibration_n": 194,
+  "test_windows": 168,
+  "tau": 0.95,
+  "min_completed_windows": 20,
+  "max_history_windows": 30,
+  "overall": {
+    "point": {
+      "n": 840,
+      "brier": 0.22261904761904763,
+      "triggers": 0,
+      "continue_with_shortfall": 187,
+      "trigger_with_sufficient_energy": 0
+    },
+    "fixed": {
+      "n": 840,
+      "brier": 0.15941904660684553,
+      "triggers": 336,
+      "continue_with_shortfall": 48,
+      "trigger_with_sufficient_energy": 197
+    },
+    "adaptive": {
+      "n": 840,
+      "brier": 0.1500811512184083,
+      "triggers": 501,
+      "continue_with_shortfall": 29,
+      "trigger_with_sufficient_energy": 343
+    }
+  },
+  "by_margin": [
+    {
+      "margin_wh": 0,
+      "point": {
+        "n": 168,
+        "brier": 0.47023809523809523,
+        "triggers": 0,
+        "continue_with_shortfall": 79,
+        "trigger_with_sufficient_energy": 0
+      },
+      "fixed": {
+        "n": 168,
+        "brier": 0.24949263369924496,
+        "triggers": 168,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 89
+      },
+      "adaptive": {
+        "n": 168,
+        "brier": 0.25489321401458553,
+        "triggers": 168,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 89
+      }
+    },
+    {
+      "margin_wh": 0.025,
+      "point": {
+        "n": 168,
+        "brier": 0.35714285714285715,
+        "triggers": 0,
+        "continue_with_shortfall": 60,
+        "trigger_with_sufficient_energy": 0
+      },
+      "fixed": {
+        "n": 168,
+        "brier": 0.2727138150403108,
+        "triggers": 168,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 108
+      },
+      "adaptive": {
+        "n": 168,
+        "brier": 0.23895333483364092,
+        "triggers": 168,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 108
+      }
+    },
+    {
+      "margin_wh": 0.05,
+      "point": {
+        "n": 168,
+        "brier": 0.19047619047619047,
+        "triggers": 0,
+        "continue_with_shortfall": 32,
+        "trigger_with_sufficient_energy": 0
+      },
+      "fixed": {
+        "n": 168,
+        "brier": 0.17965068905657677,
+        "triggers": 0,
+        "continue_with_shortfall": 32,
+        "trigger_with_sufficient_energy": 0
+      },
+      "adaptive": {
+        "n": 168,
+        "brier": 0.1632982274253582,
+        "triggers": 70,
+        "continue_with_shortfall": 16,
+        "trigger_with_sufficient_energy": 54
+      }
+    },
+    {
+      "margin_wh": 0.1,
+      "point": {
+        "n": 168,
+        "brier": 0.05952380952380952,
+        "triggers": 0,
+        "continue_with_shortfall": 10,
+        "trigger_with_sufficient_energy": 0
+      },
+      "fixed": {
+        "n": 168,
+        "brier": 0.05952380952380952,
+        "triggers": 0,
+        "continue_with_shortfall": 10,
+        "trigger_with_sufficient_energy": 0
+      },
+      "adaptive": {
+        "n": 168,
+        "brier": 0.05766578354281219,
+        "triggers": 53,
+        "continue_with_shortfall": 7,
+        "trigger_with_sufficient_energy": 50
+      }
+    },
+    {
+      "margin_wh": 0.15,
+      "point": {
+        "n": 168,
+        "brier": 0.03571428571428571,
+        "triggers": 0,
+        "continue_with_shortfall": 6,
+        "trigger_with_sufficient_energy": 0
+      },
+      "fixed": {
+        "n": 168,
+        "brier": 0.03571428571428571,
+        "triggers": 0,
+        "continue_with_shortfall": 6,
+        "trigger_with_sufficient_energy": 0
+      },
+      "adaptive": {
+        "n": 168,
+        "brier": 0.03559519627564451,
+        "triggers": 42,
+        "continue_with_shortfall": 6,
+        "trigger_with_sufficient_energy": 42
+      }
+    }
+  ],
+  "scope": "Exploratory prequential energy-budget decision replay; not actual RTH outcomes or validated safe-return probabilities."
+}
