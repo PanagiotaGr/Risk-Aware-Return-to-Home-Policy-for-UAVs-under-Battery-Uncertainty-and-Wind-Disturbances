@@ -1,0 +1,104 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "train_n": 148,
+  "test_n": 47,
+  "scenario_n": 235,
+  "n_samples": 8192,
+  "seed": 1,
+  "tau": 0.95,
+  "per_budget": [
+    {
+      "budget_multiplier": 0.9,
+      "mc_probability": 0,
+      "n": 47,
+      "sufficient": 1,
+      "deterministic": {
+        "triggers": 47,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 1
+      },
+      "risk_aware": {
+        "triggers": 47,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 1
+      }
+    },
+    {
+      "budget_multiplier": 0.95,
+      "mc_probability": 0.1282958984375,
+      "n": 47,
+      "sufficient": 9,
+      "deterministic": {
+        "triggers": 47,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 9
+      },
+      "risk_aware": {
+        "triggers": 47,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 9
+      }
+    },
+    {
+      "budget_multiplier": 1,
+      "mc_probability": 0.5404052734375,
+      "n": 47,
+      "sufficient": 26,
+      "deterministic": {
+        "triggers": 0,
+        "continue_with_shortfall": 21,
+        "trigger_with_sufficient_energy": 0
+      },
+      "risk_aware": {
+        "triggers": 47,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 26
+      }
+    },
+    {
+      "budget_multiplier": 1.05,
+      "mc_probability": 0.902587890625,
+      "n": 47,
+      "sufficient": 46,
+      "deterministic": {
+        "triggers": 0,
+        "continue_with_shortfall": 1,
+        "trigger_with_sufficient_energy": 0
+      },
+      "risk_aware": {
+        "triggers": 47,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 46
+      }
+    },
+    {
+      "budget_multiplier": 1.1,
+      "mc_probability": 1,
+      "n": 47,
+      "sufficient": 47,
+      "deterministic": {
+        "triggers": 0,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 0
+      },
+      "risk_aware": {
+        "triggers": 0,
+        "continue_with_shortfall": 0,
+        "trigger_with_sufficient_energy": 0
+      }
+    }
+  ],
+  "totals": {
+    "deterministic": {
+      "triggers": 94,
+      "continue_with_shortfall": 22,
+      "trigger_with_sufficient_energy": 10
+    },
+    "risk_aware": {
+      "triggers": 188,
+      "continue_with_shortfall": 0,
+      "trigger_with_sufficient_energy": 82
+    }
+  },
+  "scope": "Offline decision-rule replay of measured segment consumption with hypothetical budgets; not actual RTH decisions, trajectories, or safety."
+}
