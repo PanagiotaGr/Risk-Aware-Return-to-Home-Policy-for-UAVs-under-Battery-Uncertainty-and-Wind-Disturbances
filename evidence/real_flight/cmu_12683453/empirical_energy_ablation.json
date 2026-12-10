@@ -1,0 +1,58 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "train_n": 148,
+  "test_n": 47,
+  "scenario_n": 987,
+  "scale": 1.3717951503168366,
+  "budget_multipliers": [
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.97,
+    0.98,
+    0.99,
+    1,
+    1.01,
+    1.02,
+    1.03,
+    1.04,
+    1.05,
+    1.06,
+    1.07,
+    1.08,
+    1.09,
+    1.1
+  ],
+  "tau": 0.95,
+  "models": [
+    {
+      "name": "uncalibrated_point",
+      "crps_wh": 5.055649346639528,
+      "brier": 0.4518743667679838,
+      "triggers": 0,
+      "continue_with_shortfall": 446,
+      "trigger_with_sufficient_energy": 0
+    },
+    {
+      "name": "calibrated_point",
+      "crps_wh": 0.5741625902195054,
+      "brier": 0.14184397163120568,
+      "triggers": 470,
+      "continue_with_shortfall": 58,
+      "trigger_with_sufficient_energy": 82
+    },
+    {
+      "name": "empirical_residual",
+      "crps_wh": 0.42976639652957277,
+      "brier": 0.10700746852989536,
+      "triggers": 799,
+      "continue_with_shortfall": 1,
+      "trigger_with_sufficient_energy": 354
+    }
+  ],
+  "scope": "Offline staged component comparison on common hypothetical budgets; not closed-loop ablation or RTH safety validation."
+}
