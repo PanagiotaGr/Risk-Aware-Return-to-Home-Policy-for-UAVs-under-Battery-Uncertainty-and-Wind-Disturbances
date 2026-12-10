@@ -1,0 +1,373 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "metadata_blob_sha": "489a8166e7f375d96a971951478e03e15c7d7844",
+  "cutoff": "2024-11-22",
+  "dt_s": 10,
+  "target_m": 800,
+  "cruise_speed_mps": 8,
+  "capacities_wh": [
+    8,
+    12,
+    16
+  ],
+  "calibration_n": 197,
+  "upper_error_wh": 0.03523227990163402,
+  "test_flights": [
+    "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+    "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+    "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+    "VAFS/VAFS/UavY_P0VarAS8_7.csv"
+  ],
+  "excluded_short_test_flight": "FAFS/FAFS/UavY_P200A20S8_1.csv",
+  "overall": {
+    "point": {
+      "n": 12,
+      "completed": 11,
+      "depleted": 1,
+      "full_target": 6,
+      "mean_outbound_m": 660
+    },
+    "fixed": {
+      "n": 12,
+      "completed": 12,
+      "depleted": 0,
+      "full_target": 4,
+      "mean_outbound_m": 646.6666666666666
+    },
+    "adaptive": {
+      "n": 12,
+      "completed": 12,
+      "depleted": 0,
+      "full_target": 4,
+      "mean_outbound_m": 640
+    }
+  },
+  "trials": [
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 8,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.11046113369373234,
+      "trigger_s": 50
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 8,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.11046113369373234,
+      "trigger_s": 50
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 8,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.11046113369373234,
+      "trigger_s": 50
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 12,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 640,
+      "remaining_soc": 0.05919599439046541,
+      "trigger_s": 80
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 12,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 640,
+      "remaining_soc": 0.05919599439046541,
+      "trigger_s": 80
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 12,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 640,
+      "remaining_soc": 0.05919599439046541,
+      "trigger_s": 80
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 16,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.12091189154419069,
+      "trigger_s": 100
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 16,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.12091189154419069,
+      "trigger_s": 100
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "capacity_wh": 16,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.12091189154419069,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 8,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 480,
+      "remaining_soc": 0.08710598275287762,
+      "trigger_s": 60
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 8,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 480,
+      "remaining_soc": 0.08710598275287762,
+      "trigger_s": 60
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 8,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.2411373016699555,
+      "trigger_s": 50
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 12,
+      "mode": "point",
+      "reason": "energy_depleted",
+      "outbound_m": 800,
+      "remaining_soc": 0,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 12,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.08538794292078666,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 12,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.08538794292078666,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 16,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.2459971842104839,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 16,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.2459971842104839,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "capacity_wh": 16,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.2459971842104839,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 8,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.18513721177219644,
+      "trigger_s": 50
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 8,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.18513721177219644,
+      "trigger_s": 50
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 8,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 400,
+      "remaining_soc": 0.18513721177219644,
+      "trigger_s": 50
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 12,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.00229392757916419,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 12,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.00229392757916419,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 12,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.00229392757916419,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 16,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.17985867494526153,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 16,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.17985867494526153,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "capacity_wh": 16,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.17985867494526153,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 8,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 480,
+      "remaining_soc": 0.10831572722182836,
+      "trigger_s": 60
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 8,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 480,
+      "remaining_soc": 0.10831572722182836,
+      "trigger_s": 60
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 8,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 480,
+      "remaining_soc": 0.10831572722182836,
+      "trigger_s": 60
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 12,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.024815087449837146,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 12,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.11392523458842951,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 12,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 720,
+      "remaining_soc": 0.11392523458842951,
+      "trigger_s": 90
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 16,
+      "mode": "point",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.26861131558737783,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 16,
+      "mode": "fixed",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.26861131558737783,
+      "trigger_s": 100
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "capacity_wh": 16,
+      "mode": "adaptive",
+      "reason": "completed",
+      "outbound_m": 800,
+      "remaining_soc": 0.26861131558737783,
+      "trigger_s": 100
+    }
+  ],
+  "scope": "Trace-driven closed-loop simulation with direction-independent recorded consumption; no real RTH outcomes or validated return probabilities."
+}
