@@ -1,0 +1,55 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "paper": "https://ieeexplore.ieee.org/document/11676393",
+  "selection": "Smallest ready-data CSV by listed bytes for each platform in inspected tree; convenience pilot, not random sample",
+  "records": [
+    {
+      "path": "FAFS/FAFS/UavY_P200A20S8_1.csv",
+      "blob_sha": "65a0d26bc83fa29b074ba508baf269a6f74e3735",
+      "rows": 1915,
+      "baseline_altitude_m": 0.10072634741674999,
+      "max_relative_altitude_m": 20.45798756558325,
+      "segment_rows": 187,
+      "duration_s": 37.21000003814697,
+      "max_gap_s": 0.23000001907348633,
+      "duplicate_steps": 0,
+      "reversed_steps": 0,
+      "invalid_rows": 0,
+      "negative_current_rows": 0,
+      "invalid_airflow_rows": 0,
+      "status": "accepted",
+      "energy_wh": 2.750695016322177,
+      "charge_ah": 0.19098544471393714,
+      "mean_power_w": 266.1247527172261,
+      "mean_relative_airflow_m_s": 4.2868368677803765,
+      "reported_battery_start": 0.430000007153,
+      "reported_battery_end": 0.389999985695
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P400VarAS8_7.csv",
+      "blob_sha": "9dcb1c0b24150233a596a2f845ccf1ee672ad847",
+      "rows": 2550,
+      "baseline_altitude_m": 1.6390199065000002,
+      "max_relative_altitude_m": 40.349631373499996,
+      "segment_rows": 2309,
+      "duration_s": 467,
+      "max_gap_s": 1,
+      "duplicate_steps": 1841,
+      "reversed_steps": 0,
+      "invalid_rows": 0,
+      "negative_current_rows": 0,
+      "invalid_airflow_rows": 0,
+      "status": "rejected"
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P0A10VarS2_3.csv",
+      "blob_sha": "f71cec582342493dd9d26da5490872e2cfc26062",
+      "rows": 2379,
+      "baseline_altitude_m": -0.40872451663,
+      "max_relative_altitude_m": 9.98030254245,
+      "status": "no eligible segment"
+    }
+  ],
+  "scope": "External data acquisition and quality-control pilot; no external model validation."
+}
