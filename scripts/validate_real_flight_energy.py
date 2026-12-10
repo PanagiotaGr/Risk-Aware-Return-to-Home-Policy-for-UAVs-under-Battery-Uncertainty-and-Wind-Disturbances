@@ -2,6 +2,7 @@
 
 No flight-control commands, SoC ground truth, or RTH safety claims.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,18 +32,15 @@ def integrate_wh(times: list[float], powers: list[float]) -> float:
     intervals = [b - a for a, b in zip(times[:-1], times[1:])]
     if any(dt <= 0 for dt in intervals):
         raise ValueError("timestamps must strictly increase")
-    return sum(
-        dt * (a + b) / 7200.0
-        for dt, a, b in zip(intervals, powers[:-1], powers[1:])
-    )
+    return sum(dt * (a + b) / 7200.0 for dt, a, b in zip(intervals, powers[:-1], powers[1:]))
 
 
-def summarize_csv(
-    content: str, model: MultirotorPowerModel, max_gap_s: float
-) -> dict:
+def summarize_csv(content: str, model: MultirotorPowerModel, max_gap_s: float) -> dict:
     reader = csv.DictReader(io.StringIO(content))
     if not FIELDS.issubset(reader.fieldnames or []):
-        raise ValueError("missing required columns: " + ", ".join(sorted(FIELDS - set(reader.fieldnames or []))))
+        raise ValueError(
+            "missing required columns: " + ", ".join(sorted(FIELDS - set(reader.fieldnames or [])))
+        )
     rows = list(reader)
     if len(rows) < 2:
         raise ValueError("too few samples")
@@ -107,9 +105,7 @@ def evaluate(flights: list[dict], seed: int) -> dict:
     split = max(1, min(len(ordered) - 1, int(0.8 * len(ordered))))
     train, test = ordered[:split], ordered[split:]
     scale = sum(r["measured_wh"] for r in train) / sum(r["baseline_wh"] for r in train)
-    results = [
-        {**r, "calibrated_wh": scale * r["baseline_wh"]} for r in test
-    ]
+    results = [{**r, "calibrated_wh": scale * r["baseline_wh"]} for r in test]
 
     def metrics(key: str) -> dict:
         errors = [r[key] - r["measured_wh"] for r in results]
@@ -132,8 +128,12 @@ def evaluate(flights: list[dict], seed: int) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", required=True, type=Path, help="Official flights.zip")
-    parser.add_argument("--mass-kg", type=float, required=True, help="Measured unloaded aircraft mass")
-    parser.add_argument("--rotor-area-m2", type=float, required=True, help="Total rotor disk area")
+    parser.add_argument(
+        "--mass-kg", type=float, required=True, help="Measured unloaded aircraft mass"
+    )
+    parser.add_argument(
+        "--rotor-area-m2", type=float, required=True, help="Total rotor disk area"
+    )
     parser.add_argument("--max-gap-s", type=float, default=2.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, required=True)
