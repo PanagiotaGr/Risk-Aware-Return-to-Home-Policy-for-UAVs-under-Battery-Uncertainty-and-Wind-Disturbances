@@ -1,0 +1,78 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "train_n": 148,
+  "test_n": 47,
+  "budget_scenarios": [
+    {
+      "budget_multiplier": 0.9,
+      "exact_probability": 0,
+      "observed_count": 1,
+      "n": 47,
+      "observed_frequency": 0.02127659574468085,
+      "brier": 0.02127659574468085
+    },
+    {
+      "budget_multiplier": 0.95,
+      "exact_probability": 0.12837837837837837,
+      "observed_count": 9,
+      "n": 47,
+      "observed_frequency": 0.19148936170212766,
+      "brier": 0.15880418227312995
+    },
+    {
+      "budget_multiplier": 1,
+      "exact_probability": 0.5405405405405406,
+      "observed_count": 26,
+      "n": 47,
+      "observed_frequency": 0.5531914893617021,
+      "brier": 0.2473307119655599
+    },
+    {
+      "budget_multiplier": 1.05,
+      "exact_probability": 0.8986486486486487,
+      "observed_count": 46,
+      "n": 47,
+      "observed_frequency": 0.9787234042553191,
+      "brier": 0.02723586870366626
+    },
+    {
+      "budget_multiplier": 1.1,
+      "exact_probability": 1,
+      "observed_count": 47,
+      "n": 47,
+      "observed_frequency": 1,
+      "brier": 0
+    }
+  ],
+  "monte_carlo": [
+    {
+      "n": 128,
+      "seed_count": 32,
+      "rmse": 0.02531593269411565,
+      "max_absolute_error": 0.09227195945945943,
+      "expected_rmse": 0.026555751785353725
+    },
+    {
+      "n": 512,
+      "seed_count": 32,
+      "rmse": 0.013249106474262315,
+      "max_absolute_error": 0.04835304054054057,
+      "expected_rmse": 0.013277875892676863
+    },
+    {
+      "n": 2048,
+      "seed_count": 32,
+      "rmse": 0.005982452001692135,
+      "max_absolute_error": 0.02540382179054057,
+      "expected_rmse": 0.006638937946338431
+    },
+    {
+      "n": 8192,
+      "seed_count": 32,
+      "rmse": 0.003700946305368329,
+      "max_absolute_error": 0.02161964210304057,
+      "expected_rmse": 0.0033194689731692157
+    }
+  ],
+  "scope": "Hypothetical energy thresholds on retrospective measured segments; not real RTH outcomes or remaining-energy estimates."
+}
