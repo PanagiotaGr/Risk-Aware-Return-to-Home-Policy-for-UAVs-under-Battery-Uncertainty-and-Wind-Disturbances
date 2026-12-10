@@ -17,9 +17,7 @@ def screen(path):
             for row in csv.DictReader(source)
         ]
     initial = [
-        r["gps_z"]
-        for r in rows
-        if r["time"] <= rows[0]["time"] + 5 and math.isfinite(r["gps_z"])
+        r["gps_z"] for r in rows if r["time"] <= rows[0]["time"] + 5 and math.isfinite(r["gps_z"])
     ]
     baseline = statistics.median(initial)
     eligible = [i for i, r in enumerate(rows) if r["gps_z"] - baseline >= 10]
@@ -45,9 +43,7 @@ def screen(path):
     reversed_steps = sum(dt < 0 for dt in steps)
     gap = max(steps, default=0.0)
     accepted = (
-        invalid + negative + missing + duplicate + reversed_steps == 0
-        and gap <= 2
-        and duration > 0
+        invalid + negative + missing + duplicate + reversed_steps == 0 and gap <= 2 and duration > 0
     )
     result.update(
         segment_rows=len(segment),
