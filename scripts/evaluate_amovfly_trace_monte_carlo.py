@@ -48,7 +48,7 @@ def paired_differences(strata):
     """Conditional MC error of an equally weighted mean across fixed traces."""
     result = {}
     for key in ("completion", "outbound_m"):
-        def metric(t):
+        def metric(t, key=key):
             return int(t["reason"] == "completed") if key == "completion" else t[key]
 
         differences = [
