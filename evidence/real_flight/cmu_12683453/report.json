@@ -1,0 +1,109 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "archive_sha256": "5079d4719d108277fc6a9c6c1fa5f3bf5f2218767dcee154feb89bf4163de405",
+  "records": 209,
+  "samples": 257896,
+  "eligible": 195,
+  "excluded": [
+    {
+      "flight": 211,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 212,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 213,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 214,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 215,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 216,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 217,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 218,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 219,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 221,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 222,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 223,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 224,
+      "reason": "ground/hover protocol"
+    },
+    {
+      "flight": 278,
+      "reason": "gap or invalid voltage/airspeed"
+    }
+  ],
+  "train_dates": [
+    "2019-04-07",
+    "2019-05-06",
+    "2019-06-05",
+    "2019-06-11",
+    "2019-06-19",
+    "2019-06-24",
+    "2019-06-25",
+    "2019-06-29",
+    "2019-07-01",
+    "2019-07-03",
+    "2019-07-09",
+    "2019-07-10",
+    "2019-07-15"
+  ],
+  "test_dates": [
+    "2019-07-24",
+    "2019-08-05",
+    "2019-09-19",
+    "2019-10-24"
+  ],
+  "train_n": 148,
+  "test_n": 47,
+  "mass_kg": 3.68,
+  "assumed_rotor_diameter_in": 13,
+  "area_m2": 0.34253425586990843,
+  "scale": 1.371795150316837,
+  "train_residual_std_wh": 0.7207080659171484,
+  "baseline": {
+    "mae_wh": 5.0556493466395285,
+    "rmse_wh": 5.2773518732884765,
+    "bias_wh": -5.0556493466395285,
+    "n": 47
+  },
+  "calibrated": {
+    "mae_wh": 0.5741625902195063,
+    "rmse_wh": 0.7939474126419228,
+    "bias_wh": 0.15154358247360802,
+    "n": 47
+  },
+  "measured_total_wh": 3577.559100001225,
+  "negative_current_samples": 0,
+  "clipping_delta_wh": 0,
+  "scope": "Offline segment-energy comparison, not RTH probability validation."
+}

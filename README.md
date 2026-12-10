@@ -28,8 +28,8 @@
 | **Wind** | Constant, stochastic, and gust disturbances in simulation |
 | **Risk** | Monte Carlo safe-arrival probability with finite-sample interval |
 | **Policies** | Threshold, distance, deterministic margin, and probabilistic return baselines |
-| **Validation** | Deterministic synthetic experiments, tests, configs, and generated reports |
-| **Boundary** | Simulation-only; no flight validation or certified safety claim |
+| **Validation** | Synthetic policy experiments plus offline real-flight segment-energy evaluation |
+| **Boundary** | Offline energy evidence only; no closed-loop flight validation or certified safety claim |
 
 ## Research question
 
@@ -124,6 +124,14 @@ The controlled baseline suite includes:
 
 The long-term action space is `CONTINUE`, `REDUCE SPEED`, `HOLD`, `DIRECT RETURN`, `WIND-AWARE REROUTE`, `ALTERNATE LANDING`, and `EMERGENCY LANDING`.
 
+## Real-world telemetry: empirical energy evaluation
+
+Offline analysis of [CMU DJI Matrice 100 flight telemetry](https://doi.org/10.1184/R1/12683453) includes **195 measured flight segments** (148 training / 47 later-date test). On the held-out set, energy MAE decreases from **5.056 Wh to 0.574 Wh** after a training-only scalar correction. RMSE decreases from 5.277 to 0.794 Wh. These are segment-energy results, not evidence of real-world closed-loop RTH safety.
+
+![Measured and predicted energy on held-out flights](evidence/real_flight/cmu_12683453/heldout_energy.svg)
+
+[Reproduction method](docs/REAL_FLIGHT_VALIDATION.md) · [Measured evidence and CSV](evidence/real_flight/cmu_12683453/README.md) · [Machine-readable report](evidence/real_flight/cmu_12683453/report.json)
+
 ## Reproduce
 
 Python 3.10 or newer is required.
@@ -214,7 +222,7 @@ A targeted code-level audit is documented in [docs/INDEPENDENT_EVIDENCE_AUDIT.md
 
 ## Evidence boundary
 
-This repository is a **simulation-only research platform**.
+The RTH decision policy remains a **simulation-only research platform**. Offline real-flight telemetry supports a limited empirical energy-model evaluation; it does not establish real-world closed-loop RTH safety.
 
 It does not claim:
 
