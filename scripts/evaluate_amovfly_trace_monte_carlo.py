@@ -30,15 +30,14 @@ def summarize(rows):
     result = {}
     for mode in pilot.MODES:
         trials = [r[mode] for r in rows]
+        completed = [t for t in trials if t["reason"] == "completed"]
+        reached = [t for t in completed if t["outbound_m"] == pilot.TARGET]
         result[mode] = {
             "n": len(trials),
-            "completed": sum(t["reason"] == "completed" for t in trials),
+            "completed": len(completed),
             "depleted": sum(t["reason"] == "energy_depleted" for t in trials),
             "timeout": sum(t["reason"] == "timeout" for t in trials),
-            "full_target": sum(
-                t["reason"] == "completed" and t["outbound_m"] == pilot.TARGET
-                for t in trials
-            ),
+            "full_target": len(reached),
             "mean_outbound_m": statistics.mean(t["outbound_m"] for t in trials),
         }
     return result
@@ -52,10 +51,10 @@ def paired_differences(strata):
         return int(t["reason"] == "completed") if key == "completion" else t[key]
 
     for key in ("completion", "outbound_m"):
-        differences = [
-            [metric(r["adaptive"], key) - metric(r["fixed"], key) for r in rows]
-            for rows in strata
-        ]
+        differences = []
+        for rows in strata:
+            delta = [metric(r["adaptive"], key) - metric(r["fixed"], key) for r in rows]
+            differences.append(delta)
         mcse = math.sqrt(sum(statistics.variance(d) / len(d) for d in differences))
         mcse /= len(differences)
         result[key] = {
@@ -63,15 +62,16 @@ def paired_differences(strata):
             "conditional_mcse": mcse,
         }
 
-    all_rows = [r for rows in strata for r in rows]
-    result["adaptive_only_completed"] = sum(
-        r["adaptive"]["reason"] == "completed" and r["fixed"]["reason"] != "completed"
-        for r in all_rows
-    )
-    result["fixed_only_completed"] = sum(
-        r["fixed"]["reason"] == "completed" and r["adaptive"]["reason"] != "completed"
-        for r in all_rows
-    )
+    adaptive_only = 0
+    fixed_only = 0
+    for rows in strata:
+        for row in rows:
+            adaptive = row["adaptive"]["reason"] == "completed"
+            fixed = row["fixed"]["reason"] == "completed"
+            adaptive_only += int(adaptive and not fixed)
+            fixed_only += int(fixed and not adaptive)
+    result["adaptive_only_completed"] = adaptive_only
+    result["fixed_only_completed"] = fixed_only
     return result
 
 
@@ -84,10 +84,11 @@ def evaluate_records(records, draws=DRAWS, seed=SEED):
         if record["date"] < pilot.CUTOFF:
             calibration.extend(pilot.residuals(record["blocks"]))
     margin = pilot.upper(calibration)
-    test = sorted(
-        (r for r in records if r["date"] >= pilot.CUTOFF and len(r["blocks"]) >= WINDOW),
-        key=lambda r: r["path"],
-    )
+    test = []
+    for record in records:
+        if record["date"] >= pilot.CUTOFF and len(record["blocks"]) >= WINDOW:
+            test.append(record)
+    test.sort(key=lambda r: r["path"])
     if not test or len({r["path"] for r in test}) != len(test):
         raise ValueError("Need unique eligible test traces")
     strata = []
@@ -104,13 +105,8 @@ def evaluate_records(records, draws=DRAWS, seed=SEED):
             row = {mode: pilot.run_trial(window, capacity, mode, margin) for mode in pilot.MODES}
             rows.append(row)
         strata.append(rows)
-        per_flight.append(
-            {
-                "path": record["path"],
-                "eligible_starts": eligible,
-                "overall": summarize(rows),
-            }
-        )
+        summary = {"path": record["path"], "eligible_starts": eligible, "overall": summarize(rows)}
+        per_flight.append(summary)
     return {
         "seed": seed,
         "draws_per_flight": draws,
