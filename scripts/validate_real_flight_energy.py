@@ -60,8 +60,7 @@ def summarize_csv(content: str, model: MultirotorPowerModel, max_gap_s: float) -
         raise ValueError("invalid payload")
     for row in rows:
         t, airspeed, voltage, current = (
-            float(row[key])
-            for key in ("time", "wind_speed", "battery_voltage", "battery_current")
+            float(row[key]) for key in ("time", "wind_speed", "battery_voltage", "battery_current")
         )
         if not all(map(math.isfinite, (t, airspeed, voltage, current))):
             raise ValueError("nonfinite telemetry")
@@ -131,16 +130,13 @@ def main() -> None:
     parser.add_argument(
         "--mass-kg", type=float, required=True, help="Measured unloaded aircraft mass"
     )
-    parser.add_argument(
-        "--rotor-area-m2", type=float, required=True, help="Total rotor disk area"
-    )
+    parser.add_argument("--rotor-area-m2", type=float, required=True, help="Total rotor disk area")
     parser.add_argument("--max-gap-s", type=float, default=2.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if not all(
-        math.isfinite(x) and x > 0
-        for x in (args.mass_kg, args.rotor_area_m2, args.max_gap_s)
+        math.isfinite(x) and x > 0 for x in (args.mass_kg, args.rotor_area_m2, args.max_gap_s)
     ):
         parser.error("mass, area and max gap must be finite and positive")
     model = MultirotorPowerModel(args.mass_kg, args.rotor_area_m2)

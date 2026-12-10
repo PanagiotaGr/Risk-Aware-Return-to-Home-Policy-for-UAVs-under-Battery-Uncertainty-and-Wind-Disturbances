@@ -1,4 +1,5 @@
 """Synthetic unit fixtures only; not real-flight evidence."""
+
 import pytest
 
 from risk_rth.energy.multirotor_power import MultirotorPowerModel
@@ -26,10 +27,7 @@ def test_summarize_csv():
 
 
 def test_disjoint_flight_ids_and_training_scale():
-    flights = [
-        {"flight": str(i), "measured_wh": 20.0, "baseline_wh": 10.0}
-        for i in range(10)
-    ]
+    flights = [{"flight": str(i), "measured_wh": 20.0, "baseline_wh": 10.0} for i in range(10)]
     report = evaluate(flights, 42)
     assert not set(report["train_flight_ids"]) & set(report["test_flight_ids"])
     assert report["scale_fit_on_training_only"] == pytest.approx(2.0)
