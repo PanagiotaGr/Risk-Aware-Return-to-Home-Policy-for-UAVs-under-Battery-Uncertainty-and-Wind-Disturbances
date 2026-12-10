@@ -1,0 +1,146 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "selection": "Four smallest ready-data CSVs by listed bytes per platform; overlapping three pilot files; not representative.",
+  "records": [
+    {
+      "path": "FAFS/FAFS/UavY_P200A20S8_1.csv",
+      "blob_sha": "65a0d26bc83fa29b074ba508baf269a6f74e3735",
+      "rows": 1915,
+      "segment_rows": 187,
+      "duration_s": 37.21000003814697,
+      "energy_wh": 2.750695016322177,
+      "charge_ah": 0.19098544471393714,
+      "mean_power_w": 266.1247527172261,
+      "status": "accepted"
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P0A10VarS2_3.csv",
+      "blob_sha": "f71cec582342493dd9d26da5490872e2cfc26062",
+      "rows": 2379,
+      "max_relative_altitude_m": 9.98030254245,
+      "status": "no eligible segment"
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P0A20VarS2_1.csv",
+      "blob_sha": "bf989220bc83349f64e23fe09589770db8aa404f",
+      "rows": 2398,
+      "segment_rows": 2145,
+      "duration_s": 495.3831195834,
+      "energy_wh": 36.39930959214157,
+      "charge_ah": 2.4137838276166472,
+      "mean_power_w": 264.51752058468935,
+      "status": "accepted"
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P200A10VarS4_1.csv",
+      "blob_sha": "865f6f402b584915c625c5f0c79f789fcabf5583",
+      "rows": 2453,
+      "segment_rows": 2203,
+      "duration_s": 443.3599998950958,
+      "energy_wh": 32.98483211312394,
+      "charge_ah": 2.27649866688382,
+      "mean_power_w": 267.83064695809895,
+      "status": "accepted"
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P200A20VarS2_3.csv",
+      "blob_sha": "66ebd9d102f13180585b49125cc05b8c64fa11cd",
+      "rows": 2469,
+      "segment_rows": 2245,
+      "duration_s": 513.5648202897,
+      "energy_wh": 44.250488369660005,
+      "charge_ah": 2.94129445198708,
+      "mean_power_w": 310.18822130556856,
+      "status": "accepted"
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "blob_sha": "ad5a45b307c68d929b92b421aedee361d6354820",
+      "rows": 2526,
+      "segment_rows": 2410,
+      "duration_s": 529.0199999809265,
+      "energy_wh": 37.12498999855129,
+      "charge_ah": 2.542247025371755,
+      "mean_power_w": 252.63688329288746,
+      "status": "accepted"
+    },
+    {
+      "path": "FAVS/FAVS/UavY_P0A20VarS6_1.csv",
+      "blob_sha": "07307137c4ddc5cb32e976dcb1fddfe5623b9670",
+      "rows": 2684,
+      "segment_rows": 2455,
+      "duration_s": 573.41778799,
+      "energy_wh": 35.92735600701346,
+      "charge_ah": 2.4010204174311527,
+      "mean_power_w": 225.55714931449603,
+      "status": "accepted"
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "blob_sha": "22fdd1100b4eb09cc9fa30d56d817922d60d7837",
+      "rows": 2305,
+      "segment_rows": 2171,
+      "duration_s": 463.52999997138977,
+      "energy_wh": 28.148270947766154,
+      "charge_ah": 1.903582984379309,
+      "mean_power_w": 218.6131974590916,
+      "status": "accepted"
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P400VarAS8_7.csv",
+      "blob_sha": "9dcb1c0b24150233a596a2f845ccf1ee672ad847",
+      "rows": 2550,
+      "segment_rows": 2309,
+      "duplicate_steps": 1841,
+      "status": "rejected"
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "blob_sha": "0a0f36b09a6e9cf43af9cf16b7b986e06e8c9bef",
+      "rows": 2210,
+      "segment_rows": 1990,
+      "duration_s": 398.00999999046326,
+      "energy_wh": 26.32333154283275,
+      "charge_ah": 1.845236111296296,
+      "mean_power_w": 238.09450404881423,
+      "status": "accepted"
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "blob_sha": "9ba9b64f5d13c09437fc9828adfd24938b3f4b6f",
+      "rows": 2037,
+      "segment_rows": 1690,
+      "duration_s": 337.84999990463257,
+      "energy_wh": 19.924450332843566,
+      "charge_ah": 1.4091375550299499,
+      "mean_power_w": 212.30729974392196,
+      "status": "accepted"
+    },
+    {
+      "path": "VAVS/VAVS/UavR_P400VarAVarS8_1.csv",
+      "blob_sha": "017d9e0d3b9bc4a000e8277cda3ee44402760019",
+      "rows": 2530,
+      "segment_rows": 2356,
+      "invalid_airflow_rows": 85,
+      "status": "rejected"
+    }
+  ],
+  "accepted_totals": {
+    "rows": 20997,
+    "segment_rows": 17496,
+    "duration_s": 3791.345727643755,
+    "energy_wh": 263.8337239202549,
+    "charge_ah": 17.923786484709947
+  },
+  "raw_timestamp_check": {
+    "path": "VAFS/raw_data/R_P400VarAS8_7_date12021326_b10_lmj.csv",
+    "blob_sha": "df8726a5535f1219f99beb7bb0a21271ea426cf4",
+    "rows": 2551,
+    "duplicate_steps": 2033,
+    "reversed_steps": 0,
+    "duration_s": 517,
+    "scope": "Entire raw file, distinct from selected ready-data segment."
+  },
+  "scope": "Screening and measured discharge only; not external model validation."
+}
