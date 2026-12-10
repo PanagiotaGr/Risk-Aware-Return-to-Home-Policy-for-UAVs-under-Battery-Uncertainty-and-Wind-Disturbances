@@ -1,0 +1,138 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "metadata_blob_sha": "489a8166e7f375d96a971951478e03e15c7d7844",
+  "cutoff": "2024-11-22",
+  "horizon_s": 10,
+  "nominal_coverage": 0.9,
+  "min_completed_windows": 20,
+  "max_history_windows": 30,
+  "calibration_n": 194,
+  "fixed_bounds_wh": [
+    -0.05450030101055858,
+    0.04406413022958111
+  ],
+  "test": [
+    {
+      "path": "FAFS/FAFS/UavY_P200A20S8_1.csv",
+      "date": "2024-11-29",
+      "fixed": {
+        "n": 2,
+        "covered": 2,
+        "above": 0,
+        "below": 0,
+        "mean_width_wh": 0.0985644312401397,
+        "updated_windows": 0
+      },
+      "adaptive": {
+        "n": 2,
+        "covered": 2,
+        "above": 0,
+        "below": 0,
+        "mean_width_wh": 0.0985644312401397,
+        "updated_windows": 0
+      }
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "date": "2024-11-22",
+      "fixed": {
+        "n": 51,
+        "covered": 37,
+        "above": 7,
+        "below": 7,
+        "mean_width_wh": 0.0985644312401397,
+        "updated_windows": 0
+      },
+      "adaptive": {
+        "n": 51,
+        "covered": 43,
+        "above": 3,
+        "below": 5,
+        "mean_width_wh": 0.11220329858665086,
+        "updated_windows": 31
+      }
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "date": "2024-12-02",
+      "fixed": {
+        "n": 45,
+        "covered": 19,
+        "above": 13,
+        "below": 13,
+        "mean_width_wh": 0.0985644312401397,
+        "updated_windows": 0
+      },
+      "adaptive": {
+        "n": 45,
+        "covered": 28,
+        "above": 8,
+        "below": 9,
+        "mean_width_wh": 0.17956279944422499,
+        "updated_windows": 25
+      }
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "date": "2024-11-22",
+      "fixed": {
+        "n": 38,
+        "covered": 21,
+        "above": 9,
+        "below": 8,
+        "mean_width_wh": 0.0985644312401397,
+        "updated_windows": 0
+      },
+      "adaptive": {
+        "n": 38,
+        "covered": 31,
+        "above": 3,
+        "below": 4,
+        "mean_width_wh": 0.1665798703268219,
+        "updated_windows": 18
+      }
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "date": "2024-11-30",
+      "fixed": {
+        "n": 32,
+        "covered": 14,
+        "above": 10,
+        "below": 8,
+        "mean_width_wh": 0.0985644312401397,
+        "updated_windows": 0
+      },
+      "adaptive": {
+        "n": 32,
+        "covered": 19,
+        "above": 7,
+        "below": 6,
+        "mean_width_wh": 0.16326859309199107,
+        "updated_windows": 12
+      }
+    }
+  ],
+  "overall": {
+    "fixed": {
+      "n": 168,
+      "covered": 93,
+      "above": 39,
+      "below": 36,
+      "coverage": 0.5535714285714286,
+      "mean_width_wh": 0.0985644312401397,
+      "updated_windows": 0
+    },
+    "adaptive": {
+      "n": 168,
+      "covered": 123,
+      "above": 21,
+      "below": 24,
+      "coverage": 0.7321428571428571,
+      "mean_width_wh": 0.1521098399806699,
+      "updated_windows": 86
+    }
+  },
+  "scope": "Exploratory prequential within-flight residual adaptation; not calibrated operational safety."
+}
