@@ -5,11 +5,12 @@ from scripts.evaluate_amovfly_online_residuals import interval_sequence, summari
 
 def test_cold_start_and_no_current_target_leakage():
     fixed = (-1.0, 1.0)
-    a = list(interval_sequence([0.0] * 20 + [100.0, 0.0], fixed, True))
-    b = list(interval_sequence([0.0] * 22, fixed, True))
+    a = list(interval_sequence([0.0] * 20 + [100.0, 100.0, 0.0], fixed, True))
+    b = list(interval_sequence([0.0] * 23, fixed, True))
     assert a[:20] == [(-1.0, 1.0, False)] * 20
     assert a[20] == b[20] == (0.0, 0.0, True)
-    assert a[21] != b[21]
+    assert a[21] == b[21]
+    assert a[22] != b[22]
 
 
 def test_short_flight_uses_fixed_bounds():
