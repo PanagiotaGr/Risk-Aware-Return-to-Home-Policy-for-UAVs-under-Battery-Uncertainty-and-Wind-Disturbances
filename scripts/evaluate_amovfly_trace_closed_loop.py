@@ -166,7 +166,7 @@ def evaluate_records(records):
     }
 
 
-def evaluate(root, manifest):
+def evaluate(root, manifest, evaluator=evaluate_records):
     metadata = root / "Flight_info.csv"
     raw = metadata.read_bytes()
     blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
@@ -189,7 +189,7 @@ def evaluate(root, manifest):
         "source": manifest["source"],
         "source_ref": manifest["source_ref"],
         "metadata_blob_sha": blob,
-        **evaluate_records(records),
+        **evaluator(records),
     }
 
 
