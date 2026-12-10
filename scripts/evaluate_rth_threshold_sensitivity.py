@@ -35,7 +35,7 @@ def evaluate(rows):
         grid.append(dict(budget=budget, p=p, sufficient=sufficient))
     thresholds = []
     for tau in THRESHOLDS:
-        counts = summarize(grid, n, lambda r: r["p"] < tau)
+        counts = summarize(grid, n, lambda r, tau=tau: r["p"] < tau)
         thresholds.append(dict(tau=tau, **counts))
     return {
         "dataset_doi": "10.1184/R1/12683453",
