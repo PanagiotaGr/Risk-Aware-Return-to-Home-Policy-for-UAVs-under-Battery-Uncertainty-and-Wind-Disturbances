@@ -1,0 +1,649 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "metadata_blob_sha": "489a8166e7f375d96a971951478e03e15c7d7844",
+  "seed": 20261210,
+  "stress_seed": 20261211,
+  "draws_per_flight": 1000,
+  "capacity_wh": [
+    8,
+    16
+  ],
+  "health_range": [
+    0.85,
+    1
+  ],
+  "wind_x_mps": [
+    -3,
+    3
+  ],
+  "headwind_gain": 0.08,
+  "calibration_n": 197,
+  "upper_error_wh": 0.03523227990163402,
+  "conditions": {
+    "baseline": {
+      "overall": {
+        "point": {
+          "n": 4000,
+          "completed": 3652,
+          "depleted": 348,
+          "timeout": 0,
+          "full_target": 1571,
+          "mean_outbound_m": 689.14
+        },
+        "fixed": {
+          "n": 4000,
+          "completed": 3855,
+          "depleted": 145,
+          "timeout": 0,
+          "full_target": 1450,
+          "mean_outbound_m": 675.76
+        },
+        "adaptive": {
+          "n": 4000,
+          "completed": 3932,
+          "depleted": 68,
+          "timeout": 0,
+          "full_target": 1036,
+          "mean_outbound_m": 647.12
+        }
+      },
+      "per_flight": [
+        {
+          "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 969,
+              "depleted": 31,
+              "timeout": 0,
+              "full_target": 244,
+              "mean_outbound_m": 640.56
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 1000,
+              "depleted": 0,
+              "timeout": 0,
+              "full_target": 214,
+              "mean_outbound_m": 625.92
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 1000,
+              "depleted": 0,
+              "timeout": 0,
+              "full_target": 206,
+              "mean_outbound_m": 623.28
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 911,
+              "depleted": 89,
+              "timeout": 0,
+              "full_target": 500,
+              "mean_outbound_m": 720
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 971,
+              "depleted": 29,
+              "timeout": 0,
+              "full_target": 474,
+              "mean_outbound_m": 707.36
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 993,
+              "depleted": 7,
+              "timeout": 0,
+              "full_target": 356,
+              "mean_outbound_m": 676.96
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 876,
+              "depleted": 124,
+              "timeout": 0,
+              "full_target": 303,
+              "mean_outbound_m": 672.72
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 946,
+              "depleted": 54,
+              "timeout": 0,
+              "full_target": 273,
+              "mean_outbound_m": 658.48
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 960,
+              "depleted": 40,
+              "timeout": 0,
+              "full_target": 146,
+              "mean_outbound_m": 617.2
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 896,
+              "depleted": 104,
+              "timeout": 0,
+              "full_target": 524,
+              "mean_outbound_m": 723.28
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 938,
+              "depleted": 62,
+              "timeout": 0,
+              "full_target": 489,
+              "mean_outbound_m": 711.28
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 979,
+              "depleted": 21,
+              "timeout": 0,
+              "full_target": 328,
+              "mean_outbound_m": 671.04
+            }
+          }
+        }
+      ],
+      "paired_adaptive_minus_fixed": {
+        "completion": {
+          "mean_difference": 0.01925,
+          "conditional_mcse": 0.002160927372011184
+        },
+        "outbound_m": {
+          "mean_difference": -28.64,
+          "conditional_mcse": 0.6319000693920628
+        }
+      }
+    },
+    "battery_only": {
+      "overall": {
+        "point": {
+          "n": 4000,
+          "completed": 2223,
+          "depleted": 1777,
+          "timeout": 0,
+          "full_target": 1160,
+          "mean_outbound_m": 689.14
+        },
+        "fixed": {
+          "n": 4000,
+          "completed": 2644,
+          "depleted": 1356,
+          "timeout": 0,
+          "full_target": 1115,
+          "mean_outbound_m": 675.76
+        },
+        "adaptive": {
+          "n": 4000,
+          "completed": 3187,
+          "depleted": 813,
+          "timeout": 0,
+          "full_target": 864,
+          "mean_outbound_m": 647.12
+        }
+      },
+      "per_flight": [
+        {
+          "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 457,
+              "depleted": 543,
+              "timeout": 0,
+              "full_target": 116,
+              "mean_outbound_m": 640.56
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 600,
+              "depleted": 400,
+              "timeout": 0,
+              "full_target": 113,
+              "mean_outbound_m": 625.92
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 625,
+              "depleted": 375,
+              "timeout": 0,
+              "full_target": 109,
+              "mean_outbound_m": 623.28
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 616,
+              "depleted": 384,
+              "timeout": 0,
+              "full_target": 406,
+              "mean_outbound_m": 720
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 716,
+              "depleted": 284,
+              "timeout": 0,
+              "full_target": 395,
+              "mean_outbound_m": 707.36
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 870,
+              "depleted": 130,
+              "timeout": 0,
+              "full_target": 322,
+              "mean_outbound_m": 676.96
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 522,
+              "depleted": 478,
+              "timeout": 0,
+              "full_target": 209,
+              "mean_outbound_m": 672.72
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 617,
+              "depleted": 383,
+              "timeout": 0,
+              "full_target": 194,
+              "mean_outbound_m": 658.48
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 817,
+              "depleted": 183,
+              "timeout": 0,
+              "full_target": 125,
+              "mean_outbound_m": 617.2
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 628,
+              "depleted": 372,
+              "timeout": 0,
+              "full_target": 429,
+              "mean_outbound_m": 723.28
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 711,
+              "depleted": 289,
+              "timeout": 0,
+              "full_target": 413,
+              "mean_outbound_m": 711.28
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 875,
+              "depleted": 125,
+              "timeout": 0,
+              "full_target": 308,
+              "mean_outbound_m": 671.04
+            }
+          }
+        }
+      ],
+      "paired_adaptive_minus_fixed": {
+        "completion": {
+          "mean_difference": 0.13575,
+          "conditional_mcse": 0.005316338114807091
+        },
+        "outbound_m": {
+          "mean_difference": -28.64,
+          "conditional_mcse": 0.6319000693920628
+        }
+      }
+    },
+    "wind_only": {
+      "overall": {
+        "point": {
+          "n": 4000,
+          "completed": 3271,
+          "depleted": 729,
+          "timeout": 0,
+          "full_target": 1094,
+          "mean_outbound_m": 660.02
+        },
+        "fixed": {
+          "n": 4000,
+          "completed": 3531,
+          "depleted": 469,
+          "timeout": 0,
+          "full_target": 990,
+          "mean_outbound_m": 645.84
+        },
+        "adaptive": {
+          "n": 4000,
+          "completed": 3716,
+          "depleted": 284,
+          "timeout": 0,
+          "full_target": 627,
+          "mean_outbound_m": 610.56
+        }
+      },
+      "per_flight": [
+        {
+          "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 791,
+              "depleted": 209,
+              "timeout": 0,
+              "full_target": 121,
+              "mean_outbound_m": 607.28
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 871,
+              "depleted": 129,
+              "timeout": 0,
+              "full_target": 99,
+              "mean_outbound_m": 592
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 880,
+              "depleted": 120,
+              "timeout": 0,
+              "full_target": 88,
+              "mean_outbound_m": 582.16
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 843,
+              "depleted": 157,
+              "timeout": 0,
+              "full_target": 363,
+              "mean_outbound_m": 692.24
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 895,
+              "depleted": 105,
+              "timeout": 0,
+              "full_target": 333,
+              "mean_outbound_m": 679.12
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 956,
+              "depleted": 44,
+              "timeout": 0,
+              "full_target": 224,
+              "mean_outbound_m": 640
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 795,
+              "depleted": 205,
+              "timeout": 0,
+              "full_target": 193,
+              "mean_outbound_m": 642.48
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 866,
+              "depleted": 134,
+              "timeout": 0,
+              "full_target": 176,
+              "mean_outbound_m": 627.2
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 915,
+              "depleted": 85,
+              "timeout": 0,
+              "full_target": 89,
+              "mean_outbound_m": 582.4
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 842,
+              "depleted": 158,
+              "timeout": 0,
+              "full_target": 417,
+              "mean_outbound_m": 698.08
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 899,
+              "depleted": 101,
+              "timeout": 0,
+              "full_target": 382,
+              "mean_outbound_m": 685.04
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 965,
+              "depleted": 35,
+              "timeout": 0,
+              "full_target": 226,
+              "mean_outbound_m": 637.68
+            }
+          }
+        }
+      ],
+      "paired_adaptive_minus_fixed": {
+        "completion": {
+          "mean_difference": 0.04625,
+          "conditional_mcse": 0.0033035550511495825
+        },
+        "outbound_m": {
+          "mean_difference": -35.28,
+          "conditional_mcse": 0.6849405401518759
+        }
+      }
+    },
+    "joint": {
+      "overall": {
+        "point": {
+          "n": 4000,
+          "completed": 2132,
+          "depleted": 1868,
+          "timeout": 0,
+          "full_target": 725,
+          "mean_outbound_m": 660.02
+        },
+        "fixed": {
+          "n": 4000,
+          "completed": 2498,
+          "depleted": 1502,
+          "timeout": 0,
+          "full_target": 685,
+          "mean_outbound_m": 645.84
+        },
+        "adaptive": {
+          "n": 4000,
+          "completed": 3083,
+          "depleted": 917,
+          "timeout": 0,
+          "full_target": 463,
+          "mean_outbound_m": 610.56
+        }
+      },
+      "per_flight": [
+        {
+          "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 477,
+              "depleted": 523,
+              "timeout": 0,
+              "full_target": 41,
+              "mean_outbound_m": 607.28
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 582,
+              "depleted": 418,
+              "timeout": 0,
+              "full_target": 36,
+              "mean_outbound_m": 592
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 622,
+              "depleted": 378,
+              "timeout": 0,
+              "full_target": 30,
+              "mean_outbound_m": 582.16
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 578,
+              "depleted": 422,
+              "timeout": 0,
+              "full_target": 258,
+              "mean_outbound_m": 692.24
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 661,
+              "depleted": 339,
+              "timeout": 0,
+              "full_target": 246,
+              "mean_outbound_m": 679.12
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 824,
+              "depleted": 176,
+              "timeout": 0,
+              "full_target": 179,
+              "mean_outbound_m": 640
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 485,
+              "depleted": 515,
+              "timeout": 0,
+              "full_target": 110,
+              "mean_outbound_m": 642.48
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 581,
+              "depleted": 419,
+              "timeout": 0,
+              "full_target": 102,
+              "mean_outbound_m": 627.2
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 780,
+              "depleted": 220,
+              "timeout": 0,
+              "full_target": 56,
+              "mean_outbound_m": 582.4
+            }
+          }
+        },
+        {
+          "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+          "overall": {
+            "point": {
+              "n": 1000,
+              "completed": 592,
+              "depleted": 408,
+              "timeout": 0,
+              "full_target": 316,
+              "mean_outbound_m": 698.08
+            },
+            "fixed": {
+              "n": 1000,
+              "completed": 674,
+              "depleted": 326,
+              "timeout": 0,
+              "full_target": 301,
+              "mean_outbound_m": 685.04
+            },
+            "adaptive": {
+              "n": 1000,
+              "completed": 857,
+              "depleted": 143,
+              "timeout": 0,
+              "full_target": 198,
+              "mean_outbound_m": 637.68
+            }
+          }
+        }
+      ],
+      "paired_adaptive_minus_fixed": {
+        "completion": {
+          "mean_difference": 0.14625,
+          "conditional_mcse": 0.005501279539941296
+        },
+        "outbound_m": {
+          "mean_difference": -35.28,
+          "conditional_mcse": 0.6849405401518759
+        }
+      }
+    }
+  }
+}
