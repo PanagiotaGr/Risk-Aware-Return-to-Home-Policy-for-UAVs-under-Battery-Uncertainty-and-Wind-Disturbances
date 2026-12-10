@@ -1,0 +1,163 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "train_n": 148,
+  "test_n": 47,
+  "scenario_n": 987,
+  "deterministic": {
+    "triggers": 470,
+    "continue_with_shortfall": 58,
+    "trigger_with_sufficient_energy": 82
+  },
+  "thresholds": [
+    {
+      "tau": 0.5,
+      "triggers": 470,
+      "continue_with_shortfall": 58,
+      "trigger_with_sufficient_energy": 82
+    },
+    {
+      "tau": 0.7,
+      "triggers": 564,
+      "continue_with_shortfall": 21,
+      "trigger_with_sufficient_energy": 139
+    },
+    {
+      "tau": 0.8,
+      "triggers": 658,
+      "continue_with_shortfall": 6,
+      "trigger_with_sufficient_energy": 218
+    },
+    {
+      "tau": 0.9,
+      "triggers": 752,
+      "continue_with_shortfall": 2,
+      "trigger_with_sufficient_energy": 308
+    },
+    {
+      "tau": 0.95,
+      "triggers": 799,
+      "continue_with_shortfall": 1,
+      "trigger_with_sufficient_energy": 354
+    },
+    {
+      "tau": 0.97,
+      "triggers": 799,
+      "continue_with_shortfall": 1,
+      "trigger_with_sufficient_energy": 354
+    },
+    {
+      "tau": 0.99,
+      "triggers": 799,
+      "continue_with_shortfall": 1,
+      "trigger_with_sufficient_energy": 354
+    }
+  ],
+  "scenario_grid": [
+    {
+      "budget": 0.9,
+      "p": 0,
+      "sufficient": 1
+    },
+    {
+      "budget": 0.91,
+      "p": 0.006756756756756757,
+      "sufficient": 2
+    },
+    {
+      "budget": 0.92,
+      "p": 0.02027027027027027,
+      "sufficient": 4
+    },
+    {
+      "budget": 0.93,
+      "p": 0.033783783783783786,
+      "sufficient": 5
+    },
+    {
+      "budget": 0.94,
+      "p": 0.06756756756756757,
+      "sufficient": 8
+    },
+    {
+      "budget": 0.95,
+      "p": 0.12837837837837837,
+      "sufficient": 9
+    },
+    {
+      "budget": 0.96,
+      "p": 0.19594594594594594,
+      "sufficient": 10
+    },
+    {
+      "budget": 0.97,
+      "p": 0.27702702702702703,
+      "sufficient": 12
+    },
+    {
+      "budget": 0.98,
+      "p": 0.3310810810810811,
+      "sufficient": 14
+    },
+    {
+      "budget": 0.99,
+      "p": 0.43243243243243246,
+      "sufficient": 17
+    },
+    {
+      "budget": 1,
+      "p": 0.5405405405405406,
+      "sufficient": 26
+    },
+    {
+      "budget": 1.01,
+      "p": 0.6756756756756757,
+      "sufficient": 31
+    },
+    {
+      "budget": 1.02,
+      "p": 0.7297297297297297,
+      "sufficient": 38
+    },
+    {
+      "budget": 1.03,
+      "p": 0.7905405405405406,
+      "sufficient": 41
+    },
+    {
+      "budget": 1.04,
+      "p": 0.8716216216216216,
+      "sufficient": 44
+    },
+    {
+      "budget": 1.05,
+      "p": 0.8986486486486487,
+      "sufficient": 46
+    },
+    {
+      "budget": 1.06,
+      "p": 0.9324324324324325,
+      "sufficient": 46
+    },
+    {
+      "budget": 1.07,
+      "p": 0.9932432432432432,
+      "sufficient": 46
+    },
+    {
+      "budget": 1.08,
+      "p": 1,
+      "sufficient": 47
+    },
+    {
+      "budget": 1.09,
+      "p": 1,
+      "sufficient": 47
+    },
+    {
+      "budget": 1.1,
+      "p": 1,
+      "sufficient": 47
+    }
+  ],
+  "scope": "Exploratory exact-CDF sensitivity on hypothetical budgets and measured flight segments; not actual RTH outcomes."
+}
