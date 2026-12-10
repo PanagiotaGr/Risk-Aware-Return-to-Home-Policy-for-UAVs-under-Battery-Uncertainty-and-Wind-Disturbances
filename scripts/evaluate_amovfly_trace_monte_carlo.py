@@ -47,6 +47,7 @@ def summarize(rows):
 def paired_differences(strata):
     """Conditional MC error of an equally weighted mean across fixed traces."""
     result = {}
+
     def metric(t, key):
         return int(t["reason"] == "completed") if key == "completion" else t[key]
 
@@ -78,12 +79,10 @@ def evaluate_records(records, draws=DRAWS, seed=SEED):
     if not isinstance(draws, int) or draws < 2:
         raise ValueError("Need at least two draws per flight")
     rng = uniforms(seed)
-    calibration = [
-        e
-        for r in records
-        if r["date"] < pilot.CUTOFF
-        for e in pilot.residuals(r["blocks"])
-    ]
+    calibration = []
+    for record in records:
+        if record["date"] < pilot.CUTOFF:
+            calibration.extend(pilot.residuals(record["blocks"]))
     margin = pilot.upper(calibration)
     test = sorted(
         (r for r in records if r["date"] >= pilot.CUTOFF and len(r["blocks"]) >= WINDOW),
