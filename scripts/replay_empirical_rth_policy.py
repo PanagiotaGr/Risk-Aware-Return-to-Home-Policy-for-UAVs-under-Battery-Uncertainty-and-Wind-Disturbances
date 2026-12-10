@@ -60,9 +60,7 @@ def evaluate(rows):
         )
         policy = RiskAwareMonteCarloPolicy(tau=TAU, estimator=estimator)
         trigger, estimate = policy.should_return(None, None, 0.0, None, None, None, None, 0.0)
-        sufficient = [
-            float(r["measured_wh"]) <= budget * float(r["calibrated_wh"]) for r in test
-        ]
+        sufficient = [float(r["measured_wh"]) <= budget * float(r["calibrated_wh"]) for r in test]
         # Equivalent to the existing deterministic policy at this normalized budget.
         deterministic = summarize([budget < 1.0] * len(test), sufficient)
         risk_aware = summarize([trigger] * len(test), sufficient)
