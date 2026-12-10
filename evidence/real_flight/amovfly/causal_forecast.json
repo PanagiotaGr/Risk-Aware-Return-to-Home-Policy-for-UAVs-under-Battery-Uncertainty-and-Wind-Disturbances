@@ -1,0 +1,86 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "horizon_s": 10,
+  "history_s": 10,
+  "records": [
+    {
+      "path": "FAFS/FAFS/UavY_P200A20S8_1.csv",
+      "blob_sha": "65a0d26bc83fa29b074ba508baf269a6f74e3735",
+      "n": 2,
+      "instant_mae_wh": 0.03565700131234195,
+      "trailing_mae_wh": 0.02149307002174189
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P0A20VarS2_1.csv",
+      "blob_sha": "bf989220bc83349f64e23fe09589770db8aa404f",
+      "n": 47,
+      "instant_mae_wh": 0.014738810418938477,
+      "trailing_mae_wh": 0.013931212901615347
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P200A10VarS4_1.csv",
+      "blob_sha": "865f6f402b584915c625c5f0c79f789fcabf5583",
+      "n": 43,
+      "instant_mae_wh": 0.03896278305957977,
+      "trailing_mae_wh": 0.023432532190854987
+    },
+    {
+      "path": "FAVS/FAVS/UavG_P200A20VarS2_3.csv",
+      "blob_sha": "66ebd9d102f13180585b49125cc05b8c64fa11cd",
+      "n": 49,
+      "instant_mae_wh": 0.048616510448423265,
+      "trailing_mae_wh": 0.035244955300598055
+    },
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "blob_sha": "ad5a45b307c68d929b92b421aedee361d6354820",
+      "n": 51,
+      "instant_mae_wh": 0.07245442153329655,
+      "trailing_mae_wh": 0.03512812341489622
+    },
+    {
+      "path": "FAVS/FAVS/UavY_P0A20VarS6_1.csv",
+      "blob_sha": "07307137c4ddc5cb32e976dcb1fddfe5623b9670",
+      "n": 55,
+      "instant_mae_wh": 0.0558131471595455,
+      "trailing_mae_wh": 0.019625335789691806
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "blob_sha": "22fdd1100b4eb09cc9fa30d56d817922d60d7837",
+      "n": 45,
+      "instant_mae_wh": 0.10467324732226868,
+      "trailing_mae_wh": 0.06502397502371579
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "blob_sha": "0a0f36b09a6e9cf43af9cf16b7b986e06e8c9bef",
+      "n": 38,
+      "instant_mae_wh": 0.07807513254393625,
+      "trailing_mae_wh": 0.05054808214518689
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "blob_sha": "9ba9b64f5d13c09437fc9828adfd24938b3f4b6f",
+      "n": 32,
+      "instant_mae_wh": 0.0696765127129381,
+      "trailing_mae_wh": 0.06645790679345795
+    }
+  ],
+  "overall": {
+    "instant": {
+      "n": 362,
+      "mae_wh": 0.05937388105195652,
+      "rmse_wh": 0.08858476086551778,
+      "bias_wh": -0.0019991731424155446
+    },
+    "trailing": {
+      "n": 362,
+      "mae_wh": 0.03667635806056132,
+      "rmse_wh": 0.051751308187636756,
+      "bias_wh": 0.0009594672279429214
+    }
+  },
+  "scope": "Exploratory causal short-horizon persistence benchmark, not external transfer validation of the CMU model or RTH safety."
+}
