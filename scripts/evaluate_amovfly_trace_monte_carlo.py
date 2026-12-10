@@ -47,19 +47,19 @@ def summarize(rows):
 def paired_differences(strata):
     """Conditional MC error of an equally weighted mean across fixed traces."""
     result = {}
-    for key in ("completion", "outbound_m"):
-        def metric(t, key=key):
-            return int(t["reason"] == "completed") if key == "completion" else t[key]
+    def metric(t, key):
+        return int(t["reason"] == "completed") if key == "completion" else t[key]
 
+    for key in ("completion", "outbound_m"):
         differences = [
-            [metric(r["adaptive"]) - metric(r["fixed"]) for r in rows]
+            [metric(r["adaptive"], key) - metric(r["fixed"], key) for r in rows]
             for rows in strata
         ]
+        mcse = math.sqrt(sum(statistics.variance(d) / len(d) for d in differences))
+        mcse /= len(differences)
         result[key] = {
             "mean_difference": statistics.mean(statistics.mean(d) for d in differences),
-            "conditional_mcse": math.sqrt(
-                sum(statistics.variance(d) / len(d) for d in differences)
-            ) / len(differences),
+            "conditional_mcse": mcse,
         }
 
     all_rows = [r for rows in strata for r in rows]
@@ -79,7 +79,9 @@ def evaluate_records(records, draws=DRAWS, seed=SEED):
         raise ValueError("Need at least two draws per flight")
     rng = uniforms(seed)
     calibration = [
-        e for r in records if r["date"] < pilot.CUTOFF
+        e
+        for r in records
+        if r["date"] < pilot.CUTOFF
         for e in pilot.residuals(r["blocks"])
     ]
     margin = pilot.upper(calibration)
@@ -98,18 +100,18 @@ def evaluate_records(records, draws=DRAWS, seed=SEED):
         for _ in range(draws):
             start = int(next(rng) * eligible)
             capacity = CAPACITY[0] + (CAPACITY[1] - CAPACITY[0]) * next(rng)
-            window = blocks[start:start + WINDOW]
+            window = blocks[start : start + WINDOW]
             # Each mode gets identical initial state and measured sequence.
-            rows.append({
-                mode: pilot.run_trial(window, capacity, mode, margin)
-                for mode in pilot.MODES
-            })
+            row = {mode: pilot.run_trial(window, capacity, mode, margin) for mode in pilot.MODES}
+            rows.append(row)
         strata.append(rows)
-        per_flight.append({
-            "path": record["path"],
-            "eligible_starts": eligible,
-            "overall": summarize(rows),
-        })
+        per_flight.append(
+            {
+                "path": record["path"],
+                "eligible_starts": eligible,
+                "overall": summarize(rows),
+            }
+        )
     return {
         "seed": seed,
         "draws_per_flight": draws,
@@ -128,9 +130,10 @@ def evaluate_records(records, draws=DRAWS, seed=SEED):
 
 
 def evaluate(root, manifest, draws=DRAWS, seed=SEED):
-    return pilot.evaluate(
-        root, manifest, evaluator=lambda records: evaluate_records(records, draws, seed)
-    )
+    def evaluator(records):
+        return evaluate_records(records, draws, seed)
+
+    return pilot.evaluate(root, manifest, evaluator=evaluator)
 
 
 if __name__ == "__main__":
