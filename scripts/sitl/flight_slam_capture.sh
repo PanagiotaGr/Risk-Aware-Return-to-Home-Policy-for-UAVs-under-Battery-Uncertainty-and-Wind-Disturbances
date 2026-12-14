@@ -79,6 +79,8 @@ slam_pid=$!
 ros2 bag record -o "$OUT/bag" /clock /tf /tf_static /uav/slam/odom \
   /uav/slam/odom_info /uav/slam/cloud_map /uav/slam/rgb/camera_info \
   /uav/state /uav/battery /uav/wind /uav/mission_supervisor/decision \
+  /fmu/out/battery_status_v1 /fmu/out/failsafe_flags /fmu/out/vehicle_status_v1 \
+  /fmu/out/vehicle_command_ack \
   > "$OUT/bag.log" 2>&1 &
 bag_pid=$!
 # Require actual camera messages before allowing the existing flight scenario.
