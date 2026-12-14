@@ -30,6 +30,5 @@ def belief_supported(assessed, current):
     if min(assessed[1], assessed[4], current[1], current[4]) < 0:
         return False
     return all(
-        abs(a - b) <= limit
-        for a, b, limit in zip(assessed[1:], current[1:], (0.01, 0.5, 0.5, 0.2))
+        abs(a - b) <= limit for a, b, limit in zip(assessed[1:], current[1:], (0.01, 0.5, 0.5, 0.2))
     )
