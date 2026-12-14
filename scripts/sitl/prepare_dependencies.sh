@@ -33,9 +33,34 @@ if [[ "${INSTALL_SYSTEM_DEPS:-0}" == "1" ]]; then
   bash "$PX4_DIR/Tools/setup/ubuntu.sh" --no-nuttx
 fi
 
-cmake   -S "$AGENT_DIR"   -B "$AGENT_DIR/build"   -DCMAKE_BUILD_TYPE=Release   -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install"
-cmake --build "$AGENT_DIR/build" --parallel
-cmake --install "$AGENT_DIR/build"
+# Prefer the compatible Jazzy-provided DDS libraries in CI. The standalone
+# source build remains available for local users.
+if [[ "${AGENT_USE_ROS_DDS:-0}" == "1" ]]; then
+  (
+    set +u
+    source /opt/ros/jazzy/setup.bash
+    set -u
+    cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build-ros-dds" \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install" \
+      -DUAGENT_USE_SYSTEM_FASTDDS=ON \
+      -DUAGENT_USE_SYSTEM_FASTCDR=ON
+    cmake --build "$AGENT_DIR/build-ros-dds" --parallel "${AGENT_BUILD_JOBS:-2}"
+    cmake --install "$AGENT_DIR/build-ros-dds"
+    export LD_LIBRARY_PATH="$AGENT_DIR/install/lib:$AGENT_DIR/install/lib64:${LD_LIBRARY_PATH:-}"
+    ldd "$AGENT_DIR/install/bin/MicroXRCEAgent" | tee "$AGENT_DIR/agent-linkage.log"
+    if grep -q 'not found' "$AGENT_DIR/agent-linkage.log"; then
+      echo "Agent has unresolved shared libraries" >&2
+      exit 1
+    fi
+    "$AGENT_DIR/install/bin/MicroXRCEAgent" --help
+  )
+else
+  cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build" \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install"
+  cmake --build "$AGENT_DIR/build" --parallel "${AGENT_BUILD_JOBS:-2}"
+  cmake --install "$AGENT_DIR/build"
+fi
 
 echo
 echo "Pinned dependencies prepared:"

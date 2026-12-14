@@ -75,6 +75,8 @@ jobs:
       - name: Prepare pinned PX4, px4_msgs, Gazebo dependencies, and DDS agent
         env:
           INSTALL_SYSTEM_DEPS: "1"
+          AGENT_USE_ROS_DDS: "1"
+          AGENT_BUILD_JOBS: "2"
         run: scripts/sitl/prepare_dependencies.sh
 
       - name: Prebuild PX4 SITL firmware
@@ -123,5 +125,6 @@ jobs:
           name: px4-gazebo-sitl-evidence
           if-no-files-found: warn
           path: |
+            .deps/Micro-XRCE-DDS-Agent/agent-linkage.log
             results/sitl/high_risk/*.log
             results/sitl/high_risk/evidence.*/
