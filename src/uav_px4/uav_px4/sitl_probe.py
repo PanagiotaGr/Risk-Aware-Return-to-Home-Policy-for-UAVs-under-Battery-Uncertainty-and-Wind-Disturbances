@@ -46,7 +46,7 @@ class SitlProbe(Node):
         )
         self.create_subscription(
             VehicleStatus,
-            "/fmu/out/vehicle_status",
+            "/fmu/out/vehicle_status_v1",
             self._status_callback,
             px4_qos_profile(),
         )

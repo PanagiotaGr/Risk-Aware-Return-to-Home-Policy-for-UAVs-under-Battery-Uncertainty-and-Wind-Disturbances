@@ -288,7 +288,7 @@ The read-only navigation_view node publishes actual PX4 SITL position history as
 rviz2 -d "$(ros2 pkg prefix --share uav_bringup)/config/sitl_navigation.rviz"
 ```
 
-Or enable rviz:=true in px4_risk_sitl.launch.py. Headless CI leaves RViz disabled. This source is not yet a captured or validated SITL visualization. Record actual runs with ros2 bag record /uav/state /uav/battery /uav/wind /uav/mission_supervisor/decision /uav/navigation/trail /fmu/out/vehicle_status; preserve logs and Git revision before publishing screenshots or video.
+Or enable rviz:=true in px4_risk_sitl.launch.py. Headless CI leaves RViz disabled. This source is not yet a captured or validated SITL visualization. Record actual runs with ros2 bag record /uav/state /uav/battery /uav/wind /uav/mission_supervisor/decision /uav/navigation/trail /fmu/out/vehicle_status_v1; preserve logs and Git revision before publishing screenshots or video.
 
 For a desktop with graphical display support, use `SITL_GUI=1 SITL_RVIZ=true scripts/sitl/run_scenario.sh high_risk`. These options are opt-in and do not alter the headless verifier. GUI execution remains unverified.
 
@@ -303,3 +303,7 @@ Render actual recorded position and telemetry after the run with `python3 script
 Two hosted SITL jobs stopped during the standalone Fast DDS build after runner shutdown (exit 143), before any Gazebo flight. CI now opts into `AGENT_USE_ROS_DDS=1` to build the pinned v2.4.3 Agent against the compatible DDS/CDR packages already installed by ROS 2 Jazzy. This uses the Agent's supported CMake flags and keeps the standalone build available by default for local users. Parallel Agent compilation defaults to two jobs. Linkage is recorded and unresolved shared libraries fail the build; the Agent help invocation checks the executable can start. This is a proposed infrastructure mitigation, not a confirmed resolution or completed SITL flight. Reference: https://docs.px4.io/v1.16/en/middleware/uxrce_dds#build-run-within-ros-2-workspace
 
 Agent v2.4.3 returns status 1 after successfully printing top-level help (`AgentInstance::create` returns false in the HELP case; `main` returns 1). The startup diagnostic now accepts status 0 or 1 only with the expected help content, rejects other errors, and archives the help log. This is an executable diagnostic, not a DDS communication or flight test. Six mocked CLI regression cases cover the status/content contract.
+
+## PX4 v1.17 topic version contract
+
+Pinned PX4 v1.17.0 appends `_v1` for the nonzero MESSAGE_VERSION of VehicleLocalPosition, VehicleStatus and BatteryStatus. All scenario, adapter, probe and recorder subscribers now use the corresponding versioned DDS names. Wind and the command/setpoint topics retain unversioned names (zero or absent MESSAGE_VERSION). This corrects the pinned interface contract; actual message exchange is still awaiting SITL validation. Sources: [PX4 topic name generation](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/uxrce_dds_client/utilities.hpp) and [pinned message definitions](https://github.com/PX4/px4_msgs/tree/v1.17.0/msg).

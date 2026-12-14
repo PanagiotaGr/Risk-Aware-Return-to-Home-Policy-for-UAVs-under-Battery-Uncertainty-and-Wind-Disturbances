@@ -72,19 +72,19 @@ class Px4TelemetryAdapter(Node):
         qos = px4_qos_profile()
         self.create_subscription(
             VehicleLocalPosition,
-            "/fmu/out/vehicle_local_position",
+            "/fmu/out/vehicle_local_position_v1",
             self._position_callback,
             qos,
         )
         self.create_subscription(
             Px4BatteryStatus,
-            "/fmu/out/battery_status",
+            "/fmu/out/battery_status_v1",
             self._battery_callback,
             qos,
         )
         self.create_subscription(
             VehicleStatus,
-            "/fmu/out/vehicle_status",
+            "/fmu/out/vehicle_status_v1",
             self._status_callback,
             qos,
         )

@@ -57,7 +57,7 @@ class DeterministicScenario(Node):
         )
         self.create_subscription(
             VehicleLocalPosition,
-            "/fmu/out/vehicle_local_position",
+            "/fmu/out/vehicle_local_position_v1",
             self._position_callback,
             qos,
         )
