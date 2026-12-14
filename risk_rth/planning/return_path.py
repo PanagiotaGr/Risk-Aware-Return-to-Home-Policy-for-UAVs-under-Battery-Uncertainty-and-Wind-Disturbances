@@ -1,7 +1,10 @@
 """Grid-free candidate return-path planning for controlled 2D studies."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass
+from math import erf
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -49,7 +52,7 @@ class ReturnPathPlanner:
         variance = (energy * energy_std_fraction) ** 2
         margin = available_energy_wh - reserve_wh - energy
         z = margin / max(np.sqrt(variance), 1e-9)
-        probability = float(0.5 * (1.0 + np.math.erf(z / np.sqrt(2.0))))
+        probability = float(0.5 * (1.0 + erf(z / np.sqrt(2.0))))
         return ReturnPlan(
             name,
             points,
