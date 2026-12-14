@@ -25,7 +25,7 @@ jobs:
       - name: Lint
         run: ruff check risk_rth tests scripts
       - name: Formatting
-        run: black --check risk_rth tests scripts
+        run: black --check --diff risk_rth tests scripts
       - name: Tests
         run: pytest -q
       - name: Experiment smoke test
