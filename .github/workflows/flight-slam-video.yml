@@ -5,6 +5,9 @@ on:
     paths:
       - "scripts/sitl/prepare_registered_rgbd.py"
       - "sim/gui/**"
+      - "sim/worlds/inspection_demo.visuals.xml"
+      - "src/uav_bringup/config/rgbd_flight.rviz"
+      - "src/uav_bringup/launch/rgbd_slam.launch.py"
       - "src/uav_bringup/config/rgbd_slam.rviz"
       - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/prepare_dependencies.sh"
@@ -19,6 +22,9 @@ on:
     paths:
       - "scripts/sitl/prepare_registered_rgbd.py"
       - "sim/gui/**"
+      - "sim/worlds/inspection_demo.visuals.xml"
+      - "src/uav_bringup/config/rgbd_flight.rviz"
+      - "src/uav_bringup/launch/rgbd_slam.launch.py"
       - "src/uav_bringup/config/rgbd_slam.rviz"
       - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/flight_slam_capture.sh"
@@ -98,7 +104,11 @@ jobs:
           rosdep install --from-paths src .deps/px4_msgs --ignore-src -r -y --rosdistro jazzy
           bash scripts/sitl/build_ros2.sh
       - name: Capture actual flight and concurrent SLAM
-        run: xvfb-run -a --server-args="-screen 0 1600x900x24 +extension GLX" bash scripts/sitl/capture_ros_desktop.sh flight
+        env:
+          CAPTURE_WIDTH: "1920"
+          CAPTURE_HEIGHT: "1080"
+          CAPTURE_FPS: "15"
+        run: xvfb-run -a --server-args="-screen 0 1920x1080x24 +extension GLX" bash scripts/sitl/capture_ros_desktop.sh flight
       - uses: actions/upload-artifact@v4
         if: always()
         with:

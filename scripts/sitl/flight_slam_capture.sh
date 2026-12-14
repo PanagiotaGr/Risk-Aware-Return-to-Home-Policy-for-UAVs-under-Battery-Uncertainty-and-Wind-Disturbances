@@ -17,6 +17,7 @@ export ROS_DOMAIN_ID=42
 export GZ_PARTITION="flight_slam_${GITHUB_RUN_ID:-$$}"
 export PX4_TARGET=gz_x500_depth
 export PX4_GZ_FOLLOW=1
+export PX4_GZ_FOLLOW_OFFSET_X=-1.8 PX4_GZ_FOLLOW_OFFSET_Y=-2.2 PX4_GZ_FOLLOW_OFFSET_Z=1.5
 export REQUIRE_HOME_DISARM=true
 mkdir -p results/flight_slam
 if [[ -n "${FLIGHT_SLAM_OUTPUT:-}" ]]; then
@@ -73,7 +74,7 @@ printf '%s\n' "$GZ_RGB" "$GZ_DEPTH" "$GZ_INFO" "$GZ_CLOCK" > "$OUT/confirmed-top
 ros2 launch uav_bringup rgbd_slam.launch.py \
   gz_rgb:="$GZ_RGB" gz_depth:="$GZ_DEPTH" gz_info:="$GZ_INFO" gz_clock:="$GZ_CLOCK" \
   registered_rgbd:=true database_path:="$OUT/map.db" \
-  rviz:="${SLAM_RVIZ:-false}" > "$OUT/slam.log" 2>&1 &
+  rviz:="${SLAM_RVIZ:-false}" rviz_profile:=rgbd_flight > "$OUT/slam.log" 2>&1 &
 slam_pid=$!
 ros2 bag record -o "$OUT/bag" /clock /tf /tf_static /uav/slam/odom \
   /uav/slam/odom_info /uav/slam/cloud_map /uav/slam/rgb/camera_info \
