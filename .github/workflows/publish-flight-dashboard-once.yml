@@ -1,0 +1,51 @@
+name: publish-reviewed-flight-dashboard
+on:
+  push:
+    branches: [evidence/publish-flight-dashboard]
+    paths: ['.github/workflows/publish-flight-dashboard-once.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: evidence/publish-flight-dashboard
+      - run: bash scripts/sitl/ci_apt_sources.sh
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil fonts-dejavu-core
+      - name: Render exact reviewed source evidence and update README
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/evidence/publish-flight-dashboard
+          source_dir="$(mktemp -d)"
+          gh run download 49354838521 --repo "$GITHUB_REPOSITORY" --name flight-slam-video-candidate --dir "$source_dir"
+          source_file="$source_dir/results/ros2-video/flight/desktop.mkv"
+          mapfile -t telemetry < <(find "$source_dir/results/ros2-video/flight/evidence/flight" -name telemetry.jsonl -type f)
+          test "${#telemetry[@]}" = 1
+          /usr/bin/python3 sim/media/render_flight_dashboard.py "$source_file" "${telemetry[0]}" assets/readme
+          /usr/bin/python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          assets = Path("assets/readme")
+          video = assets / "px4_flight_dashboard.mp4"
+          probe = json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=codec_name,width,height:format=duration","-of","json",str(video)]))
+          stream = probe["streams"][0]
+          assert stream["codec_name"] == "h264" and stream["width"] == 1920 and stream["height"] == 1080
+          assert 37.9 <= float(probe["format"]["duration"]) <= 38.1
+          readme = Path("README.md")
+          text = readme.read_text()
+          marker = "### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)"
+          assert text.count(marker) == 1
+          text = text.replace(marker, marker + "\n\n[![Reviewed flight with recorded telemetry summary](assets/readme/px4_flight_dashboard.png)](assets/readme/px4_flight_dashboard.mp4)\n\n**[Watch the enhanced Full-HD dashboard MP4](assets/readme/px4_flight_dashboard.mp4)** · [Source hashes and render intervals](assets/readme/px4_flight_dashboard_manifest.json) · [Reproduce the rendering](sim/media/render_flight_dashboard.py).\n\nThe enhanced 38-second clip crops the actual Gazebo viewport and adds a static telemetry summary covering the observed 82.3-second armed interval. The charts are not synchronized to individual video frames; the orange marker is the recorded emergency-land decision. The original two-window recording and animated preview remain available below. Simulation only; no successful RTH or airborne SLAM claim.\n\n")
+          readme.write_text(text)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/readme/px4_flight_dashboard.mp4 assets/readme/px4_flight_dashboard.png assets/readme/px4_flight_dashboard_manifest.json
+          git commit -m "Publish reviewed Full-HD diagnostic flight with recorded telemetry dashboard"
+          git push origin HEAD:refs/heads/evidence/publish-flight-dashboard
