@@ -24,6 +24,7 @@ setup(
             "deterministic_scenario = uav_px4.deterministic_scenario:main",
             "sitl_probe = uav_px4.sitl_probe:main",
             "navigation_view = uav_px4.navigation_view:main",
+            "evidence_recorder = uav_px4.evidence_recorder:main",
         ],
     },
 )

@@ -31,6 +31,17 @@ def generate_launch_description():
             scenario_arg,
             execute_arg,
             rviz_arg,
+            DeclareLaunchArgument("record_evidence", default_value="false"),
+            DeclareLaunchArgument("evidence_dir", default_value=""),
+            Node(
+                package="uav_px4",
+                executable="evidence_recorder",
+                parameters=[{"evidence_dir": ParameterValue(
+                    LaunchConfiguration("evidence_dir"), value_type=str
+                )}],
+                condition=IfCondition(LaunchConfiguration("record_evidence")),
+                output="screen",
+            ),
             Node(
                 package="uav_px4",
                 executable="navigation_view",
