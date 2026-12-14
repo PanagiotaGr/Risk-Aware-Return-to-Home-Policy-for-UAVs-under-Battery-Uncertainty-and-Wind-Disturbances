@@ -93,6 +93,12 @@ attitude. No original source CSV is committed.
 
 ### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)
 
+![Actual PX4 Gazebo diagnostic flight excerpt, unsuccessful RTH](assets/readme/px4_diagnostic_flight.gif)
+
+**[Watch the Full-HD MP4 (38 seconds)](assets/readme/px4_diagnostic_flight.mp4)** · [Media provenance and SHA-256](assets/readme/px4_diagnostic_flight_manifest.json)
+
+
+
 [**Actual Gazebo desktop video and raw evidence — Actions artifact**](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49354838521#artifacts) · [Machine-readable flight diagnosis](evidence/sitl_diagnostics/flight_49354838521.json)
 
 Download `flight-slam-video-candidate` and open `results/ros2-video/flight/desktop.mkv`. The real 1920 × 1080 capture lasts 334.534 s; the 32–70 s excerpt shows takeoff and outbound movement in the generated inspection site. No rendered or generated substitute footage is used.

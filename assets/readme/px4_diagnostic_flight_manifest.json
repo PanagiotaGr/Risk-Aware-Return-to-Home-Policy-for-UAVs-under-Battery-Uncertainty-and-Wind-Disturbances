@@ -1,0 +1,36 @@
+{
+  "scope": "Diagnostic simulated aircraft flight; unsuccessful RTH and airborne SLAM. Not a real-world flight.",
+  "source_run": 49354838521,
+  "source_artifact": 16794671127,
+  "source_sha256": "7bed7907ab92cafdbf591b2a84adcf8a5ebc94f4d54d2959f69199852e3a300f",
+  "source_revision": "6b416ec43d1d35ee3bfbe4daec412490e75919e5",
+  "flight_exit": 2,
+  "perception_exit": 1,
+  "mp4_source_start_s": 32,
+  "mp4_duration_s": 38,
+  "gif_source_start_s": 37,
+  "gif_duration_s": 12,
+  "video_probe": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "format": {
+      "duration": "38.000000"
+    }
+  },
+  "files": {
+    "px4_diagnostic_flight.mp4": {
+      "sha256": "1c5315bb1ed76b120a3540bedd399ddfa2db126f16473623e4aa264e20b11fce",
+      "bytes": 6258665
+    },
+    "px4_diagnostic_flight.gif": {
+      "sha256": "fcc3a3e4a63d442d7cbe9bf2c01e95a5069835569b0d628c6d5febf56c511be0",
+      "bytes": 4537561
+    }
+  }
+}
