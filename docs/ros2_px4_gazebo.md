@@ -311,3 +311,7 @@ Pinned PX4 v1.17.0 appends `_v1` for the nonzero MESSAGE_VERSION of VehicleLocal
 ## Local reproducibility launcher
 
 `bash scripts/sitl/local_sitl.sh check` reports installed tools without changing the host. Install ROS 2 Jazzy from the official Ubuntu 24.04 instructions first. `setup` installs the listed packages with sudo, prepares the pinned dependencies (reusing ROS DDS by default), resolves rosdep, builds the workspace and prebuilds PX4 SITL. `verify high_risk` runs the existing strict verifier and renders recorded telemetry only; `gui high_risk` launches a separate graphical run. Each creates a new `results/sitl/high_risk/local.*` directory with source and dependency revisions, working-tree status, logs, exit status, and available telemetry. No actual flight or local installation is claimed by this launcher change. GUI run success is not a strict return verification. Hosted runner failures without steps/logs remain unresolved.
+
+### Probe startup ordering
+
+The headless verifier starts the observer before launching the mission nodes and waits for a unique readiness marker. A missing marker or an early probe exit stops the run before the scenario is launched. The marker confirms subscription construction, not DDS discovery; runtime message delivery and flight verification still require SITL. The probe timeout now includes mission-node startup. The probe's exit code and logs are preserved.

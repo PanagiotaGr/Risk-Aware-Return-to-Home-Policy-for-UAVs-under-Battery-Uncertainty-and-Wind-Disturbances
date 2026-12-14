@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sys
 import time
+from pathlib import Path
 
 import rclpy
 from px4_msgs.msg import VehicleStatus
@@ -51,6 +52,11 @@ class SitlProbe(Node):
             px4_qos_profile(),
         )
         self.create_timer(0.25, self._check)
+        self.declare_parameter("ready_file", "")
+        ready_file = str(self.get_parameter("ready_file").value)
+        if ready_file:
+            # Signal that the probe has constructed its ROS subscriptions.
+            Path(ready_file).touch(exist_ok=False)
 
     def _state_callback(self, _msg: UavState) -> None:
         self.seen_state = True
