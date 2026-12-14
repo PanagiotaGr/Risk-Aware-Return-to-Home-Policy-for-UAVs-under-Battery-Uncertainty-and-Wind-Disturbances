@@ -10,6 +10,8 @@ on:
       - "risk_rth/planning/route_tracking.py"
       - "scripts/evaluate_pose_alignment.py"
       - "tests/test_voxel_reference.py"
+      - "tests/test_return_path_numpy.py"
+      - "risk_rth/planning/return_path.py"
       - "scripts/run_voxel_reference.py"
       - ".github/workflows/voxel-navigation-reference.yml"
   workflow_dispatch:
@@ -25,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e '.[dev]'
-      - run: pytest -q tests/test_voxel_reference.py tests/test_core_models.py tests/test_pose_alignment.py tests/test_route_tracking.py
+      - run: pytest -q tests/test_voxel_reference.py tests/test_core_models.py tests/test_pose_alignment.py tests/test_route_tracking.py tests/test_return_path_numpy.py
       - run: python scripts/run_voxel_reference.py --output-dir results/voxel-reference
       - uses: actions/upload-artifact@v4
         if: always()

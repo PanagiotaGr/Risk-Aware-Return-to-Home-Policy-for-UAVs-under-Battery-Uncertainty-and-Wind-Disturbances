@@ -11,6 +11,10 @@ export ROS_HOME="$(mktemp -d)"
 OUT="${RESULT_DIR:-$ROOT/results/slam/lab}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
+if [[ -e "$OUT/probe.ready" || -e "$OUT/map.db" || -e "$OUT/revision.txt" ]]; then
+  echo "Use a fresh SLAM evidence directory" >&2
+  exit 2
+fi
 git rev-parse HEAD > "$OUT/revision.txt"
 cleanup() {
   for pid in ${bag_pid:-} ${probe_pid:-} ${launch_pid:-} ${gz_pid:-}; do
@@ -76,11 +80,12 @@ done
 for step in $(seq 1 20); do
   x="$(awk -v i="$step" 'BEGIN {printf "%.3f", i*0.04}')"
   y="$(awk -v i="$step" 'BEGIN {printf "%.3f", i*0.025}')"
-  gz service -s /world/slam_lab/set_pose --reqtype gz.msgs.Pose \
+  response="$(gz service -s /world/slam_lab/set_pose --reqtype gz.msgs.Pose \
     --reptype gz.msgs.Boolean --timeout 2000 \
     --req "name: 'rgbd_rig', position: {x: $x, y: $y, z: 1.2}, orientation: {w: 1}" \
-    >> "$OUT/motion.log"
-  grep -Eq "data: true" "$OUT/motion.log" || { echo "No successful pose update" >&2; exit 1; }
+    2>&1)"
+  printf 'step=%s\n%s\n' "$step" "$response" >> "$OUT/motion.log"
+  grep -Eq "data: true" <<< "$response" || { echo "Pose update failed at step $step" >&2; exit 1; }
   sleep 0.8
 done
 wait "$probe_pid"

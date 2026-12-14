@@ -31,6 +31,14 @@ jobs:
           bash -n scripts/sitl/slam_lab.sh
           bash -n scripts/sitl/capture_ros_desktop.sh
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('sim/worlds/slam_lab.sdf')"
+      - name: Check runtime packages and record versions
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          mkdir -p results/ros2-video/lab
+          dpkg-query -W ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-rviz2 > results/ros2-video/lab/runtime-versions.txt
+          ros2 pkg executables rtabmap_odom
+          ros2 pkg executables rtabmap_slam
+          ros2 pkg executables ros_gz_bridge
       - name: Execute actual Gazebo RGB-D SLAM fixture
         run: xvfb-run -a --server-args="-screen 0 1600x900x24 +extension GLX" bash scripts/sitl/capture_ros_desktop.sh lab
       - name: Upload actual lab logs and database
