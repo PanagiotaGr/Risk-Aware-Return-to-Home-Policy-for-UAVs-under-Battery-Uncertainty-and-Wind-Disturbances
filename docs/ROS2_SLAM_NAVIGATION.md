@@ -296,3 +296,22 @@ Full autonomous takeoff/exploration/handover/landing and verification of
 camera extrinsics, live alignment and dynamic obstacle clearance are still
 missing. Do not enable execution merely by toggling the example flags.
 See PX4 v1.17 Offboard documentation and uXRCE-DDS namespace documentation.
+
+## Isolated PX4 route-execution fixture
+
+The px4-route-execution-fixture GitHub workflow builds the actual pinned
+PX4/Gazebo and ROS stack and runs a separate experimental x500 test in the
+default empty world. The fixture supplies a **synthetic** known-free grid
+with a virtual forbidden region and a labeled injected home-recovery
+decision. It uses actual PX4 position and battery telemetry (wind fallback
+may be configured), takes off and reaches an outbound hover, hands over
+only after an approved geometric/energy route is available, then expects
+tracked return to the home hover and native landing/disarm. It rejects
+unexpected loss of offboard, an invalid reference path, entry into the
+virtual forbidden region, stale telemetry and timeout. The experiment
+records the route, actual position samples, ROS bag, logs and gate result.
+The simulated region is NOT a physical obstacle, the injected trigger
+is NOT a measured supervisor result and the map is NOT a SLAM map.
+This workflow is a proposed executable runtime test and has not passed
+until a real runner produces its recorded evidence. It does not replace
+the separate camera-equipped observed-SLAM experiment.

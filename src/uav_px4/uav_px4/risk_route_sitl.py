@@ -112,6 +112,7 @@ class RiskRouteSITL(Node):
         self.started_commands = False
         self.fault = False
         self.last_state = ""
+        self.last_status_at = 0.0
         self.last_request = 0.0
         self.path_pub = self.create_publisher(Path, "/uav/mapping/risk_route", 1)
         self.status_pub = self.create_publisher(String, "/uav/mapping/risk_route_status", 10)
@@ -170,13 +171,17 @@ class RiskRouteSITL(Node):
         self.save("map", msg.header)
 
     def status(self, reason):
-        if reason == self.last_state:
+        if reason == self.last_state and time.monotonic() - self.last_status_at < 1.0:
             return
         self.last_state = reason
+        self.last_status_at = time.monotonic()
         out = String()
         out.data = json.dumps({
             "state": reason, "execution_enabled": self.execute,
             "fault_latched": self.fault,
+            "p_safe": self.approved[2].risk.p_safe if self.approved else None,
+            "ci_low": self.approved[2].risk.ci_low if self.approved else None,
+            "route_cells": len(self.tracker.route),
             "scope": "experimental SITL route; energy probability is model-conditional",
         })
         self.status_pub.publish(out)
@@ -238,8 +243,9 @@ class RiskRouteSITL(Node):
             self.triggered = True
         if not self.triggered:
             return None
-        if not wind.vector_valid or (
-            wind.source == "configured_fallback" and not self.cfg["allow_configured_wind"]
+        if battery.source != "px4_battery_status" or not wind.vector_valid or (
+            wind.source not in {"px4_ekf2_wind", "configured_fallback"}
+            or (wind.source == "configured_fallback" and not self.cfg["allow_configured_wind"])
         ):
             return None
         values = (pos.x, pos.y, pos.z, battery.soc, battery.soc_uncertainty,
@@ -254,7 +260,15 @@ class RiskRouteSITL(Node):
         return now, point, status, belief
 
     def calculate(self, free, start, remaining, belief, stamp, generation):
-        grid = VoxelMap(free, self.resolution).with_clearance(self.clearance)
+        if remaining:
+            cleared = frozenset(
+                p for p in remaining if all(
+                    tuple(a + b for a, b in zip(p, offset)) in free for offset in self.offsets
+                )
+            )
+            grid = VoxelMap(cleared, self.resolution)
+        else:
+            grid = VoxelMap(free, self.resolution).with_clearance(self.clearance)
         soc, uncertainty, north, east, wind_std = belief
         args = dict(
             soc=soc,
@@ -348,7 +362,10 @@ class RiskRouteSITL(Node):
             or self.count_publishers(PREFIX + "/in/offboard_control_mode") != 1
             or self.count_publishers(PREFIX + "/in/vehicle_command") != 0
         ):
-            self.invalidate("competing_command_authority")
+            if self.started_commands:
+                self.invalidate("competing_command_authority")
+            else:
+                self.status("waiting_for_exclusive_handover")
             return
         stamp_us = int(self.get_clock().now().nanoseconds / 1000)
         heartbeat = OffboardControlMode()
