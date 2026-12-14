@@ -1,0 +1,33 @@
+{
+  "train_n": 47,
+  "test_n": 52,
+  "margin_fraction": 0.05203736958768923,
+  "margin_wh": 0.9366726525784062,
+  "windows": 4,
+  "overall": {
+    "threshold": {
+      "n": 1248,
+      "returned_with_reserve": 312,
+      "reserve_violation": 104,
+      "depleted": 832,
+      "timeout": 0,
+      "mean_outbound_m": 454.45512820512823
+    },
+    "wind_point": {
+      "n": 1248,
+      "returned_with_reserve": 994,
+      "reserve_violation": 216,
+      "depleted": 38,
+      "timeout": 0,
+      "mean_outbound_m": 362.1923076923077
+    },
+    "wind_empirical_margin": {
+      "n": 1248,
+      "returned_with_reserve": 1203,
+      "reserve_violation": 45,
+      "depleted": 0,
+      "timeout": 0,
+      "mean_outbound_m": 337
+    }
+  }
+}
