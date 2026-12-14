@@ -56,8 +56,19 @@ trap cleanup EXIT INT TERM
 
 echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 "$AGENT_BIN" udp4 -p 8888 >"$RESULT_DIR/microxrce.log" 2>&1 &
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  python3 "$ROOT_DIR/scripts/sitl/ci_gcs.py" > "$RESULT_DIR/gcs.log" 2>&1 &
+fi
 (
   cd "$PX4_DIR"
+  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    export PX4_DIR
+    if [[ "${SITL_GUI:-0}" == "1" ]]; then
+      exec env -u HEADLESS bash "$ROOT_DIR/scripts/sitl/ci_px4_daemon.sh" "$PX4_TARGET" "$PX4_WORLD"
+    else
+      exec env HEADLESS=1 bash "$ROOT_DIR/scripts/sitl/ci_px4_daemon.sh" "$PX4_TARGET" "$PX4_WORLD"
+    fi
+  fi
   if [[ "${SITL_GUI:-0}" == "1" ]]; then
     env -u HEADLESS PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl "$PX4_TARGET"
   else

@@ -227,6 +227,8 @@ class RouteFixture(Node):
         self.telemetry.write(json.dumps(dict(
             elapsed_s=now - self.start, phase=self.phase, point_map_m=point.tolist(),
             armed=armed, nav_state=int(self.status.nav_state), route_state=self.recovery_state,
+            preflight_pass=bool(self.status.pre_flight_checks_pass),
+            gcs_lost=bool(self.status.gcs_connection_lost),
         )) + "\n")
         self.telemetry.flush()
         if now - self.last_map >= 0.5:
@@ -239,7 +241,7 @@ class RouteFixture(Node):
             if self.warmup >= 20 and now - self.last_command > 1.0 and not (armed and offboard):
                 if not offboard:
                     self.send_command(VehicleCommand.VEHICLE_CMD_DO_SET_MODE, 1, 6)
-                if not armed:
+                if offboard and not armed and self.status.pre_flight_checks_pass:
                     self.send_command(VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, 1)
                 self.last_command = now
             if armed and offboard and np.linalg.norm(point - center(target, RESOLUTION)) < 0.12:

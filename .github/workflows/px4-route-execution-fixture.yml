@@ -7,6 +7,10 @@ on:
       - "risk_rth/planning/voxel_reference.py"
       - "scripts/sitl/route_fixture.sh"
       - "scripts/sitl/prepare_dependencies.sh"
+      - "scripts/sitl/ci_gcs.py"
+      - "scripts/sitl/ci_px4_daemon.sh"
+      - "scripts/sitl/verify_scenario.sh"
+      - "src/uav_px4/uav_px4/deterministic_scenario.py"
       - "scripts/sitl/ci_short_dependencies.sh"
       - ".github/workflows/px4-route-execution-fixture.yml"
   workflow_dispatch:

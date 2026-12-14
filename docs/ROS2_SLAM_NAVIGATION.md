@@ -401,3 +401,18 @@ upstream-requested spdlog v1.9.2 (commit eb3220622e73a4889eee355ffa37972b3cac3df
 with bundled fmt and supplies its exact CMake package directory; system Fast DDS
 and Fast CDR remain enabled. This keeps the logger and its diagnostics enabled.
 Runtime and build validation of the fix remain pending.
+
+## PX4 preflight evidence and CI GCS link
+
+Run 49335665652 built PX4 and delivered 571 VehicleStatus messages in its
+recorded bag; all were disarmed with pre_flight_checks_pass=false and
+GCS connection lost (565 were OFFBOARD). The combined camera run 49335665833
+also discovered registered RGB-D and clock, but the aircraft did not depart.
+PX4 v1.17.0's rcAndDataLinkCheck requires a GCS link when NAV_DLL_ACT is enabled.
+The CI-only loopback MAVLink listener therefore supplies normal GCS heartbeat
+and logs actual status text. It never writes parameters or issues flight commands.
+The scenario waits for fresh PX4 feedback, confirmed OFFBOARD and passing
+preflight checks before requesting normal arming; it does not force-arm.
+The daemon wrapper uses the upstream supported -d option to avoid the
+multi-gigabyte interactive shell EOF prompt flood seen in failed artifacts.
+The fix needs new real runtime verification; no flight result is claimed.
