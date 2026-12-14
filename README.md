@@ -64,7 +64,11 @@ Each run records actual ROS/PX4 telemetry and the scenario/revision into `result
 
 ### Measured-wind replay demonstration (offline model, not SITL)
 
-![Measured-wind replay — simulated distance and energy](assets/readme/measured_wind_demo.svg)
+![Animated measured-wind replay — OFFLINE model, not Gazebo flight](assets/readme/measured_wind_demo.gif)
+
+[Static figure](assets/readme/measured_wind_demo.svg) · [Derived numerical histories](evidence/real_flight/amovfly/measured_wind_demo.json) · [Reproduce PNG/MP4](evidence/real_flight/amovfly/MEASURED_WIND_DEMO.md)
+
+**Animation evidence:** the lines are the actual numerical replay histories (simulated distance and energy). No Gazebo screenshot, rendered aircraft, or PX4 telemetry is shown. Full SITL video: pending a successful flight run.
 
 This is an illustrative, post-hoc selected case from the already reproduced directional replay, not an actual Gazebo/PX4 flight. Measured wind magnitude comes from a pinned AMOVFLY hover log; orientation and battery budget are hypothetical. The derived histories reproduce the three committed outcomes. [Demo evidence and reproduction instructions](evidence/real_flight/amovfly/MEASURED_WIND_DEMO.md). Full 3D flight evidence remains pending.
 
