@@ -1,0 +1,426 @@
+{
+  "scope": "Successful PX4 Gazebo simulated route fixture with synthetic known-free map and injected recovery trigger; not SLAM-guided flight or physical obstacle test",
+  "run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49358481176",
+  "artifact_id": 16798460939,
+  "source_revision": "a1fe34cb2eba2488905691284142614edb212ffb",
+  "fixture_result": {
+    "passed": true,
+    "reason": "near-home disarm",
+    "handover_seen": true,
+    "offboard_route_seen": true,
+    "virtual_violation": false,
+    "invalid_path": false,
+    "route_cells": 15
+  },
+  "telemetry": {
+    "path": "results/route-sitl-fixture/fixture-telemetry.jsonl",
+    "sha256": "6cf6ed7a2b346ee24a9ba7a9497b96160039d6993f298d5e9575d24d0afbabb6",
+    "count": 476,
+    "max_distance_from_map_origin_m": 4.657410364605606,
+    "max_map_altitude_m": 2.8155311197042465,
+    "first_armed_elapsed_s": 19.20038395100005,
+    "last_elapsed_s": 63.70038438300003,
+    "last_point_map_m": [
+      0.2768541560508311,
+      0.3848550505936146,
+      0.029994383454322815
+    ],
+    "last_armed": false,
+    "goal_xy_m": [
+      0.25,
+      0.25
+    ],
+    "final_horizontal_goal_error_m": 0.1375028376718413,
+    "final_horizontal_origin_distance_m": 0.4740903222910499,
+    "phase_counts": {
+      "outbound": 194,
+      "waiting": 9,
+      "return": 195,
+      "landing": 78
+    }
+  },
+  "native_ulog": {
+    "path": "results/route-sitl-fixture/native-px4/log/2026-12-14/18_50_10.ulg",
+    "bytes": 16013227,
+    "sha256": "320517fd888bb0fb7a4d6d11689f971c180a79a51a89e889525e8cb6a3e19cd2",
+    "header_valid": true,
+    "full_parse_validated": false
+  },
+  "plot": {
+    "sample_count": 52,
+    "selection": "Every tenth sample plus phase changes and final; positions rounded to five decimal places. Metrics computed from full source.",
+    "columns": [
+      "sample_index",
+      "phase",
+      "x_m",
+      "y_m",
+      "z_m"
+    ],
+    "samples": [
+      [
+        0,
+        "outbound",
+        0.01026,
+        0.00354,
+        0.01044
+      ],
+      [
+        10,
+        "outbound",
+        -0.00872,
+        0.01577,
+        0.02064
+      ],
+      [
+        20,
+        "outbound",
+        -0.03495,
+        0.01196,
+        0.0453
+      ],
+      [
+        30,
+        "outbound",
+        -0.04719,
+        0.01499,
+        0.03618
+      ],
+      [
+        40,
+        "outbound",
+        -0.01402,
+        0.00385,
+        0.0314
+      ],
+      [
+        50,
+        "outbound",
+        0.0013,
+        -0.01519,
+        0.01629
+      ],
+      [
+        60,
+        "outbound",
+        -0.0085,
+        -0.00303,
+        0.01446
+      ],
+      [
+        70,
+        "outbound",
+        0.14679,
+        0.24739,
+        0.61352
+      ],
+      [
+        80,
+        "outbound",
+        0.34521,
+        0.44795,
+        1.88351
+      ],
+      [
+        90,
+        "outbound",
+        0.30961,
+        0.24147,
+        2.23989
+      ],
+      [
+        100,
+        "outbound",
+        0.24317,
+        0.16973,
+        2.42606
+      ],
+      [
+        110,
+        "outbound",
+        0.1537,
+        0.18724,
+        2.55691
+      ],
+      [
+        120,
+        "outbound",
+        0.19539,
+        0.24774,
+        2.62395
+      ],
+      [
+        130,
+        "outbound",
+        0.22988,
+        -0.01052,
+        2.69914
+      ],
+      [
+        140,
+        "outbound",
+        0.3775,
+        -1.40759,
+        2.69917
+      ],
+      [
+        150,
+        "outbound",
+        0.51776,
+        -1.86418,
+        2.81553
+      ],
+      [
+        160,
+        "outbound",
+        3.04519,
+        -1.63319,
+        2.7335
+      ],
+      [
+        170,
+        "outbound",
+        4.23915,
+        -1.65771,
+        2.73504
+      ],
+      [
+        180,
+        "outbound",
+        4.34424,
+        -1.21374,
+        2.74712
+      ],
+      [
+        190,
+        "outbound",
+        4.26522,
+        -0.00823,
+        2.73899
+      ],
+      [
+        194,
+        "waiting",
+        4.2579,
+        0.18269,
+        2.74019
+      ],
+      [
+        200,
+        "waiting",
+        4.30044,
+        0.27315,
+        2.73934
+      ],
+      [
+        203,
+        "return",
+        4.31844,
+        0.27953,
+        2.73932
+      ],
+      [
+        210,
+        "return",
+        4.17857,
+        0.26036,
+        2.74246
+      ],
+      [
+        220,
+        "return",
+        3.8063,
+        0.25003,
+        2.75233
+      ],
+      [
+        230,
+        "return",
+        3.74363,
+        -0.06033,
+        2.74719
+      ],
+      [
+        240,
+        "return",
+        3.73918,
+        -0.37203,
+        2.74871
+      ],
+      [
+        250,
+        "return",
+        3.73309,
+        -0.70295,
+        2.75267
+      ],
+      [
+        260,
+        "return",
+        3.71243,
+        -1.08267,
+        2.74584
+      ],
+      [
+        270,
+        "return",
+        3.55741,
+        -1.26108,
+        2.7328
+      ],
+      [
+        280,
+        "return",
+        3.22997,
+        -1.26915,
+        2.74422
+      ],
+      [
+        290,
+        "return",
+        2.82135,
+        -1.24853,
+        2.75138
+      ],
+      [
+        300,
+        "return",
+        2.40629,
+        -1.25949,
+        2.74676
+      ],
+      [
+        310,
+        "return",
+        2.03605,
+        -1.25261,
+        2.75559
+      ],
+      [
+        320,
+        "return",
+        1.70072,
+        -1.2452,
+        2.75382
+      ],
+      [
+        330,
+        "return",
+        1.32,
+        -1.23757,
+        2.76483
+      ],
+      [
+        340,
+        "return",
+        0.93319,
+        -1.23219,
+        2.752
+      ],
+      [
+        350,
+        "return",
+        0.55945,
+        -1.25802,
+        2.75014
+      ],
+      [
+        360,
+        "return",
+        0.26618,
+        -1.20902,
+        2.74375
+      ],
+      [
+        370,
+        "return",
+        0.23362,
+        -0.87141,
+        2.73959
+      ],
+      [
+        380,
+        "return",
+        0.25981,
+        -0.48792,
+        2.73716
+      ],
+      [
+        390,
+        "return",
+        0.23259,
+        -0.13389,
+        2.75151
+      ],
+      [
+        398,
+        "landing",
+        0.2192,
+        0.17751,
+        2.7514
+      ],
+      [
+        400,
+        "landing",
+        0.22469,
+        0.22777,
+        2.74921
+      ],
+      [
+        410,
+        "landing",
+        0.24497,
+        0.34376,
+        2.18478
+      ],
+      [
+        420,
+        "landing",
+        0.26451,
+        0.37784,
+        1.54794
+      ],
+      [
+        430,
+        "landing",
+        0.2748,
+        0.4202,
+        0.84978
+      ],
+      [
+        440,
+        "landing",
+        0.25386,
+        0.41186,
+        0.15613
+      ],
+      [
+        450,
+        "landing",
+        0.26614,
+        0.42424,
+        0.02139
+      ],
+      [
+        460,
+        "landing",
+        0.27757,
+        0.40548,
+        0.03513
+      ],
+      [
+        470,
+        "landing",
+        0.28052,
+        0.39767,
+        0.03609
+      ],
+      [
+        475,
+        "landing",
+        0.27685,
+        0.38486,
+        0.02999
+      ]
+    ]
+  }
+}

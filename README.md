@@ -91,6 +91,17 @@ attitude. No original source CSV is committed.
 **PX4 flight + SLAM video:** pending a successful simulated aircraft mission. The [recorded unsuccessful run](evidence/sitl_diagnostics/flight_49336926364.json) delivered RGB-D data but did not depart. The verified moving-camera laboratory is supporting simulation evidence, not real-world flight footage.
 <!-- ROS2_MEDIA_END -->
 
+### Verified PX4 route execution — successful synthetic-map fixture
+
+[Successful runtime (49358481176)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49358481176) · [Measured result and provenance](evidence/sitl_diagnostics/route_49358481176.json)
+
+![Recorded simulated outbound, return and landing trajectory](assets/readme/px4_route_verified.svg)
+
+The PX4 aircraft completed a 15-cell OFFBOARD return and disarmed near the target.
+The 476 recorded positions establish a final horizontal error of **0.138 m** relative to the fixture's home-cell center (0.25, 0.25 m), or 0.474 m from the map origin. No virtual forbidden-cell violation was reported. The native PX4 ULog was archived with a verified header and recorded SHA-256. The plotted path is a downsample of actual simulator telemetry, not a rendered flight video.
+
+**Scope:** the known-free voxel map and recovery trigger were supplied by the test fixture. This is a successful controlled route-execution experiment, not a successful combined SLAM/native risk-triggered RTH mission or a physical obstacle test.
+
 ### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)
 
 [![Reviewed flight with recorded telemetry summary](assets/readme/px4_flight_dashboard.png)](assets/readme/px4_flight_dashboard.mp4)
