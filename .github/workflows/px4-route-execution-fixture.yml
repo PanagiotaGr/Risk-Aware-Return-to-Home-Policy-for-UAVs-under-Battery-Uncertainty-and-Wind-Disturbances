@@ -6,6 +6,7 @@ on:
       - "risk_rth/planning/route_tracking.py"
       - "risk_rth/planning/voxel_reference.py"
       - "scripts/sitl/route_fixture.sh"
+      - "scripts/sitl/prepare_dependencies.sh"
       - ".github/workflows/px4-route-execution-fixture.yml"
   workflow_dispatch:
 permissions:

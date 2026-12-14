@@ -46,11 +46,31 @@ if [[ "${AGENT_USE_ROS_DDS:-0}" == "1" ]]; then
         echo "Install ros-jazzy-$pkg before building with AGENT_USE_ROS_DDS=1" >&2; exit 2;
       }
     done
+    # Agent v2.4.3 expects spdlog v1.9.2 and its bundled fmt.
+    # Ubuntu system fmt v9 rejects the Agent endpoint stream-formatting types.
+    SPDLOG_DIR="$DEPS_DIR/spdlog-1.9.2"
+    SPDLOG_PREFIX="$AGENT_DIR/install-spdlog"
+    clone_tag https://github.com/gabime/spdlog.git v1.9.2 "$SPDLOG_DIR"
+    [[ "$(git -C "$SPDLOG_DIR" rev-parse HEAD)" == eb3220622e73a4889eee355ffa37972b3cac3df5 ]] || {
+      echo "Unexpected spdlog source revision" >&2; exit 2;
+    }
+    cmake -S "$SPDLOG_DIR" -B "$SPDLOG_DIR/build" \
+      -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$SPDLOG_PREFIX" \
+      -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DSPDLOG_BUILD_SHARED=OFF \
+      -DBUILD_SHARED_LIBS=OFF -DSPDLOG_FMT_EXTERNAL=OFF -DSPDLOG_FMT_EXTERNAL_HO=OFF \
+      -DSPDLOG_BUILD_EXAMPLE=OFF -DSPDLOG_BUILD_TESTS=OFF -DSPDLOG_BUILD_BENCH=OFF \
+      -DSPDLOG_INSTALL=ON
+    cmake --build "$SPDLOG_DIR/build" --parallel "${AGENT_BUILD_JOBS:-2}"
+    cmake --install "$SPDLOG_DIR/build"
+    SPDLOG_CONFIG="$(find "$SPDLOG_PREFIX" -name spdlogConfig.cmake -print -quit)"
+    [[ -n "$SPDLOG_CONFIG" ]] || { echo "Pinned spdlog config missing" >&2; exit 2; }
     cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build-ros-dds" \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install" \
       -DUAGENT_SUPERBUILD=OFF \
-      -DUAGENT_USE_SYSTEM_LOGGER=ON \
+      -DUAGENT_USE_SYSTEM_LOGGER=OFF \
+      -DUAGENT_LOGGER_PROFILE=ON \
+      -Dspdlog_DIR="$(dirname "$SPDLOG_CONFIG")" \
       -DUAGENT_USE_SYSTEM_FASTDDS=ON \
       -DUAGENT_USE_SYSTEM_FASTCDR=ON \
       -DUAGENT_BUILD_TESTS=OFF \
