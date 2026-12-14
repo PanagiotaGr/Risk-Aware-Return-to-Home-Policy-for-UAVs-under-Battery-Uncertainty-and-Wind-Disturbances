@@ -89,6 +89,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--seconds", type=float, default=65.0)
+    parser.add_argument("--ready-file", type=Path)
     parser.add_argument("--scope", choices=("fixture", "px4_camera"), default="fixture")
     args = parser.parse_args()
     rclpy.init()
@@ -97,6 +98,14 @@ def main():
         until = time.monotonic() + args.seconds
         while rclpy.ok() and time.monotonic() < until:
             rclpy.spin_once(probe, timeout_sec=0.2)
+            if (
+                args.ready_file is not None
+                and not args.ready_file.exists()
+                and min(probe.counts["rgb"], probe.counts["depth"]) >= 2
+                and probe.counts["info"] >= 1
+                and probe.counts["odom"] >= 2
+            ):
+                args.ready_file.write_text("camera and odometry received\n")
         result = probe.result()
         if args.scope == "px4_camera":
             result["evidence_scope"] = (

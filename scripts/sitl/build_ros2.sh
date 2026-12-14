@@ -20,7 +20,8 @@ set -u
 cd "$ROOT_DIR"
 
 PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install --user -e .
-colcon build   --symlink-install   --base-paths "$ROOT_DIR/src" "$PX4_MSGS_DIR"   --packages-select     px4_msgs     uav_interfaces     uav_planner     uav_px4     uav_bringup     uav_sim
+colcon build --symlink-install --base-paths "$ROOT_DIR/src" "$PX4_MSGS_DIR" \
+  --packages-select px4_msgs uav_interfaces uav_planner uav_px4 uav_bringup uav_sim
 
 set +u
 source "$ROOT_DIR/install/setup.bash"

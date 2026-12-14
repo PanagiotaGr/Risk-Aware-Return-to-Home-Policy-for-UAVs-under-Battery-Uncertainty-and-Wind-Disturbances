@@ -68,7 +68,7 @@ if [[ "$mode" == setup ]]; then
   sudo apt-get update
   sudo apt-get install -y git build-essential cmake python3-pip \
     python3-colcon-common-extensions python3-rosdep python3-matplotlib \
-    ros-jazzy-fastrtps ros-jazzy-fastcdr ros-jazzy-rviz2
+    ros-jazzy-fastrtps ros-jazzy-fastcdr libspdlog-dev ros-jazzy-rviz2
   INSTALL_SYSTEM_DEPS=1 AGENT_USE_ROS_DDS="${AGENT_USE_ROS_DDS:-1}" \
     bash scripts/sitl/prepare_dependencies.sh
   if [[ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]]; then

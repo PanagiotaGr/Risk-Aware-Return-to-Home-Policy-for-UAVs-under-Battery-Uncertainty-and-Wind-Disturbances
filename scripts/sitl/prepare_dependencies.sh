@@ -49,6 +49,8 @@ if [[ "${AGENT_USE_ROS_DDS:-0}" == "1" ]]; then
     cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build-ros-dds" \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install" \
+      -DUAGENT_SUPERBUILD=OFF \
+      -DUAGENT_USE_SYSTEM_LOGGER=ON \
       -DUAGENT_USE_SYSTEM_FASTDDS=ON \
       -DUAGENT_USE_SYSTEM_FASTCDR=ON \
       -DUAGENT_BUILD_TESTS=OFF \
