@@ -24,6 +24,11 @@ jobs:
           printf '%s\n' \
             'c6eeec5193b5c9e60d95b7a521da277e494169a5ffce5461576073591ed75d0e  candidate.mp4' \
             '125c7ac1a6e89cfa7f09cd4ab4135f72f485f7eceb0794f3334bffa6e97752c1  preview.gif' | sha256sum -c -
+      - name: Install video encoder
+        run: |
+          bash scripts/sitl/ci_apt_sources.sh
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Publish reviewed lab capture and motion excerpt
         run: |
           set -euo pipefail
