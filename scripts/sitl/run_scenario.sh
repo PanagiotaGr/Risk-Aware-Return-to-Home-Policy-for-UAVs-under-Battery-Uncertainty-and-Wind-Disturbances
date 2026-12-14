@@ -49,9 +49,13 @@ echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 "$AGENT_BIN" udp4 -p 8888 >"$RESULT_DIR/microxrce.log" 2>&1 &
 (
   cd "$PX4_DIR"
-  HEADLESS=1 PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500
+  if [[ "${SITL_GUI:-0}" == "1" ]]; then
+    env -u HEADLESS PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500
+  else
+    HEADLESS=1 PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500
+  fi
 ) >"$RESULT_DIR/px4_gazebo.log" 2>&1 &
 
 sleep 8
 
-ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true   2>&1 | tee "$RESULT_DIR/ros2.log"
+ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true rviz:="${SITL_RVIZ:-false}"   2>&1 | tee "$RESULT_DIR/ros2.log"

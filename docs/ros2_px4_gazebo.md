@@ -279,3 +279,15 @@ and the headless SITL probe.
 ## Revalidation attempt — 2026-12-14
 
 The original September SITL run can no longer be retried (GitHub's workflow retry time limit). This documentation-only commit requests a fresh PR workflow run. The integration remains draft and simulation-only until ROS build/tests and the headless SITL probe actually succeed. The empirical wind replay work on main is separate; its input is not yet a physical Gazebo disturbance. No new runtime evidence is claimed here.
+
+## Navigation visualization (RViz2)
+
+The read-only navigation_view node publishes actual PX4 SITL position history as nav_msgs/Path on /uav/navigation/trail, and home plus selected XY destination as markers. The visualization frame is right-handed east/north/up, distinct from the core research frame; identity pose orientations are placeholders, not measured attitude. Goal markers are projections at z=0, not commanded flight waypoints. The node does not plan or command flight. PX4 remains responsible for native flight navigation; no Nav2 ground-robot controller is used. Start the optional GUI after building and launching the scenario:
+
+```bash
+rviz2 -d "$(ros2 pkg prefix --share uav_bringup)/config/sitl_navigation.rviz"
+```
+
+Or enable rviz:=true in px4_risk_sitl.launch.py. Headless CI leaves RViz disabled. This source is not yet a captured or validated SITL visualization. Record actual runs with ros2 bag record /uav/state /uav/battery /uav/wind /uav/mission_supervisor/decision /uav/navigation/trail /fmu/out/vehicle_status; preserve logs and Git revision before publishing screenshots or video.
+
+For a desktop with graphical display support, use `SITL_GUI=1 SITL_RVIZ=true scripts/sitl/run_scenario.sh high_risk`. These options are opt-in and do not alter the headless verifier. GUI execution remains unverified.

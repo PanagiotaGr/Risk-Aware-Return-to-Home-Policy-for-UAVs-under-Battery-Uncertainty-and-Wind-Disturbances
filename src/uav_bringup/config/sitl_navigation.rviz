@@ -1,0 +1,48 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Home ENU grid
+      Enabled: true
+      Cell Size: 10
+      Plane Cell Count: 100
+    - Class: rviz_default_plugins/Path
+      Name: Actual SITL trail
+      Enabled: true
+      Topic:
+        Value: /uav/navigation/trail
+        Reliability Policy: Reliable
+      Color: 40; 170; 255
+      Line Style: Lines
+      Pose Style: None
+    - Class: rviz_default_plugins/Marker
+      Name: Home origin
+      Enabled: true
+      Topic:
+        Value: /uav/navigation/home
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Marker
+      Name: Selected destination XY
+      Enabled: true
+      Topic:
+        Value: /uav/navigation/destination
+        Reliability Policy: Reliable
+  Global Options:
+    Fixed Frame: sitl_home_enu
+    Background Color: 24; 28; 36
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 150
+      Pitch: 0.65
+      Yaw: 0.8
+Window Geometry:
+  Width: 1200
+  Height: 800
