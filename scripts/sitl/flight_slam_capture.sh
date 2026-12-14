@@ -18,7 +18,14 @@ export GZ_PARTITION="flight_slam_${GITHUB_RUN_ID:-$$}"
 export PX4_TARGET=gz_x500_depth
 export REQUIRE_HOME_DISARM=true
 mkdir -p results/flight_slam
-OUT="$(mktemp -d "$ROOT/results/flight_slam/run.XXXXXX")"
+if [[ -n "${FLIGHT_SLAM_OUTPUT:-}" ]]; then
+  OUT="$FLIGHT_SLAM_OUTPUT"
+  mkdir -p "$OUT"
+  [[ ! -e "$OUT/revision.txt" ]] || { echo "Use a fresh output directory" >&2; exit 2; }
+else
+  OUT="$(mktemp -d "$ROOT/results/flight_slam/run.XXXXXX")"
+fi
+OUT="$(cd "$OUT" && pwd)"
 export RESULT_DIR="$OUT/flight"
 export PERCEPTION_READY_FILE="$OUT/perception.ready"
 mkdir -p "$RESULT_DIR"
@@ -72,7 +79,7 @@ for topic in /uav/slam/rgb/image /uav/slam/depth/image /uav/slam/rgb/camera_info
     >> "$OUT/perception-ready.log" 2>&1
 done
 kill -0 "$slam_pid" "$bag_pid"
-python3 scripts/sitl/slam_probe.py --scope px4_camera --seconds 65 \
+python3 scripts/sitl/slam_probe.py --scope px4_camera --seconds "${PERCEPTION_SECONDS:-180}" \
   --output "$OUT/perception.json" > "$OUT/perception.log" 2>&1 &
 probe_pid=$!
 touch "$PERCEPTION_READY_FILE"

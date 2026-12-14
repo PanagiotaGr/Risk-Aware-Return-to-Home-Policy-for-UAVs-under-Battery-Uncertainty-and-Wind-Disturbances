@@ -328,3 +328,25 @@ particular synthetic grid. The separate synthetic fixture path contained
 15 cells (7 m) with a model-conditional Wilson lower bound of 0.99255.
 See evidence/voxel_navigation/offline_summary.json for the exact tested
 blob hashes and parameter grid. No Gazebo trajectory or video is claimed.
+
+## README video evidence workflow
+
+The new capture_ros_desktop.sh records the real X11 desktop using FFmpeg
+and tiles actual Gazebo and RViz2 windows. It checks the experiment exit
+status, both windows, complete recording, nonempty SLAM cloud and (flight
+mode) both strict probes and PX4 telemetry. It generates candidate.mp4,
+preview.gif and a source-revision/SHA256 manifest only after those gates.
+A human must inspect the footage and match its metadata before embedding
+it in README. The lab is a moving camera fixture, not aircraft flight.
+The separate flight-slam-video manual workflow requires verified camera
+registration and actual Gazebo topic names. Its output is concurrent native
+RTL and SLAM, not autonomous SLAM-guided flight. No automatic publishing
+or repository write permission is granted to the capture workflows.
+
+The previous accessible SITL log (run 49251292509, job 151528476115)
+shows exit 143 due to a runner shutdown during Fast DDS compilation.
+Recent failed jobs lack logs/artifacts; their root causes remain unknown.
+The workflows now install the Jazzy DDS libraries explicitly and disable
+the unused XRCE Agent P2P profile for this UDP simulation; runtime
+verification is still required. The lab runs once per pull request instead
+of twice for the same branch push. Capture failures retain available logs.

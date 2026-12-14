@@ -1,12 +1,11 @@
 name: gazebo-rgbd-slam-lab
 on:
-  push:
-    branches: [feature/ros2-rgbd-slam]
   pull_request:
     paths:
       - "sim/worlds/**"
       - "src/uav_bringup/launch/rgbd_slam.launch.py"
       - "scripts/sitl/slam_*"
+      - "scripts/sitl/capture_ros_desktop.sh"
       - ".github/workflows/gazebo-rgbd-slam-lab.yml"
   workflow_dispatch:
 permissions:
@@ -23,18 +22,19 @@ jobs:
       - name: Install Gazebo and SLAM
         run: |
           sudo apt-get update
-          sudo apt-get install -y ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-tf2-ros ros-jazzy-rosbag2 libgl1-mesa-dri xvfb xauth
+          sudo apt-get install -y ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-tf2-ros ros-jazzy-rosbag2 ros-jazzy-rviz2 libgl1-mesa-dri xvfb xauth openbox wmctrl ffmpeg
       - name: Check source syntax
         run: |
           python3 -m py_compile scripts/sitl/slam_probe.py src/uav_bringup/launch/rgbd_slam.launch.py
           bash -n scripts/sitl/slam_lab.sh
+          bash -n scripts/sitl/capture_ros_desktop.sh
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('sim/worlds/slam_lab.sdf')"
       - name: Execute actual Gazebo RGB-D SLAM fixture
-        run: xvfb-run -a bash scripts/sitl/slam_lab.sh
+        run: xvfb-run -a --server-args="-screen 0 1600x900x24 +extension GLX" bash scripts/sitl/capture_ros_desktop.sh lab
       - name: Upload actual lab logs and database
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gazebo-rgbd-slam-lab
           if-no-files-found: warn
-          path: results/slam/lab/
+          path: results/ros2-video/lab/

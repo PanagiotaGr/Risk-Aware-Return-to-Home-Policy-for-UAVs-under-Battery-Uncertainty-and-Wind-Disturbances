@@ -1,0 +1,68 @@
+name: flight-slam-video
+on:
+  workflow_dispatch:
+    inputs:
+      gz_rgb:
+        description: Verified RGB Gazebo topic
+        required: true
+      gz_depth:
+        description: Registered depth Gazebo topic
+        required: true
+      gz_info:
+        description: Matching RGB CameraInfo topic
+        required: true
+      gz_clock:
+        description: Gazebo clock topic
+        default: /clock
+        required: true
+      registered_rgbd:
+        description: Independently checked registration and calibration
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: inputs.registered_rgbd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GZ_RGB: ${{ inputs.gz_rgb }}
+      GZ_DEPTH: ${{ inputs.gz_depth }}
+      GZ_INFO: ${{ inputs.gz_info }}
+      GZ_CLOCK: ${{ inputs.gz_clock }}
+      REGISTERED_RGBD: ${{ inputs.registered_rgbd }}
+      INSTALL_SYSTEM_DEPS: "1"
+      AGENT_USE_ROS_DDS: "1"
+      AGENT_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+      - name: Install runtime and capture dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-colcon-common-extensions python3-pip cmake build-essential ros-jazzy-fastrtps ros-jazzy-fastcdr ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-rviz2 ros-jazzy-rosbag2 ros-jazzy-tf2-ros xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri
+      - run: bash scripts/sitl/prepare_dependencies.sh
+      - name: Build PX4
+        run: |
+          cd .deps/PX4-Autopilot
+          make px4_sitl_default
+      - name: Resolve and build ROS dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          rosdep update
+          rosdep install --from-paths src .deps/px4_msgs --ignore-src -r -y --rosdistro jazzy
+          bash scripts/sitl/build_ros2.sh
+      - name: Capture actual flight and concurrent SLAM
+        run: xvfb-run -a --server-args="-screen 0 1600x900x24 +extension GLX" bash scripts/sitl/capture_ros_desktop.sh flight
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flight-slam-video-candidate
+          if-no-files-found: warn
+          path: |
+            results/ros2-video/flight/
+            log/
+            .deps/Micro-XRCE-DDS-Agent/build-ros-dds/CMakeCache.txt
