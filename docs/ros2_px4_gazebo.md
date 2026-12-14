@@ -275,3 +275,7 @@ and the headless SITL probe.
 - PX4 ROS 2 message translation: https://docs.px4.io/main/en/ros2/px4_ros2_msg_translation_node
 - PX4 Gazebo simulation: https://docs.px4.io/main/en/sim_gazebo_gz/
 - ROS 2 Jazzy installation: https://docs.ros.org/en/jazzy/Installation.html
+
+## Revalidation attempt — 2026-12-14
+
+The original September SITL run can no longer be retried (GitHub's workflow retry time limit). This documentation-only commit requests a fresh PR workflow run. The integration remains draft and simulation-only until ROS build/tests and the headless SITL probe actually succeed. The empirical wind replay work on main is separate; its input is not yet a physical Gazebo disturbance. No new runtime evidence is claimed here.
