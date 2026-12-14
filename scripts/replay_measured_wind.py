@@ -147,7 +147,9 @@ def main():
         for name in FILES:
             path = args.data_dir / name
             if not path.exists():
-                url = f"https://raw.githubusercontent.com/YujiaoHu/AMOVFLY-Dataset/{REF}/wind/{name}"
+                url = (
+                    f"https://raw.githubusercontent.com/YujiaoHu/AMOVFLY-Dataset/{REF}/wind/{name}"
+                )
                 with urlopen(url, timeout=60) as response:
                     path.write_bytes(response.read())
     report = evaluate(args.data_dir)
