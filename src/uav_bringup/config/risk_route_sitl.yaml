@@ -1,0 +1,22 @@
+# Example schema only. Deliberately rejects uncalibrated runs.
+risk_route_sitl:
+  ros__parameters:
+    execute_sitl: false
+    alignment_confirmed: false
+    alignment_yaw_rad: 0.0
+    alignment_origin_ned: [0.0, 0.0, 0.0]
+    goal_confirmed: false
+    goal_cell: [0, 0, 0]
+    resolution_m: 0.5
+    clearance_cells: 1
+    waypoint_tolerance_m: 0.15
+    safe_return_threshold: 0.95
+    capacity_wh: 12.0
+    battery_health: 1.0
+    reserve_soc: 0.2
+    additional_reserve_wh: 0.5
+    base_wh_per_m: 0.02
+    vertical_wh_per_m: 0.06
+    samples: 512
+    seed: 7
+    allow_configured_wind: false

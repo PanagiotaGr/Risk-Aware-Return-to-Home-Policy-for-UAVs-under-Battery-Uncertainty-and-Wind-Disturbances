@@ -61,3 +61,25 @@ def test_reuse_wilson_interval():
     result = estimator.assess_energy_samples(np.ones(32), np.full(32, 2.0))
     assert result.p_safe == 1
     assert 0 < result.ci_low < 1
+
+
+def test_fixed_route_reassessment_uses_same_energy_samples():
+    from risk_rth.planning.voxel_reference import assess_fixed_route
+
+    grid, start, goal = lab_map()
+    kwargs = dict(
+        soc=0.9,
+        battery=BatteryModel(capacity_wh=20, soc_noise_std=0.02),
+        wind=WindModel(mean_xy_mps=(1, -2), std_mps=0.5),
+        energy=EnergyModel(),
+        vertical_wh_per_m=0.06,
+        seed=17,
+        samples=128,
+        extra_reserve_wh=0.3,
+    )
+    candidates = compare_routes(grid, start, goal, **kwargs)
+    for candidate in candidates:
+        fixed = assess_fixed_route(grid, candidate.voxels, **kwargs)
+        assert np.allclose(candidate.risk.required_energy_samples_wh,
+                           fixed.risk.required_energy_samples_wh)
+        assert candidate.risk.p_safe == fixed.risk.p_safe

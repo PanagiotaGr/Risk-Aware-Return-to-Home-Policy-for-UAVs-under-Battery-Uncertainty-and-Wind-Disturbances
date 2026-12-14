@@ -250,3 +250,49 @@ unknown/invalid remaining cells and rejects off-route position feedback.
 Nine focused tests passed in an isolated Python 3.13/NumPy environment
 (2026-12-14); they test transforms, validation, waypoint state and an
 ideal bounded-step feedback plant. These are not ROS or flight tests.
+
+## Live energy-risk route planning and experimental SITL handover
+
+A new risk_route_sitl ROS node consumes the observed known-free voxels,
+namespaced PX4 position/status, battery/wind observations, and the original
+mission supervisor's home-recovery decision. It transforms between an
+explicitly calibrated gravity-aligned map and PX4 local NED, rotates wind
+into map coordinates, computes candidate paths on clearance-eroded known
+space, and re-evaluates remaining path energy with updated common-random
+Monte Carlo draws. Route planning runs on a separate worker; stale inputs,
+position resets, invalid path clearance or insufficient lower confidence
+bound invalidate the route. The node only handles a home hover target,
+not alternate or emergency land commands. Energy risk is conditional on
+the existing model; this does not prove dynamic clearance or safety.
+
+The default mode is read-only and requires a real independently checked
+calibration and goal. The example risk_route_sitl.yaml intentionally
+refuses to start until these are supplied. Use matching RTAB-Map grid
+resolution and exporter resolution (0.5 m or larger for command tests).
+The stock 0.1 m laboratory preview remains unchanged. The mapping
+preview's bounds must cover the selected flight and home hover point.
+
+Launch with the existing isolated SITL DDS namespace uav_route_sitl
+(PX4_UXRCE_DDS_NS=uav_route_sitl); no physical aircraft or shared DDS
+network. Use the existing research configuration and a copy of the
+example route configuration with independently verified calibration.
+
+    ros2 launch uav_bringup risk_route_sitl.launch.py \
+      research_config:=/absolute/path/high_risk.yaml \
+      route_config:=/absolute/path/verified-route.yaml
+
+The launch intentionally does not start the old scenario or mission
+executor. The new node publishes the screened path in slam_map and a
+status topic. It does NOT arm or change PX4 flight modes. Command mode
+is an unvalidated experimental handover interface limited to an isolated
+GitHub runner, local-only DDS discovery and the dedicated namespace. It
+requires an already armed OFFBOARD simulator, no competing ROS command
+publisher, and all input and risk gates. Loss of a gate stops setpoints
+and latches a fault after commands have begun; the native PX4 offboard-loss
+response must be independently configured and tested. This is not a
+guaranteed safe fallback or an operational controller.
+
+Full autonomous takeoff/exploration/handover/landing and verification of
+camera extrinsics, live alignment and dynamic obstacle clearance are still
+missing. Do not enable execution merely by toggling the example flags.
+See PX4 v1.17 Offboard documentation and uXRCE-DDS namespace documentation.
