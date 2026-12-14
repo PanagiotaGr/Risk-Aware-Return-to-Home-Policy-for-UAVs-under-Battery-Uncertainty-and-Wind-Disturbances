@@ -34,3 +34,14 @@ def test_ground_features_are_visual_only_and_reproducible():
     assert ET.tostring(first) == ET.tostring(second)
     assert first.find("./world/model/link/visual") is not None
     assert not first.findall(".//collision")
+
+
+def test_inspection_site_is_original_visual_geometry_only():
+    root = add_ground_features(ET.fromstring('<sdf><world name="default"/></sdf>'))
+    site = root.find("./world/model[@name='inspection_site_visuals']")
+    assert site is not None
+    visuals = site.findall("./link/visual")
+    assert len(visuals) > 40
+    assert site.find("./link/visual[@name='landing_pad_inner']") is not None
+    assert site.find("./link/visual[@name='hangar_west_walls']") is not None
+    assert not site.findall(".//collision")

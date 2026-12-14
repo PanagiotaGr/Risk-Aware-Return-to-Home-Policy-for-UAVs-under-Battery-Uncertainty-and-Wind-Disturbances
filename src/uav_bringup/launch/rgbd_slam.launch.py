@@ -101,9 +101,12 @@ def setup(context):
         ),
     ])
     if value("rviz").lower() == "true":
+        profile = value("rviz_profile")
+        if profile not in ("rgbd_slam", "rgbd_flight"):
+            raise RuntimeError("Unknown RViz profile")
         nodes.append(Node(
             package="rviz2", executable="rviz2",
-            arguments=["-d", str(Path(__file__).resolve().parents[1] / "config" / "rgbd_slam.rviz")],
+            arguments=["-d", str(Path(__file__).resolve().parents[1] / "config" / (profile + ".rviz"))],
             parameters=[{"use_sim_time": True}], output="screen",
         ))
     return nodes
@@ -120,5 +123,6 @@ def generate_launch_description():
         DeclareLaunchArgument("database_path"),
         DeclareLaunchArgument("grid_cell_size", default_value="0.1"),
         DeclareLaunchArgument("rviz", default_value="false"),
+        DeclareLaunchArgument("rviz_profile", default_value="rgbd_slam"),
         OpaqueFunction(function=setup),
     ])

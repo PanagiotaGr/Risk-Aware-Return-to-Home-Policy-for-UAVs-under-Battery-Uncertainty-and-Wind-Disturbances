@@ -1,0 +1,917 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original procedural presentation geometry. Visual-only: no new flight obstacles. -->
+<model name="inspection_site_visuals">
+  <static>true</static>
+  <link name="site">
+      <visual name="access_road">
+        <pose>0 216 0.001 0 0 0</pose>
+        <geometry><box><size>9 456 0.001</size></box></geometry>
+        <material><ambient>0.19 0.22 0.24 1</ambient><diffuse>0.19 0.22 0.24 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="launch_apron">
+        <pose>0 0 0.002 0 0 0</pose>
+        <geometry><box><size>18 18 0.002</size></box></geometry>
+        <material><ambient>0.56 0.60 0.61 1</ambient><diffuse>0.56 0.60 0.61 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="landing_pad_outer">
+        <pose>0 0 0.016 0 0 0</pose>
+        <geometry><cylinder><radius>2.7</radius><length>0.004</length></cylinder></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="landing_pad_inner">
+        <pose>0 0 0.02 0 0 0</pose>
+        <geometry><cylinder><radius>2.5</radius><length>0.004</length></cylinder></geometry>
+        <material><ambient>0.16 0.22 0.26 1</ambient><diffuse>0.16 0.22 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="landing_h_left">
+        <pose>-0.52 0 0.024 0 0 0</pose>
+        <geometry><box><size>0.27 1.8 0.002</size></box></geometry>
+        <material><ambient>0.92 0.93 0.88 1</ambient><diffuse>0.92 0.93 0.88 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="landing_h_right">
+        <pose>0.52 0 0.024 0 0 0</pose>
+        <geometry><box><size>0.27 1.8 0.002</size></box></geometry>
+        <material><ambient>0.92 0.93 0.88 1</ambient><diffuse>0.92 0.93 0.88 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="landing_h_cross">
+        <pose>0 0 0.024 0 0 0</pose>
+        <geometry><box><size>1.1 0.27 0.002</size></box></geometry>
+        <material><ambient>0.92 0.93 0.88 1</ambient><diffuse>0.92 0.93 0.88 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_edge_-1">
+        <pose>-4.25 218 0.006 0 0 0</pose>
+        <geometry><box><size>0.12 450 0.002</size></box></geometry>
+        <material><ambient>0.92 0.93 0.88 1</ambient><diffuse>0.92 0.93 0.88 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_0">
+        <pose>-0.19 12 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_1">
+        <pose>-0.19 24 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_2">
+        <pose>-0.19 36 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_3">
+        <pose>-0.19 48 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_4">
+        <pose>-0.19 60 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_5">
+        <pose>-0.19 72 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_6">
+        <pose>-0.19 84 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_7">
+        <pose>-0.19 96 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_8">
+        <pose>-0.19 108 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_9">
+        <pose>-0.19 120 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_10">
+        <pose>-0.19 132 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_11">
+        <pose>-0.19 144 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_12">
+        <pose>-0.19 156 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_13">
+        <pose>-0.19 168 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_14">
+        <pose>-0.19 180 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_15">
+        <pose>-0.19 192 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_16">
+        <pose>-0.19 204 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_17">
+        <pose>-0.19 216 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_18">
+        <pose>-0.19 228 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_19">
+        <pose>-0.19 240 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_20">
+        <pose>-0.19 252 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_21">
+        <pose>-0.19 264 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_22">
+        <pose>-0.19 276 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_23">
+        <pose>-0.19 288 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_24">
+        <pose>-0.19 300 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_25">
+        <pose>-0.19 312 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_26">
+        <pose>-0.19 324 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_27">
+        <pose>-0.19 336 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_28">
+        <pose>-0.19 348 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_29">
+        <pose>-0.19 360 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_30">
+        <pose>-0.19 372 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_31">
+        <pose>-0.19 384 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_32">
+        <pose>-0.19 396 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_33">
+        <pose>-0.19 408 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_34">
+        <pose>-0.19 420 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_-1_35">
+        <pose>-0.19 432 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_edge_1">
+        <pose>4.25 218 0.006 0 0 0</pose>
+        <geometry><box><size>0.12 450 0.002</size></box></geometry>
+        <material><ambient>0.92 0.93 0.88 1</ambient><diffuse>0.92 0.93 0.88 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_0">
+        <pose>0.19 12 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_1">
+        <pose>0.19 24 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_2">
+        <pose>0.19 36 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_3">
+        <pose>0.19 48 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_4">
+        <pose>0.19 60 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_5">
+        <pose>0.19 72 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_6">
+        <pose>0.19 84 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_7">
+        <pose>0.19 96 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_8">
+        <pose>0.19 108 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_9">
+        <pose>0.19 120 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_10">
+        <pose>0.19 132 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_11">
+        <pose>0.19 144 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_12">
+        <pose>0.19 156 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_13">
+        <pose>0.19 168 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_14">
+        <pose>0.19 180 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_15">
+        <pose>0.19 192 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_16">
+        <pose>0.19 204 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_17">
+        <pose>0.19 216 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_18">
+        <pose>0.19 228 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_19">
+        <pose>0.19 240 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_20">
+        <pose>0.19 252 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_21">
+        <pose>0.19 264 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_22">
+        <pose>0.19 276 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_23">
+        <pose>0.19 288 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_24">
+        <pose>0.19 300 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_25">
+        <pose>0.19 312 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_26">
+        <pose>0.19 324 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_27">
+        <pose>0.19 336 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_28">
+        <pose>0.19 348 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_29">
+        <pose>0.19 360 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_30">
+        <pose>0.19 372 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_31">
+        <pose>0.19 384 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_32">
+        <pose>0.19 396 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_33">
+        <pose>0.19 408 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_34">
+        <pose>0.19 420 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="road_dash_1_35">
+        <pose>0.19 432 0.008 0 0 0</pose>
+        <geometry><box><size>0.12 3 0.003</size></box></geometry>
+        <material><ambient>0.92 0.73 0.21 1</ambient><diffuse>0.92 0.73 0.21 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_walls">
+        <pose>-14 15 2.75 0 0 0</pose>
+        <geometry><box><size>12 16 5.5</size></box></geometry>
+        <material><ambient>0.66 0.68 0.65 1</ambient><diffuse>0.66 0.68 0.65 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_roof">
+        <pose>-14 15 5.63 0 0 0</pose>
+        <geometry><box><size>12.5 16.5 0.26</size></box></geometry>
+        <material><ambient>0.24 0.32 0.37 1</ambient><diffuse>0.24 0.32 0.37 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_skylight_0">
+        <pose>-17 15 5.79 0 0 0</pose>
+        <geometry><box><size>2 9.92 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_window_0">
+        <pose>-18 6.985 3.6300000000000003 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_skylight_1">
+        <pose>-14 15 5.79 0 0 0</pose>
+        <geometry><box><size>2 9.92 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_window_1">
+        <pose>-14 6.985 3.6300000000000003 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_skylight_2">
+        <pose>-11 15 5.79 0 0 0</pose>
+        <geometry><box><size>2 9.92 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_window_2">
+        <pose>-10 6.985 3.6300000000000003 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="hangar_west_door">
+        <pose>-14 6.98 1.4 0 0 0</pose>
+        <geometry><box><size>4.199999999999999 0.045 2.8</size></box></geometry>
+        <material><ambient>0.32 0.40 0.43 1</ambient><diffuse>0.32 0.40 0.43 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_walls">
+        <pose>14 29 2.1 0 0 0</pose>
+        <geometry><box><size>12 15 4.2</size></box></geometry>
+        <material><ambient>0.66 0.68 0.65 1</ambient><diffuse>0.66 0.68 0.65 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_roof">
+        <pose>14 29 4.33 0 0 0</pose>
+        <geometry><box><size>12.5 15.5 0.26</size></box></geometry>
+        <material><ambient>0.24 0.32 0.37 1</ambient><diffuse>0.24 0.32 0.37 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_skylight_0">
+        <pose>11 29 4.49 0 0 0</pose>
+        <geometry><box><size>2 9.3 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_window_0">
+        <pose>10 21.485 2.7720000000000002 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_skylight_1">
+        <pose>14 29 4.49 0 0 0</pose>
+        <geometry><box><size>2 9.3 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_window_1">
+        <pose>14 21.485 2.7720000000000002 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_skylight_2">
+        <pose>17 29 4.49 0 0 0</pose>
+        <geometry><box><size>2 9.3 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_window_2">
+        <pose>18 21.485 2.7720000000000002 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="service_east_door">
+        <pose>14 21.48 1.4 0 0 0</pose>
+        <geometry><box><size>4.199999999999999 0.045 2.8</size></box></geometry>
+        <material><ambient>0.32 0.40 0.43 1</ambient><diffuse>0.32 0.40 0.43 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_walls">
+        <pose>-18 68 3 0 0 0</pose>
+        <geometry><box><size>16 22 6</size></box></geometry>
+        <material><ambient>0.66 0.68 0.65 1</ambient><diffuse>0.66 0.68 0.65 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_roof">
+        <pose>-18 68 6.13 0 0 0</pose>
+        <geometry><box><size>16.5 22.5 0.26</size></box></geometry>
+        <material><ambient>0.24 0.32 0.37 1</ambient><diffuse>0.24 0.32 0.37 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_skylight_0">
+        <pose>-22 68 6.29 0 0 0</pose>
+        <geometry><box><size>2.6666666666666665 13.64 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_window_0">
+        <pose>-23.333333333333332 56.985 3.96 0 0 0</pose>
+        <geometry><box><size>3.2 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_skylight_1">
+        <pose>-18 68 6.29 0 0 0</pose>
+        <geometry><box><size>2.6666666666666665 13.64 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_window_1">
+        <pose>-18 56.985 3.96 0 0 0</pose>
+        <geometry><box><size>3.2 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_skylight_2">
+        <pose>-14 68 6.29 0 0 0</pose>
+        <geometry><box><size>2.6666666666666665 13.64 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_window_2">
+        <pose>-12.666666666666668 56.985 3.96 0 0 0</pose>
+        <geometry><box><size>3.2 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_west_door">
+        <pose>-18 56.98 1.4 0 0 0</pose>
+        <geometry><box><size>5.6 0.045 2.8</size></box></geometry>
+        <material><ambient>0.32 0.40 0.43 1</ambient><diffuse>0.32 0.40 0.43 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_walls">
+        <pose>18 110 2.75 0 0 0</pose>
+        <geometry><box><size>16 24 5.5</size></box></geometry>
+        <material><ambient>0.66 0.68 0.65 1</ambient><diffuse>0.66 0.68 0.65 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_roof">
+        <pose>18 110 5.63 0 0 0</pose>
+        <geometry><box><size>16.5 24.5 0.26</size></box></geometry>
+        <material><ambient>0.24 0.32 0.37 1</ambient><diffuse>0.24 0.32 0.37 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_skylight_0">
+        <pose>14 110 5.79 0 0 0</pose>
+        <geometry><box><size>2.6666666666666665 14.879999999999999 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_window_0">
+        <pose>12.666666666666668 97.985 3.6300000000000003 0 0 0</pose>
+        <geometry><box><size>3.2 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_skylight_1">
+        <pose>18 110 5.79 0 0 0</pose>
+        <geometry><box><size>2.6666666666666665 14.879999999999999 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_window_1">
+        <pose>18 97.985 3.6300000000000003 0 0 0</pose>
+        <geometry><box><size>3.2 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_skylight_2">
+        <pose>22 110 5.79 0 0 0</pose>
+        <geometry><box><size>2.6666666666666665 14.879999999999999 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_window_2">
+        <pose>23.333333333333332 97.985 3.6300000000000003 0 0 0</pose>
+        <geometry><box><size>3.2 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="warehouse_east_door">
+        <pose>18 97.98 1.4 0 0 0</pose>
+        <geometry><box><size>5.6 0.045 2.8</size></box></geometry>
+        <material><ambient>0.32 0.40 0.43 1</ambient><diffuse>0.32 0.40 0.43 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_walls">
+        <pose>-15 158 2.25 0 0 0</pose>
+        <geometry><box><size>12 15 4.5</size></box></geometry>
+        <material><ambient>0.66 0.68 0.65 1</ambient><diffuse>0.66 0.68 0.65 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_roof">
+        <pose>-15 158 4.63 0 0 0</pose>
+        <geometry><box><size>12.5 15.5 0.26</size></box></geometry>
+        <material><ambient>0.24 0.32 0.37 1</ambient><diffuse>0.24 0.32 0.37 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_skylight_0">
+        <pose>-18 158 4.79 0 0 0</pose>
+        <geometry><box><size>2 9.3 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_window_0">
+        <pose>-19 150.485 2.97 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_skylight_1">
+        <pose>-15 158 4.79 0 0 0</pose>
+        <geometry><box><size>2 9.3 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_window_1">
+        <pose>-15 150.485 2.97 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_skylight_2">
+        <pose>-12 158 4.79 0 0 0</pose>
+        <geometry><box><size>2 9.3 0.06</size></box></geometry>
+        <material><ambient>0.19 0.33 0.42 1</ambient><diffuse>0.19 0.33 0.42 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_window_2">
+        <pose>-11 150.485 2.97 0 0 0</pose>
+        <geometry><box><size>2.4 0.035 0.8</size></box></geometry>
+        <material><ambient>0.16 0.27 0.32 1</ambient><diffuse>0.16 0.27 0.32 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="inspection_shed_door">
+        <pose>-15 150.48 1.4 0 0 0</pose>
+        <geometry><box><size>4.199999999999999 0.045 2.8</size></box></geometry>
+        <material><ambient>0.32 0.40 0.43 1</ambient><diffuse>0.32 0.40 0.43 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_0">
+        <pose>-10.5 45 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_0">
+        <pose>-10.5 45 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_1">
+        <pose>10.5 58 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_1">
+        <pose>10.5 58 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_2">
+        <pose>-10.5 71 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_2">
+        <pose>-10.5 71 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_3">
+        <pose>10.5 84 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_3">
+        <pose>10.5 84 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_4">
+        <pose>-10.5 97 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_4">
+        <pose>-10.5 97 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_5">
+        <pose>10.5 110 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_5">
+        <pose>10.5 110 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_6">
+        <pose>-10.5 123 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_6">
+        <pose>-10.5 123 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_7">
+        <pose>10.5 136 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_7">
+        <pose>10.5 136 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_8">
+        <pose>-10.5 149 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_8">
+        <pose>-10.5 149 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_trunk_9">
+        <pose>10.5 162 0.65 0 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>1.3</length></cylinder></geometry>
+        <material><ambient>0.32 0.24 0.15 1</ambient><diffuse>0.32 0.24 0.15 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="tree_crown_9">
+        <pose>10.5 162 1.8 0 0 0</pose>
+        <geometry><sphere><radius>1</radius></sphere></geometry>
+        <material><ambient>0.23 0.39 0.26 1</ambient><diffuse>0.23 0.39 0.26 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_0_0">
+        <pose>12 7 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_0_0">
+        <pose>12 7 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_0_1">
+        <pose>14.7 7 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_0_1">
+        <pose>14.7 7 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_0_2">
+        <pose>17.4 7 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_0_2">
+        <pose>17.4 7 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_1_0">
+        <pose>12 9.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_1_0">
+        <pose>12 9.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_1_1">
+        <pose>14.7 9.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_1_1">
+        <pose>14.7 9.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_1_2">
+        <pose>17.4 9.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_1_2">
+        <pose>17.4 9.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_2_0">
+        <pose>12 12 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_2_0">
+        <pose>12 12 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_2_1">
+        <pose>14.7 12 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_2_1">
+        <pose>14.7 12 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_2_2">
+        <pose>17.4 12 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_2_2">
+        <pose>17.4 12 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_3_0">
+        <pose>12 14.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_3_0">
+        <pose>12 14.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_3_1">
+        <pose>14.7 14.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_3_1">
+        <pose>14.7 14.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_3_2">
+        <pose>17.4 14.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_3_2">
+        <pose>17.4 14.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_4_0">
+        <pose>12 17 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_4_0">
+        <pose>12 17 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_4_1">
+        <pose>14.7 17 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_4_1">
+        <pose>14.7 17 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_4_2">
+        <pose>17.4 17 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_4_2">
+        <pose>17.4 17 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_5_0">
+        <pose>12 19.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_5_0">
+        <pose>12 19.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_5_1">
+        <pose>14.7 19.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_5_1">
+        <pose>14.7 19.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_support_5_2">
+        <pose>17.4 19.5 0.35 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.7</length></cylinder></geometry>
+        <material><ambient>0.44 0.46 0.47 1</ambient><diffuse>0.44 0.46 0.47 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+      <visual name="solar_panel_5_2">
+        <pose>17.4 19.5 0.8 0 0 0</pose>
+        <geometry><box><size>2.2 1.65 0.1</size></box></geometry>
+        <material><ambient>0.10 0.19 0.29 1</ambient><diffuse>0.10 0.19 0.29 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+      </visual>
+  </link>
+</model>

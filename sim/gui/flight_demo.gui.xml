@@ -5,9 +5,9 @@
           <property type="string" key="state">docked</property>
         </gz-gui>
         <engine>ogre2</engine><scene>scene</scene>
-        <ambient_light>0.65 0.65 0.65</ambient_light>
-        <background_color>0.75 0.8 0.86</background_color>
-        <camera_pose>-4 -6 3 0 0.38 0.98</camera_pose>
+        <ambient_light>0.57 0.59 0.63</ambient_light>
+        <background_color>0.63 0.76 0.88</background_color>
+        <camera_pose>-3 -4 2.4 0 0.45 0.927</camera_pose>
       </plugin>
       <plugin filename="GzSceneManager" name="Scene Manager">
         <gz-gui><property type="string" key="state">floating</property><property type="double" key="width">5</property><property type="double" key="height">5</property><property type="bool" key="showTitleBar">false</property></gz-gui>
@@ -17,9 +17,5 @@
       </plugin>
       <plugin filename="CameraTracking" name="Camera Tracking">
         <gz-gui><property type="string" key="state">floating</property><property type="double" key="width">5</property><property type="double" key="height">5</property><property type="bool" key="showTitleBar">false</property></gz-gui>
-      </plugin>
-      <plugin filename="ImageDisplay" name="Live RGB camera">
-        <gz-gui><property type="string" key="state">docked</property></gz-gui>
-        <topic>/uav/rgbd_registered/image</topic>
       </plugin>
     </gui>

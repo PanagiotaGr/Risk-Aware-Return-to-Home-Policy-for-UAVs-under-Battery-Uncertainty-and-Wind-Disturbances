@@ -1,0 +1,79 @@
+Panels: []
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: SLAM map grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 40
+      Color: 90; 105; 120
+      Alpha: 0.45
+    - Class: rviz_default_plugins/PointCloud2
+      Name: RTAB-Map observed 3D cloud
+      Enabled: true
+      Topic:
+        Value: /uav/slam/cloud_map
+        Reliability Policy: Best Effort
+      Style: Flat Squares
+      Size (m): 0.075
+      Color Transformer: RGB8
+      Alpha: 1
+    - Class: rviz_default_plugins/Path
+      Name: Estimated SLAM trajectory (not flight command)
+      Enabled: true
+      Topic:
+        Value: /uav/slam/mapPath
+        Reliability Policy: Reliable
+      Color: 0; 225; 220
+      Line Style: Billboards
+      Line Width: 0.045
+      Pose Style: None
+    - Class: rviz_default_plugins/Odometry
+      Name: Current camera odometry
+      Enabled: true
+      Topic:
+        Value: /uav/slam/odom
+        Reliability Policy: Best Effort
+      Keep: 1
+      Shape: Arrow
+      Color: 255; 185; 30
+      Shaft Length: 0.25
+      Shaft Radius: 0.03
+      Head Length: 0.08
+      Head Radius: 0.06
+    - Class: rviz_default_plugins/Path
+      Name: Observed map reference path (not flight)
+      Enabled: false
+      Topic:
+        Value: /uav/mapping/reference_path
+        Reliability Policy: Reliable
+      Color: 255; 180; 30
+    - Class: rviz_default_plugins/Path
+      Name: Risk-screened live route (experimental)
+      Enabled: false
+      Topic:
+        Value: /uav/mapping/risk_route
+        Reliability Policy: Reliable
+      Color: 40; 220; 100
+  Global Options:
+    Fixed Frame: slam_map
+    Background Color: 24; 28; 36
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Target Frame: slam_camera_body
+      Distance: 22
+      Pitch: 0.85
+      Yaw: 0.9
+      Focal Point:
+        X: 3.0
+        Y: 0
+        Z: 0
+Window Geometry:
+  Width: 760
+  Height: 1000

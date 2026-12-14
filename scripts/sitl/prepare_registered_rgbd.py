@@ -55,6 +55,18 @@ def add_ground_features(root: ET.Element) -> ET.Element:
     world.set("name", WORLD_NAME)
     gui_path = Path(__file__).resolve().parents[2] / "sim/gui/flight_demo.gui.xml"
     world.append(ET.fromstring(gui_path.read_text()))
+    site_path = gui_path.parents[1] / "worlds/inspection_demo.visuals.xml"
+    world.append(ET.parse(site_path).getroot())
+    ground = world.find("./model[@name='ground_plane']/link/visual")
+    if ground is not None:
+        ground.find("geometry/plane/size").text = "1000 1000"
+        ground.find("material/ambient").text = "0.29 0.38 0.28 1"
+        ground.find("material/diffuse").text = "0.38 0.47 0.33 1"
+        ground.find("material/specular").text = "0.04 0.04 0.04 1"
+    scene = world.find("scene")
+    if scene is not None:
+        scene.find("ambient").text = "0.57 0.59 0.63 1"
+        scene.find("background").text = "0.63 0.76 0.88 1"
     model = ET.SubElement(world, "model", name="visual_calibration_pattern")
     ET.SubElement(model, "static").text = "true"
     link = ET.SubElement(model, "link", name="pattern")
@@ -65,7 +77,7 @@ def add_ground_features(root: ET.Element) -> ET.Element:
         + [(x * 0.045, y * 0.045, 0.034) for x in range(-13, 14) for y in range(-13, 14)]
     ):
         visual = ET.SubElement(link, "visual", name=f"feature_{index}")
-        z = 0.005 if scale > 1 else 0.012
+        z = 0.005 if scale > 1 else 0.031
         yaw = rng.uniform(-0.3, 0.3)
         ET.SubElement(visual, "pose").text = f"{x} {y} {z} 0 0 {yaw}"
         geometry = ET.SubElement(visual, "geometry")
@@ -74,8 +86,9 @@ def add_ground_features(root: ET.Element) -> ET.Element:
         length = scale * rng.uniform(0.55, 1.0)
         ET.SubElement(box, "size").text = f"{width} {length} 0.004"
         material = ET.SubElement(visual, "material")
-        value = rng.choice((0.025, 0.15, 0.95))
-        color = f"{value} {value} {value} 1"
+        color = rng.choice(("0.09 0.11 0.12 1", "0.28 0.31 0.33 1", "0.73 0.75 0.70 1"))
+        if scale < 1:
+            color = rng.choice(("0.025 0.025 0.025 1", "0.95 0.95 0.95 1"))
         ET.SubElement(material, "ambient").text = color
         ET.SubElement(material, "diffuse").text = color
     return root
@@ -116,7 +129,8 @@ def prepare(px4: Path, output: Path) -> None:
         "width": 640,
         "height": 480,
         "horizontal_fov_rad": 1.2,
-        "limitations": "Idealized downward-facing geometry; ground visuals, not obstacle tests.",
+        "presentation": "Synthetic inspection site, visual-only buildings and landscaping",
+        "limitations": "Idealized downward-facing geometry; visual-only site, not obstacle tests.",
     }
     (output / "registered-camera.json").write_text(json.dumps(report, indent=2) + "\n")
     (output / "camera.sdf").write_bytes(camera.read_bytes())
