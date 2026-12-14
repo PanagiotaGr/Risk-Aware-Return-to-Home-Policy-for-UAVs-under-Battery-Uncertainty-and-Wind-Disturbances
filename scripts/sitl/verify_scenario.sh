@@ -60,8 +60,34 @@ echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 
 sleep 8
 
-ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true record_evidence:=true evidence_dir:="$EVIDENCE_DIR"   >"$RESULT_DIR/ros2.log" 2>&1 &
+# Start the observer before the scenario, so early transitions are not missed.
+READY_FILE="$EVIDENCE_DIR/probe.ready"
+ros2 run uav_px4 sitl_probe --ros-args \
+  -p timeout_s:="$TIMEOUT_S" \
+  -p expected_action:="RETURN_HOME_DIRECT" \
+  -p expected_px4_mode:="AUTO_RTL" \
+  -p require_home_disarm:="$REQUIRE_HOME_DISARM" \
+  -p ready_file:="$READY_FILE" >"$RESULT_DIR/probe.log" 2>&1 &
+probe_pid=$!
 
-sleep 4
+# A ready marker confirms subscription construction, not DDS discovery.
+for ((attempt=0; attempt<100; attempt++)); do
+  if [[ -f "$READY_FILE" ]]; then break; fi
+  if ! kill -0 "$probe_pid" 2>/dev/null; then break; fi
+  sleep 0.1
+done
+if [[ ! -f "$READY_FILE" ]] || ! kill -0 "$probe_pid" 2>/dev/null; then
+  echo "SITL probe failed to initialize before scenario launch." >&2
+  cat "$RESULT_DIR/probe.log" >&2
+  exit 2
+fi
 
-ros2 run uav_px4 sitl_probe --ros-args   -p timeout_s:="$TIMEOUT_S"   -p expected_action:="RETURN_HOME_DIRECT"   -p expected_px4_mode:="AUTO_RTL" -p require_home_disarm:="$REQUIRE_HOME_DISARM"   2>&1 | tee "$RESULT_DIR/probe.log"
+ros2 launch uav_bringup px4_risk_sitl.launch.py \
+  config:="$CONFIG" start_agent:=false start_scenario:=true \
+  execute_commands:=true record_evidence:=true evidence_dir:="$EVIDENCE_DIR" \
+  >"$RESULT_DIR/ros2.log" 2>&1 &
+
+probe_status=0
+wait "$probe_pid" || probe_status=$?
+cat "$RESULT_DIR/probe.log"
+exit "$probe_status"
