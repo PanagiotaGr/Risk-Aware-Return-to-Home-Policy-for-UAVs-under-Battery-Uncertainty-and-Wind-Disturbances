@@ -1,0 +1,20 @@
+name: github-runner-smoke
+on:
+  push:
+    branches:
+      - diagnostics/github-runner-smoke
+  workflow_dispatch:
+permissions: {}
+jobs:
+  runner-startup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner executes shell without checkout or dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RUNNER_STARTUP_OK"
+          uname -a
+          cat /etc/os-release
+          df -h /
