@@ -93,6 +93,14 @@ attitude. No original source CSV is committed.
 
 ### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)
 
+[![Reviewed flight with recorded telemetry summary](assets/readme/px4_flight_dashboard.png)](assets/readme/px4_flight_dashboard.mp4)
+
+**[Watch the enhanced Full-HD dashboard MP4](assets/readme/px4_flight_dashboard.mp4)** · [Source hashes and render intervals](assets/readme/px4_flight_dashboard_manifest.json) · [Reproduce the rendering](sim/media/render_flight_dashboard.py).
+
+The enhanced 38-second clip crops the actual Gazebo viewport and adds a static telemetry summary covering the observed 82.3-second armed interval. The charts are not synchronized to individual video frames; the orange marker is the recorded emergency-land decision. The original two-window recording and animated preview remain available below. Simulation only; no successful RTH or airborne SLAM claim.
+
+
+
 ![Actual PX4 Gazebo diagnostic flight excerpt, unsuccessful RTH](assets/readme/px4_diagnostic_flight.gif)
 
 **[Watch the Full-HD MP4 (38 seconds)](assets/readme/px4_diagnostic_flight.mp4)** · [Media provenance and SHA-256](assets/readme/px4_diagnostic_flight_manifest.json)
