@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "sim/worlds/**"
+      - "src/uav_bringup/config/rgbd_slam.rviz"
       - "src/uav_bringup/launch/rgbd_slam.launch.py"
       - "scripts/sitl/slam_*"
       - "scripts/sitl/capture_ros_desktop.sh"

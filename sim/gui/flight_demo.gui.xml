@@ -1,0 +1,25 @@
+<gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine><scene>scene</scene>
+        <ambient_light>0.65 0.65 0.65</ambient_light>
+        <background_color>0.75 0.8 0.86</background_color>
+        <camera_pose>-4 -6 3 0 0.38 0.98</camera_pose>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui><property type="string" key="state">floating</property><property type="double" key="width">5</property><property type="double" key="height">5</property><property type="bool" key="showTitleBar">false</property></gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui><property type="string" key="state">floating</property><property type="double" key="width">5</property><property type="double" key="height">5</property><property type="bool" key="showTitleBar">false</property></gz-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <gz-gui><property type="string" key="state">floating</property><property type="double" key="width">5</property><property type="double" key="height">5</property><property type="bool" key="showTitleBar">false</property></gz-gui>
+      </plugin>
+      <plugin filename="ImageDisplay" name="Live RGB camera">
+        <gz-gui><property type="string" key="state">docked</property></gz-gui>
+        <topic>/uav/rgbd_registered/image</topic>
+      </plugin>
+    </gui>

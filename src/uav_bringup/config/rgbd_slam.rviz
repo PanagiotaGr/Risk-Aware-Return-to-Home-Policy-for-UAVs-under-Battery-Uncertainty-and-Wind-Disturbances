@@ -1,6 +1,4 @@
-Panels:
-  - Class: rviz_common/Displays
-    Name: Displays
+Panels: []
 Visualization Manager:
   Class: ""
   Displays:
@@ -8,44 +6,56 @@ Visualization Manager:
       Name: SLAM map grid
       Enabled: true
       Cell Size: 1
-      Plane Cell Count: 30
-    - Class: rviz_default_plugins/TF
-      Name: Camera frames
-      Enabled: true
+      Plane Cell Count: 16
+      Color: 90; 105; 120
+      Alpha: 0.45
     - Class: rviz_default_plugins/PointCloud2
-      Name: RTAB-Map actual cloud
+      Name: RTAB-Map observed 3D cloud
       Enabled: true
       Topic:
         Value: /uav/slam/cloud_map
         Reliability Policy: Best Effort
-      Style: Points
-      Size (Pixels): 3
+      Style: Flat Squares
+      Size (m): 0.065
       Color Transformer: RGB8
+      Alpha: 1
+    - Class: rviz_default_plugins/Path
+      Name: Estimated SLAM trajectory (not flight command)
+      Enabled: true
+      Topic:
+        Value: /uav/slam/mapPath
+        Reliability Policy: Reliable
+      Color: 0; 225; 220
+      Line Style: Billboards
+      Line Width: 0.045
+      Pose Style: None
     - Class: rviz_default_plugins/Odometry
-      Name: Visual odometry
+      Name: Current camera odometry
       Enabled: true
       Topic:
         Value: /uav/slam/odom
         Reliability Policy: Best Effort
-      Keep: 100
+      Keep: 1
+      Shape: Arrow
+      Color: 255; 185; 30
+      Shaft Length: 0.25
+      Shaft Radius: 0.03
+      Head Length: 0.08
+      Head Radius: 0.06
     - Class: rviz_default_plugins/Path
       Name: Observed map reference path (not flight)
-      Enabled: true
+      Enabled: false
       Topic:
         Value: /uav/mapping/reference_path
         Reliability Policy: Reliable
       Color: 255; 180; 30
-      Line Style: Lines
-      Pose Style: None
     - Class: rviz_default_plugins/Path
       Name: Risk-screened live route (experimental)
-      Enabled: true
+      Enabled: false
       Topic:
         Value: /uav/mapping/risk_route
         Reliability Policy: Reliable
       Color: 40; 220; 100
-      Line Style: Lines
-      Pose Style: None
   Global Options:
     Fixed Frame: slam_map
     Background Color: 24; 28; 36
@@ -56,9 +66,14 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 12
-      Pitch: 0.6
-      Yaw: 0.8
+      Target Frame: slam_camera_body
+      Distance: 7
+      Pitch: 0.55
+      Yaw: 0.9
+      Focal Point:
+        X: 1.5
+        Y: 0
+        Z: 0
 Window Geometry:
-  Width: 1200
-  Height: 800
+  Width: 790
+  Height: 830

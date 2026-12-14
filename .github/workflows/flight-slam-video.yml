@@ -4,12 +4,18 @@ on:
     branches: [main]
     paths:
       - "scripts/sitl/prepare_registered_rgbd.py"
+      - "sim/gui/**"
+      - "src/uav_bringup/config/rgbd_slam.rviz"
+      - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/prepare_dependencies.sh"
       - "scripts/sitl/flight_slam_capture.sh"
       - ".github/workflows/flight-slam-video.yml"
   pull_request:
     paths:
       - "scripts/sitl/prepare_registered_rgbd.py"
+      - "sim/gui/**"
+      - "src/uav_bringup/config/rgbd_slam.rviz"
+      - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/flight_slam_capture.sh"
       - "scripts/sitl/prepare_dependencies.sh"
       - ".github/workflows/flight-slam-video.yml"

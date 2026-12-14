@@ -96,7 +96,8 @@ ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,heigh
 clip_duration=$((best_duration < 15 ? best_duration : 15))
 clip_start=$((best_start + best_duration - clip_duration))
 ffmpeg -nostdin -v error -ss "$clip_start" -t "$clip_duration" -i "$OUT/candidate.mp4" \
-  -vf "fps=5,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" \
+  -filter_complex_threads 1 \
+  -vf "fps=8,scale=1280:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" \
   -loop 0 "$OUT/preview.gif"
 python3 - "$OUT" "$MODE" <<'PY'
 import hashlib

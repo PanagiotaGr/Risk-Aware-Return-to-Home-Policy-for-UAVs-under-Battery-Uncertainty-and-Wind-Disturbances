@@ -53,6 +53,7 @@ def add_ground_features(root: ET.Element) -> ET.Element:
     if world is None:
         raise ValueError("Expected pinned PX4 default world")
     world.set("name", WORLD_NAME)
+    world.append(ET.fromstring((Path(__file__).resolve().parents[2] / "sim/gui/flight_demo.gui.xml").read_text()))
     model = ET.SubElement(world, "model", name="visual_calibration_pattern")
     ET.SubElement(model, "static").text = "true"
     link = ET.SubElement(model, "link", name="pattern")

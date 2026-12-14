@@ -22,10 +22,11 @@
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
 <!-- ROS2_MEDIA_START -->
-**PX4 flight + SLAM video:** pending an actual successful aircraft run. The verified RGB-D laboratory recording is shown below.
+**PX4 flight + SLAM video:** pending an actual successful aircraft run. The verified RGB-D laboratory recording is retained as supporting evidence, not the main drone demo.
 <!-- ROS2_MEDIA_END -->
 
-### Actual Gazebo + RViz2 SLAM recording
+<details>
+<summary>Supporting evidence: RGB-D camera laboratory (not a drone flight)</summary>
 
 ![Real Gazebo RGB-D laboratory and RTAB-Map visualization](assets/readme/gazebo_slam_lab.gif)
 
@@ -33,6 +34,7 @@
 
 Actual Gazebo Harmonic / ROS 2 Jazzy / RTAB-Map / RViz2 laboratory recording. The 25-second excerpt shows visual odometry changing as the camera moves. The runtime probe received 299 RGB images, 246 depth images, 57 odometry messages and a cloud of up to 1,686 points. Observed displacement: 0.944 m. This is a moving camera fixture, not an aircraft flight or a validated SLAM-guided return-to-home.
 
+</details>
 
 [![Gazebo / SLAM CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) [![PX4 SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml)
 
