@@ -9,7 +9,9 @@ AGENT_DIR="${AGENT_DIR:-$DEPS_DIR/Micro-XRCE-DDS-Agent}"
 AGENT_BIN="${AGENT_BIN:-$AGENT_DIR/install/bin/MicroXRCEAgent}"
 PX4_WORLD="${PX4_WORLD:-default}"
 RESULT_DIR="${RESULT_DIR:-$ROOT_DIR/results/sitl/$SCENARIO}"
-TIMEOUT_S="${TIMEOUT_S:-120}"
+TIMEOUT_S="${TIMEOUT_S:-300}"
+if [[ "$TIMEOUT_S" =~ ^[0-9]+$ ]]; then TIMEOUT_S="${TIMEOUT_S}.0"; fi
+REQUIRE_HOME_DISARM="${REQUIRE_HOME_DISARM:-true}"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
 export LD_LIBRARY_PATH="$AGENT_DIR/install/lib:$AGENT_DIR/install/lib64:${LD_LIBRARY_PATH:-}"
 
@@ -27,6 +29,9 @@ if [[ ! -f "$ROOT_DIR/install/setup.bash" ]]; then
 fi
 
 mkdir -p "$RESULT_DIR"
+EVIDENCE_DIR="$(mktemp -d "$RESULT_DIR/evidence.XXXXXX")"
+git -C "$ROOT_DIR" rev-parse HEAD > "$EVIDENCE_DIR/revision.txt"
+cp "$ROOT_DIR/src/uav_bringup/config/${SCENARIO}.yaml" "$EVIDENCE_DIR/scenario.yaml"
 # ROS-generated setup scripts may read unset environment variables.
 set +u
 source /opt/ros/jazzy/setup.bash
@@ -55,8 +60,8 @@ echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 
 sleep 8
 
-ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true   >"$RESULT_DIR/ros2.log" 2>&1 &
+ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true record_evidence:=true evidence_dir:="$EVIDENCE_DIR"   >"$RESULT_DIR/ros2.log" 2>&1 &
 
 sleep 4
 
-ros2 run uav_px4 sitl_probe --ros-args   -p timeout_s:="$TIMEOUT_S"   -p expected_action:="RETURN_HOME_DIRECT"   -p expected_px4_mode:="AUTO_RTL"   2>&1 | tee "$RESULT_DIR/probe.log"
+ros2 run uav_px4 sitl_probe --ros-args   -p timeout_s:="$TIMEOUT_S"   -p expected_action:="RETURN_HOME_DIRECT"   -p expected_px4_mode:="AUTO_RTL" -p require_home_disarm:="$REQUIRE_HOME_DISARM"   2>&1 | tee "$RESULT_DIR/probe.log"

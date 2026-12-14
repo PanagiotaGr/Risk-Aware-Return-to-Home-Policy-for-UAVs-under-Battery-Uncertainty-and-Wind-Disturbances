@@ -26,6 +26,9 @@ if [[ ! -f "$ROOT_DIR/install/setup.bash" ]]; then
 fi
 
 mkdir -p "$RESULT_DIR"
+EVIDENCE_DIR="$(mktemp -d "$RESULT_DIR/evidence.XXXXXX")"
+git -C "$ROOT_DIR" rev-parse HEAD > "$EVIDENCE_DIR/revision.txt"
+cp "$ROOT_DIR/src/uav_bringup/config/${SCENARIO}.yaml" "$EVIDENCE_DIR/scenario.yaml"
 # ROS-generated setup scripts may read unset environment variables.
 set +u
 source /opt/ros/jazzy/setup.bash
@@ -58,4 +61,4 @@ echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 
 sleep 8
 
-ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true rviz:="${SITL_RVIZ:-false}"   2>&1 | tee "$RESULT_DIR/ros2.log"
+ros2 launch uav_bringup px4_risk_sitl.launch.py   config:="$CONFIG"   start_agent:=false   start_scenario:=true   execute_commands:=true record_evidence:=true evidence_dir:="$EVIDENCE_DIR" rviz:="${SITL_RVIZ:-false}"   2>&1 | tee "$RESULT_DIR/ros2.log"

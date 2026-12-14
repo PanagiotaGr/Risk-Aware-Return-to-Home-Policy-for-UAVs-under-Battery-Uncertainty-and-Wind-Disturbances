@@ -291,3 +291,7 @@ rviz2 -d "$(ros2 pkg prefix --share uav_bringup)/config/sitl_navigation.rviz"
 Or enable rviz:=true in px4_risk_sitl.launch.py. Headless CI leaves RViz disabled. This source is not yet a captured or validated SITL visualization. Record actual runs with ros2 bag record /uav/state /uav/battery /uav/wind /uav/mission_supervisor/decision /uav/navigation/trail /fmu/out/vehicle_status; preserve logs and Git revision before publishing screenshots or video.
 
 For a desktop with graphical display support, use `SITL_GUI=1 SITL_RVIZ=true scripts/sitl/run_scenario.sh high_risk`. These options are opt-in and do not alter the headless verifier. GUI execution remains unverified.
+
+## Flight evidence and strict return verification
+
+Each run creates a unique evidence directory with exact Git revision, scenario YAML and JSONL messages from the actual ROS topics (state, battery, wind, decisions, PX4 status). No synthetic fallback is used for the recorded position. The headless verifier now defaults to an ordered criterion: armed outbound >=10 m and >=2 m altitude, then direct-return decision, then native AUTO_RTL, then disarmed within 5 m horizontally and 1.5 m vertically of the integration origin. This is a conservative telemetry proxy, not a land-detector or proof of physical safety. `REQUIRE_HOME_DISARM=false` selects the original mode-transition smoke test only. The new strict criterion and recorder have not yet been executed in SITL. Raw evidence and logs are uploaded even on CI failure.

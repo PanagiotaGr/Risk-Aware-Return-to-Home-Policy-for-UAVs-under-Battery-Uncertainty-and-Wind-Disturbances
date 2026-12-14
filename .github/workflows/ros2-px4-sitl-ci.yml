@@ -93,7 +93,8 @@ jobs:
 
       - name: Run headless PX4 Gazebo deterministic recovery scenario
         env:
-          TIMEOUT_S: "150"
+          TIMEOUT_S: "300"
+          REQUIRE_HOME_DISARM: "true"
           PX4_WORLD: default
         run: scripts/sitl/verify_scenario.sh high_risk
 
@@ -105,3 +106,4 @@ jobs:
           if-no-files-found: warn
           path: |
             results/sitl/high_risk/*.log
+            results/sitl/high_risk/evidence.*/

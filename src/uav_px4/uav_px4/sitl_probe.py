@@ -13,6 +13,7 @@ from rclpy.node import Node
 
 from uav_interfaces.msg import MissionSupervisorDecision, UavState
 from uav_px4.qos import px4_qos_profile
+from uav_px4.return_progress import ReturnProgress
 
 
 class SitlProbe(Node):
@@ -27,6 +28,9 @@ class SitlProbe(Node):
         self.timeout_s = float(self.get_parameter("timeout_s").value)
         self.expected_action = str(self.get_parameter("expected_action").value)
         self.expected_px4_mode = str(self.get_parameter("expected_px4_mode").value)
+        self.declare_parameter("require_home_disarm", False)
+        self.require_home_disarm = bool(self.get_parameter("require_home_disarm").value)
+        self.progress = ReturnProgress()
         self.started = time.monotonic()
         self.seen_state = False
         self.seen_expected_action = False
@@ -50,8 +54,11 @@ class SitlProbe(Node):
 
     def _state_callback(self, _msg: UavState) -> None:
         self.seen_state = True
+        if _msg.source == "px4_sitl":
+            self.progress.state(_msg.x, _msg.y, _msg.z, _msg.armed)
 
     def _decision_callback(self, msg: MissionSupervisorDecision) -> None:
+        self.progress.action(msg.action)
         if msg.action == self.expected_action:
             self.seen_expected_action = True
 
@@ -64,12 +71,17 @@ class SitlProbe(Node):
             self.px4_mode = "OFFBOARD"
         else:
             self.px4_mode = f"NAV_{int(msg.nav_state)}"
+        self.progress.mode(self.px4_mode)
 
     def _check(self) -> None:
         mode_ok = not self.expected_px4_mode or self.px4_mode == self.expected_px4_mode
-        if self.seen_state and self.seen_expected_action and mode_ok:
+        transition_ok = self.seen_state and self.seen_expected_action and mode_ok
+        passed = self.progress.home_disarmed if self.require_home_disarm else transition_ok
+        if passed:
             self.get_logger().info(
-                "SITL probe passed: telemetry, supervisor decision, and PX4 mode observed."
+                "SITL probe passed: ordered home disarm observed."
+                if self.require_home_disarm
+                else "SITL probe passed: telemetry, supervisor decision, and PX4 mode observed."
             )
             self.exit_code = 0
             rclpy.shutdown()
@@ -79,7 +91,8 @@ class SitlProbe(Node):
             self.get_logger().error(
                 "SITL probe timed out: "
                 f"state={self.seen_state} action={self.seen_expected_action} "
-                f"px4_mode={self.px4_mode}"
+                f"px4_mode={self.px4_mode} outbound={self.progress.outbound} "
+                f"rtl_after_decision={self.progress.rtl} home_disarmed={self.progress.home_disarmed}"
             )
             self.exit_code = 2
             rclpy.shutdown()
