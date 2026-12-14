@@ -239,3 +239,14 @@ The default world may be too featureless for visual odometry; report that
 failure rather than substituting a fabricated map. This combined experiment
 is still runtime-unvalidated. A passing pair of smoke checks does not
 establish time alignment, pose accuracy, obstacle avoidance or guided flight.
+
+## Route tracking core
+
+The route_tracking module defines a gravity-aligned, explicitly calibrated
+map-to-PX4-NED transform and a stateful adjacent-cell tracking algorithm.
+A target is latched until reached, never changed merely because the
+vehicle moved away from the previous voxel centre. The tracker rejects
+unknown/invalid remaining cells and rejects off-route position feedback.
+Nine focused tests passed in an isolated Python 3.13/NumPy environment
+(2026-12-14); they test transforms, validation, waypoint state and an
+ideal bounded-step feedback plant. These are not ROS or flight tests.
