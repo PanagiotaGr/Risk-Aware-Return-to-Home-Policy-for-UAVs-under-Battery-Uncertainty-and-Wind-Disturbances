@@ -113,9 +113,7 @@ def publish(node, samples, rate):
         pose = PoseStamped()
         pose.header.frame_id = FRAME
         pose.header.stamp = node.get_clock().now().to_msg()
-        pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = row[
-            "logged_position_m"
-        ]
+        pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = row["logged_position_m"]
         pose.pose.orientation.w = 1.0  # Position-only trace, not attitude.
         path.poses.append(pose)
         if row["index"] % 25 == 0 or row["index"] == len(samples) - 1:
@@ -174,9 +172,7 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.rate) or not 0 < args.rate <= 20:
         raise ValueError("Replay rate must be in (0, 20]")
-    samples = samples_from_rows(
-        read_pinned(args.data_dir, SOURCE_PATH, SOURCE_SHA, args.download)
-    )
+    samples = samples_from_rows(read_pinned(args.data_dir, SOURCE_PATH, SOURCE_SHA, args.download))
     if args.mode == "summary":
         print(json.dumps(summary(samples), indent=2))
         return
