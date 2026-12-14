@@ -16,6 +16,7 @@ source install/setup.bash
 export ROS_DOMAIN_ID=42
 export GZ_PARTITION="flight_slam_${GITHUB_RUN_ID:-$$}"
 export PX4_TARGET=gz_x500_depth
+export PX4_GZ_FOLLOW=1
 export REQUIRE_HOME_DISARM=true
 mkdir -p results/flight_slam
 if [[ -n "${FLIGHT_SLAM_OUTPUT:-}" ]]; then
@@ -30,7 +31,6 @@ export RESULT_DIR="$OUT/flight"
 export PERCEPTION_READY_FILE="$OUT/perception.ready"
 mkdir -p "$RESULT_DIR"
 git rev-parse HEAD > "$OUT/revision.txt"
-printf '%s\n' "$GZ_RGB" "$GZ_DEPTH" "$GZ_INFO" "$GZ_CLOCK" > "$OUT/confirmed-topics.txt"
 cleanup() {
   for pid in ${bag_pid:-} ${probe_pid:-} ${slam_pid:-} ${flight_pid:-}; do
     kill -INT "$pid" 2>/dev/null || true
@@ -55,6 +55,12 @@ flight_pid=$!
 ready=0
 for attempt in $(seq 1 90); do
   gz topic -l > "$OUT/gazebo-topics.txt" || true
+  if [[ "$GZ_CLOCK" == auto ]]; then
+    if grep -Fxq /clock "$OUT/gazebo-topics.txt"; then GZ_CLOCK=/clock
+    elif grep -Fxq "/world/${PX4_WORLD:-default}/clock" "$OUT/gazebo-topics.txt"; then
+      GZ_CLOCK="/world/${PX4_WORLD:-default}/clock"
+    fi
+  fi
   if grep -Fxq "$GZ_RGB" "$OUT/gazebo-topics.txt" &&
      grep -Fxq "$GZ_DEPTH" "$OUT/gazebo-topics.txt" &&
      grep -Fxq "$GZ_INFO" "$OUT/gazebo-topics.txt" &&
@@ -63,6 +69,7 @@ for attempt in $(seq 1 90); do
   sleep 1
 done
 [[ "$ready" == 1 ]] || { cat "$OUT/gazebo-topics.txt"; exit 1; }
+printf '%s\n' "$GZ_RGB" "$GZ_DEPTH" "$GZ_INFO" "$GZ_CLOCK" > "$OUT/confirmed-topics.txt"
 ros2 launch uav_bringup rgbd_slam.launch.py \
   gz_rgb:="$GZ_RGB" gz_depth:="$GZ_DEPTH" gz_info:="$GZ_INFO" gz_clock:="$GZ_CLOCK" \
   registered_rgbd:=true database_path:="$OUT/map.db" \
