@@ -1,0 +1,87 @@
+{
+  "train_n": 47,
+  "test_n": 52,
+  "base_margin_wh": 0.9366726525784062,
+  "results": [
+    {
+      "multiplier": 0,
+      "margin_wh": 0,
+      "n": 1248,
+      "returned_with_reserve": 994,
+      "reserve_violation": 216,
+      "depleted": 38,
+      "timeout": 0,
+      "mean_outbound_m": 362.1923076923077
+    },
+    {
+      "multiplier": 0.25,
+      "margin_wh": 0.23416816314460154,
+      "n": 1248,
+      "returned_with_reserve": 1093,
+      "reserve_violation": 139,
+      "depleted": 16,
+      "timeout": 0,
+      "mean_outbound_m": 356.1474358974359
+    },
+    {
+      "multiplier": 0.5,
+      "margin_wh": 0.4683363262892031,
+      "n": 1248,
+      "returned_with_reserve": 1166,
+      "reserve_violation": 66,
+      "depleted": 16,
+      "timeout": 0,
+      "mean_outbound_m": 349.87179487179486
+    },
+    {
+      "multiplier": 0.75,
+      "margin_wh": 0.7025044894338046,
+      "n": 1248,
+      "returned_with_reserve": 1188,
+      "reserve_violation": 51,
+      "depleted": 9,
+      "timeout": 0,
+      "mean_outbound_m": 343.2628205128205
+    },
+    {
+      "multiplier": 1,
+      "margin_wh": 0.9366726525784062,
+      "n": 1248,
+      "returned_with_reserve": 1203,
+      "reserve_violation": 45,
+      "depleted": 0,
+      "timeout": 0,
+      "mean_outbound_m": 337
+    },
+    {
+      "multiplier": 1.25,
+      "margin_wh": 1.1708408157230077,
+      "n": 1248,
+      "returned_with_reserve": 1221,
+      "reserve_violation": 27,
+      "depleted": 0,
+      "timeout": 0,
+      "mean_outbound_m": 330.60897435897436
+    },
+    {
+      "multiplier": 1.5,
+      "margin_wh": 1.4050089788676092,
+      "n": 1248,
+      "returned_with_reserve": 1232,
+      "reserve_violation": 16,
+      "depleted": 0,
+      "timeout": 0,
+      "mean_outbound_m": 324.5192307692308
+    },
+    {
+      "multiplier": 2,
+      "margin_wh": 1.8733453051568123,
+      "n": 1248,
+      "returned_with_reserve": 1246,
+      "reserve_violation": 2,
+      "depleted": 0,
+      "timeout": 0,
+      "mean_outbound_m": 311.7307692307692
+    }
+  ]
+}
