@@ -92,11 +92,29 @@ jobs:
         run: scripts/sitl/build_ros2.sh
 
       - name: Run headless PX4 Gazebo deterministic recovery scenario
+        id: flight
         env:
           TIMEOUT_S: "300"
           REQUIRE_HOME_DISARM: "true"
           PX4_WORLD: default
         run: scripts/sitl/verify_scenario.sh high_risk
+
+      - name: Render actual recorded flight evidence
+        if: always()
+        env:
+          FLIGHT_OUTCOME: ${{ steps.flight.outcome }}
+        run: |
+          found=0
+          for directory in results/sitl/high_risk/evidence.*; do
+            if [[ -s "$directory/telemetry.jsonl" ]]; then
+              found=1
+              python3 scripts/sitl/render_flight_evidence.py "$directory"
+            fi
+          done
+          if [[ "$FLIGHT_OUTCOME" == "success" && "$found" == "0" ]]; then
+            echo "Successful flight probe without recorded evidence"
+            exit 1
+          fi
 
       - name: Upload SITL evidence
         if: always()
