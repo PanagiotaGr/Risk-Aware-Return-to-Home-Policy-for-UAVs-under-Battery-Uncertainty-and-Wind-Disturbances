@@ -101,7 +101,7 @@ class RouteFixture(Node):
             self.pos = np.array([msg.x, msg.y, msg.z])
             self.pos_at = time.monotonic()
             if self.frame is None:
-                self.frame = MapToNed(0.0, tuple(self.pos))
+                self.frame = MapToNed(0.0, tuple(float(v) for v in self.pos))
                 self.write_config()
 
     def vehicle_status(self, msg):

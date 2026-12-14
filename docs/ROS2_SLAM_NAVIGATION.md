@@ -315,3 +315,16 @@ is NOT a measured supervisor result and the map is NOT a SLAM map.
 This workflow is a proposed executable runtime test and has not passed
 until a real runner produces its recorded evidence. It does not replace
 the separate camera-equipped observed-SLAM experiment.
+
+## Verified focused offline results
+
+A hash-checked nine-file Python subset was executed independently with
+Python 3.13.5 and NumPy 2.3.5. The 15 tests from test_route_tracking.py and
+test_voxel_reference.py passed. The same 90-case parameter grid as the
+reference benchmark was evaluated directly: 60 route decisions were
+rejected at SoC 0.08/0.15, and 30 shortest paths selected at SoC 0.5.
+No superiority of the energy-aware candidate was established in this
+particular synthetic grid. The separate synthetic fixture path contained
+15 cells (7 m) with a model-conditional Wilson lower bound of 0.99255.
+See evidence/voxel_navigation/offline_summary.json for the exact tested
+blob hashes and parameter grid. No Gazebo trajectory or video is claimed.
