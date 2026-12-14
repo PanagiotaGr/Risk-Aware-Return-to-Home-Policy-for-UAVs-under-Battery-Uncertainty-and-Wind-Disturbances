@@ -91,6 +91,25 @@ attitude. No original source CSV is committed.
 **PX4 flight + SLAM video:** pending a successful simulated aircraft mission. The [recorded unsuccessful run](evidence/sitl_diagnostics/flight_49336926364.json) delivered RGB-D data but did not depart. The verified moving-camera laboratory is supporting simulation evidence, not real-world flight footage.
 <!-- ROS2_MEDIA_END -->
 
+### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)
+
+[**Actual Gazebo desktop video and raw evidence — Actions artifact**](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49354838521#artifacts) · [Machine-readable flight diagnosis](evidence/sitl_diagnostics/flight_49354838521.json)
+
+Download `flight-slam-video-candidate` and open `results/ros2-video/flight/desktop.mkv`. The real 1920 × 1080 capture lasts 334.534 s; the 32–70 s excerpt shows takeoff and outbound movement in the generated inspection site. No rendered or generated substitute footage is used.
+
+| Observed measurement | Result |
+|---|---:|
+| PX4 accepted normal arming and takeoff | Yes |
+| Maximum recorded height above integration origin | 10.050 m |
+| Maximum recorded horizontal distance | 240.388 m |
+| Recorded position / battery messages | 6,935 / 140 |
+| Emergency-land command acknowledged by PX4 | Yes |
+| Disarmed near home after native RTL | No |
+| Airborne SLAM motion / map probe | Failed (41 maximum cloud points) |
+
+The startup-cadence fix enabled actual aircraft departure. The supervisor subsequently selected emergency landing at about 209 m from the integration origin; the aircraft disarmed about 240 m away. Visual odometry lost feature tracking during movement. The result is a failed strict mission, not a physical-aircraft test, SLAM-guided flight or successful return. The original video is preserved in the linked artifact, subject to GitHub retention. The successful-flight media gate above remains unchanged.
+
+
 <details>
 <summary>Supporting evidence: RGB-D camera laboratory (not a drone flight)</summary>
 
@@ -110,9 +129,9 @@ Actual Gazebo Harmonic / ROS 2 Jazzy / RTAB-Map / RViz2 laboratory recording. Th
 | [PX4 camera flight + concurrent SLAM](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/flight-slam-video.yml) | Automatic registered RGB-D SITL experiment and optional manual workflow; aircraft flight validation pending; not SLAM-guided flight |
 | [Offline navigation experiments](evidence/voxel_navigation/offline_summary.json) | 25 focused Python tests passed; 90 synthetic cases; not flight evidence |
 
-The flight capture now requests a 1920×1080 real Gazebo/RViz desktop with a synthetic inspection site, aircraft-follow camera and a flight-scale point cloud. Buildings and landscaping are visual-only; no physical obstacle-avoidance claim. The capture pipeline produces a full MP4 and an animated GIF for inline README display after visual review. The enhanced presentation still requires runtime verification. The [publication helper](scripts/sitl/publish_readme_media.py) checks matching flight/SLAM evidence and media hashes before adding those assets.
+The flight capture now requests a 1920×1080 real Gazebo/RViz desktop with a synthetic inspection site, aircraft-follow camera and a flight-scale point cloud. Buildings and landscaping are visual-only; no physical obstacle-avoidance claim. The capture pipeline produces a full MP4 and an animated GIF for inline README display after visual review. The new presentation has been exercised during actual simulated takeoff and outbound movement; successful RTH and airborne SLAM remain unverified. The [publication helper](scripts/sitl/publish_readme_media.py) checks matching flight/SLAM evidence and media hashes before adding those assets.
 
-See [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md) for the architecture, experiment boundaries and review procedure. The RGB-D laboratory passed and has reviewed media; Python CI, the offline voxel reference, and the OctoMap package build passed. Full PX4 flight remains pending. Earlier failures included runner startup, an unrelated APT feed, and the Agent's system fmt incompatibility.
+See [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md) for the architecture, experiment boundaries and review procedure. The RGB-D laboratory passed and has reviewed media; Python CI, the offline voxel reference, and the OctoMap package build passed. Simulated takeoff and outbound flight are observed, but successful end-to-end RTH remains pending. Earlier failures included runner startup, an unrelated APT feed, and the Agent's system fmt incompatibility.
 
 The original ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization previously passed ROS package builds and tests. The separate SLAM laboratory now has real runtime evidence; the map-based flight controller and full SITL flight remain runtime-unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
 
