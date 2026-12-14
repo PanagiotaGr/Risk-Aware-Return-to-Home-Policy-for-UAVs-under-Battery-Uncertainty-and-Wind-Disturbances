@@ -128,7 +128,9 @@ def render(report, output, video=False):
             cursor.set_xdata([t, t])
         status.set_text(f"Simulation time: {t:03d} s / 120 s · Lines stop at terminal outcomes")
         if t >= 120:
-            status.set_text("Final: threshold depleted | calm margin depleted | wind-aware returned with reserve")
+            status.set_text(
+                "Final: threshold depleted | calm margin depleted | wind-aware returned with reserve"
+            )
         return [*lines, *dots, *cursors, status]
 
     frame(120)

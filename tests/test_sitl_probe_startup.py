@@ -14,12 +14,8 @@ def test_verifier_shell_syntax():
 
 def test_observer_starts_before_scenario():
     source = SCRIPT.read_text()
-    assert source.index("ros2 run uav_px4 sitl_probe") < source.index(
-        "ros2 launch uav_bringup"
-    )
-    assert source.index('if [[ ! -f "$READY_FILE" ]]') < source.index(
-        "ros2 launch uav_bringup"
-    )
+    assert source.index("ros2 run uav_px4 sitl_probe") < source.index("ros2 launch uav_bringup")
+    assert source.index('if [[ ! -f "$READY_FILE" ]]') < source.index("ros2 launch uav_bringup")
     assert 'wait "$probe_pid" || probe_status=$?' in source
     assert 'exit "$probe_status"' in source
 
