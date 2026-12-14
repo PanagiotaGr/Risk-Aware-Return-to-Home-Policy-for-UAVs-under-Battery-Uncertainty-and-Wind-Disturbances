@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img"><title>Recorded PX4 SITL route execution</title><desc>Actual simulated vehicle positions from the successful synthetic-map fixture. Not an airborne SLAM or physical obstacle test.</desc><rect width="1200" height="650" rx="14" fill="#101923"/>
+<text x="30" y="40" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" fill="#f1f5f9" font-weight="700">PX4 SITL  |  Verified route return</text>
+<text x="30" y="66" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" fill="#a8bdce" >Actual simulated positions · synthetic known-free map · injected recovery trigger</text>
+<rect x="1010" y="23" width="160" height="35" rx="8" fill="#164e46"/>
+<text x="1090" y="46" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" fill="#d1fae5" text-anchor="middle" font-weight="700">PROBE PASSED</text>
+<rect x="30" y="83" width="370" height="40" rx="6" fill="#22364a"/>
+<text x="215" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" fill="#e0f2fe" text-anchor="middle" font-weight="700">15 route cells</text>
+<rect x="415" y="83" width="370" height="40" rx="6" fill="#22364a"/>
+<text x="600" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" fill="#e0f2fe" text-anchor="middle" font-weight="700">476 recorded positions</text>
+<rect x="800" y="83" width="370" height="40" rx="6" fill="#22364a"/>
+<text x="985" y="109" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" fill="#e0f2fe" text-anchor="middle" font-weight="700">0.138 m goal error</text>
+<rect x="30" y="135" width="620" height="445" rx="10" fill="#192635"/>
+<rect x="665" y="135" width="505" height="445" rx="10" fill="#192635"/>
+<text x="48" y="164" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" fill="#f1f5f9" font-weight="700">Horizontal trajectory (equal scale)</text>
+<text x="683" y="164" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" fill="#f1f5f9" font-weight="700">Altitude by recorded sample index</text>
+<line x1="150" y1="198" x2="150" y2="548" stroke="#334658" stroke-width="1"/>
+<text x="150" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">0</text>
+<line x1="250" y1="198" x2="250" y2="548" stroke="#334658" stroke-width="1"/>
+<text x="250" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">1</text>
+<line x1="350" y1="198" x2="350" y2="548" stroke="#334658" stroke-width="1"/>
+<text x="350" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">2</text>
+<line x1="450" y1="198" x2="450" y2="548" stroke="#334658" stroke-width="1"/>
+<text x="450" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">3</text>
+<line x1="550" y1="198" x2="550" y2="548" stroke="#334658" stroke-width="1"/>
+<text x="550" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">4</text>
+<line x1="650" y1="198" x2="650" y2="548" stroke="#334658" stroke-width="1"/>
+<text x="650" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">5</text>
+<line x1="100" y1="528" x2="650" y2="528" stroke="#334658" stroke-width="1"/>
+<text x="92" y="532" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">-2</text>
+<line x1="100" y1="428" x2="650" y2="428" stroke="#334658" stroke-width="1"/>
+<text x="92" y="432" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">-1</text>
+<line x1="100" y1="328" x2="650" y2="328" stroke="#334658" stroke-width="1"/>
+<text x="92" y="332" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">0</text>
+<line x1="100" y1="228" x2="650" y2="228" stroke="#334658" stroke-width="1"/>
+<text x="92" y="232" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">1</text>
+<rect x="300" y="228" width="150" height="150" fill="#7f1d1d" fill-opacity="0.35" stroke="#fca5a5" stroke-dasharray="6 4"/>
+<text x="375" y="308" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#fecaca" text-anchor="middle">Virtual blocked</text>
+<text x="375" y="324" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#fecaca" text-anchor="middle">region (projection)</text>
+<line x1="151.026" y1="327.64599999999996" x2="149.128" y2="326.423" stroke="#60a5fa" stroke-width="3"/>
+<line x1="149.128" y1="326.423" x2="146.505" y2="326.804" stroke="#60a5fa" stroke-width="3"/>
+<line x1="146.505" y1="326.804" x2="145.281" y2="326.501" stroke="#60a5fa" stroke-width="3"/>
+<line x1="145.281" y1="326.501" x2="148.598" y2="327.615" stroke="#60a5fa" stroke-width="3"/>
+<line x1="148.598" y1="327.615" x2="150.13" y2="329.519" stroke="#60a5fa" stroke-width="3"/>
+<line x1="150.13" y1="329.519" x2="149.15" y2="328.303" stroke="#60a5fa" stroke-width="3"/>
+<line x1="149.15" y1="328.303" x2="164.679" y2="303.26099999999997" stroke="#60a5fa" stroke-width="3"/>
+<line x1="164.679" y1="303.26099999999997" x2="184.52100000000002" y2="283.205" stroke="#60a5fa" stroke-width="3"/>
+<line x1="184.52100000000002" y1="283.205" x2="180.961" y2="303.853" stroke="#60a5fa" stroke-width="3"/>
+<line x1="180.961" y1="303.853" x2="174.317" y2="311.02700000000004" stroke="#60a5fa" stroke-width="3"/>
+<line x1="174.317" y1="311.02700000000004" x2="165.37" y2="309.27599999999995" stroke="#60a5fa" stroke-width="3"/>
+<line x1="165.37" y1="309.27599999999995" x2="169.539" y2="303.226" stroke="#60a5fa" stroke-width="3"/>
+<line x1="169.539" y1="303.226" x2="172.988" y2="329.052" stroke="#60a5fa" stroke-width="3"/>
+<line x1="172.988" y1="329.052" x2="187.75" y2="468.759" stroke="#60a5fa" stroke-width="3"/>
+<line x1="187.75" y1="468.759" x2="201.776" y2="514.418" stroke="#60a5fa" stroke-width="3"/>
+<line x1="201.776" y1="514.418" x2="454.519" y2="491.319" stroke="#60a5fa" stroke-width="3"/>
+<line x1="454.519" y1="491.319" x2="573.915" y2="493.77099999999996" stroke="#60a5fa" stroke-width="3"/>
+<line x1="573.915" y1="493.77099999999996" x2="584.424" y2="449.374" stroke="#60a5fa" stroke-width="3"/>
+<line x1="584.424" y1="449.374" x2="576.522" y2="328.823" stroke="#60a5fa" stroke-width="3"/>
+<line x1="576.522" y1="328.823" x2="575.79" y2="309.731" stroke="#fbbf24" stroke-width="3"/>
+<line x1="575.79" y1="309.731" x2="580.044" y2="300.685" stroke="#fbbf24" stroke-width="3"/>
+<line x1="580.044" y1="300.685" x2="581.844" y2="300.047" stroke="#5eead4" stroke-width="3"/>
+<line x1="581.844" y1="300.047" x2="567.857" y2="301.964" stroke="#5eead4" stroke-width="3"/>
+<line x1="567.857" y1="301.964" x2="530.63" y2="302.997" stroke="#5eead4" stroke-width="3"/>
+<line x1="530.63" y1="302.997" x2="524.3629999999999" y2="334.033" stroke="#5eead4" stroke-width="3"/>
+<line x1="524.3629999999999" y1="334.033" x2="523.918" y2="365.203" stroke="#5eead4" stroke-width="3"/>
+<line x1="523.918" y1="365.203" x2="523.309" y2="398.29499999999996" stroke="#5eead4" stroke-width="3"/>
+<line x1="523.309" y1="398.29499999999996" x2="521.2429999999999" y2="436.26700000000005" stroke="#5eead4" stroke-width="3"/>
+<line x1="521.2429999999999" y1="436.26700000000005" x2="505.741" y2="454.10799999999995" stroke="#5eead4" stroke-width="3"/>
+<line x1="505.741" y1="454.10799999999995" x2="472.99699999999996" y2="454.91499999999996" stroke="#5eead4" stroke-width="3"/>
+<line x1="472.99699999999996" y1="454.91499999999996" x2="432.135" y2="452.85299999999995" stroke="#5eead4" stroke-width="3"/>
+<line x1="432.135" y1="452.85299999999995" x2="390.62899999999996" y2="453.949" stroke="#5eead4" stroke-width="3"/>
+<line x1="390.62899999999996" y1="453.949" x2="353.605" y2="453.26099999999997" stroke="#5eead4" stroke-width="3"/>
+<line x1="353.605" y1="453.26099999999997" x2="320.072" y2="452.52" stroke="#5eead4" stroke-width="3"/>
+<line x1="320.072" y1="452.52" x2="282" y2="451.757" stroke="#5eead4" stroke-width="3"/>
+<line x1="282" y1="451.757" x2="243.319" y2="451.219" stroke="#5eead4" stroke-width="3"/>
+<line x1="243.319" y1="451.219" x2="205.945" y2="453.802" stroke="#5eead4" stroke-width="3"/>
+<line x1="205.945" y1="453.802" x2="176.618" y2="448.902" stroke="#5eead4" stroke-width="3"/>
+<line x1="176.618" y1="448.902" x2="173.362" y2="415.14099999999996" stroke="#5eead4" stroke-width="3"/>
+<line x1="173.362" y1="415.14099999999996" x2="175.981" y2="376.79200000000003" stroke="#5eead4" stroke-width="3"/>
+<line x1="175.981" y1="376.79200000000003" x2="173.25900000000001" y2="341.389" stroke="#5eead4" stroke-width="3"/>
+<line x1="173.25900000000001" y1="341.389" x2="171.92000000000002" y2="310.249" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="171.92000000000002" y1="310.249" x2="172.469" y2="305.223" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="172.469" y1="305.223" x2="174.497" y2="293.624" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="174.497" y1="293.624" x2="176.45100000000002" y2="290.216" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="176.45100000000002" y1="290.216" x2="177.48" y2="285.98" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="177.48" y1="285.98" x2="175.386" y2="286.814" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="175.386" y1="286.814" x2="176.614" y2="285.576" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="176.614" y1="285.576" x2="177.757" y2="287.452" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="177.757" y1="287.452" x2="178.052" y2="288.233" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="178.052" y1="288.233" x2="177.685" y2="289.514" stroke="#f9a8d4" stroke-width="3"/>
+<circle cx="175" cy="303" r="50" stroke="#d1fae5" stroke-dasharray="3 5" fill="none" opacity="0.7"/>
+<circle cx="175" cy="303" r="4" fill="#f1f5f9"/>
+<circle cx="177.6854156050831" cy="289.51449494063854" r="6" fill="#f9a8d4" stroke="#fff" stroke-width="1.5"/>
+<text x="184" y="279" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#f1f5f9" >Home goal / final disarm</text>
+<text x="355" y="568" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#9eb1c5" text-anchor="middle">Map x (m)</text>
+<text x="52" y="365" fill="#9eb1c5" font-size="13" font-family="Arial" transform="rotate(-90 52 365)" text-anchor="middle">Map y (m)</text>
+<line x1="705" y1="488" x2="1125" y2="488" stroke="#334658" stroke-width="1"/>
+<text x="697" y="492" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">0 m</text>
+<line x1="705" y1="406.33333333333337" x2="1125" y2="406.33333333333337" stroke="#334658" stroke-width="1"/>
+<text x="697" y="410.33333333333337" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">1 m</text>
+<line x1="705" y1="324.6666666666667" x2="1125" y2="324.6666666666667" stroke="#334658" stroke-width="1"/>
+<text x="697" y="328.6666666666667" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">2 m</text>
+<line x1="705" y1="243" x2="1125" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="697" y="247" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="end">3 m</text>
+<line x1="705" y1="488" x2="705" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="705" y="510" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">0</text>
+<line x1="793.421052631579" y1="488" x2="793.421052631579" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="793.421052631579" y="510" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">100</text>
+<line x1="881.8421052631579" y1="488" x2="881.8421052631579" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="881.8421052631579" y="510" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">200</text>
+<line x1="970.2631578947369" y1="488" x2="970.2631578947369" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="970.2631578947369" y="510" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">300</text>
+<line x1="1058.6842105263158" y1="488" x2="1058.6842105263158" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="1058.6842105263158" y="510" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">400</text>
+<line x1="1125" y1="488" x2="1125" y2="243" stroke="#334658" stroke-width="1"/>
+<text x="1125" y="510" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#9eb1c5" text-anchor="middle">475</text>
+<line x1="705" y1="487.1474" x2="713.8421052631579" y2="486.3144" stroke="#60a5fa" stroke-width="3"/>
+<line x1="713.8421052631579" y1="486.3144" x2="722.6842105263158" y2="484.3005" stroke="#60a5fa" stroke-width="3"/>
+<line x1="722.6842105263158" y1="484.3005" x2="731.5263157894736" y2="485.0453" stroke="#60a5fa" stroke-width="3"/>
+<line x1="731.5263157894736" y1="485.0453" x2="740.3684210526316" y2="485.4356666666667" stroke="#60a5fa" stroke-width="3"/>
+<line x1="740.3684210526316" y1="485.4356666666667" x2="749.2105263157895" y2="486.66965" stroke="#60a5fa" stroke-width="3"/>
+<line x1="749.2105263157895" y1="486.66965" x2="758.0526315789474" y2="486.8191" stroke="#60a5fa" stroke-width="3"/>
+<line x1="758.0526315789474" y1="486.8191" x2="766.8947368421052" y2="437.8958666666667" stroke="#60a5fa" stroke-width="3"/>
+<line x1="766.8947368421052" y1="437.8958666666667" x2="775.7368421052631" y2="334.1800166666667" stroke="#60a5fa" stroke-width="3"/>
+<line x1="775.7368421052631" y1="334.1800166666667" x2="784.578947368421" y2="305.07565" stroke="#60a5fa" stroke-width="3"/>
+<line x1="784.578947368421" y1="305.07565" x2="793.421052631579" y2="289.87176666666664" stroke="#60a5fa" stroke-width="3"/>
+<line x1="793.421052631579" y1="289.87176666666664" x2="802.2631578947369" y2="279.1856833333334" stroke="#60a5fa" stroke-width="3"/>
+<line x1="802.2631578947369" y1="279.1856833333334" x2="811.1052631578948" y2="273.71075" stroke="#60a5fa" stroke-width="3"/>
+<line x1="811.1052631578948" y1="273.71075" x2="819.9473684210526" y2="267.57023333333336" stroke="#60a5fa" stroke-width="3"/>
+<line x1="819.9473684210526" y1="267.57023333333336" x2="828.7894736842105" y2="267.5677833333333" stroke="#60a5fa" stroke-width="3"/>
+<line x1="828.7894736842105" y1="267.5677833333333" x2="837.6315789473684" y2="258.06505000000004" stroke="#60a5fa" stroke-width="3"/>
+<line x1="837.6315789473684" y1="258.06505000000004" x2="846.4736842105262" y2="264.7641666666667" stroke="#60a5fa" stroke-width="3"/>
+<line x1="846.4736842105262" y1="264.7641666666667" x2="855.3157894736842" y2="264.6384" stroke="#60a5fa" stroke-width="3"/>
+<line x1="855.3157894736842" y1="264.6384" x2="864.1578947368421" y2="263.6518666666667" stroke="#60a5fa" stroke-width="3"/>
+<line x1="864.1578947368421" y1="263.6518666666667" x2="873" y2="264.3158166666667" stroke="#60a5fa" stroke-width="3"/>
+<line x1="873" y1="264.3158166666667" x2="876.5368421052632" y2="264.21781666666664" stroke="#fbbf24" stroke-width="3"/>
+<line x1="876.5368421052632" y1="264.21781666666664" x2="881.8421052631579" y2="264.28723333333335" stroke="#fbbf24" stroke-width="3"/>
+<line x1="881.8421052631579" y1="264.28723333333335" x2="884.4947368421052" y2="264.28886666666665" stroke="#5eead4" stroke-width="3"/>
+<line x1="884.4947368421052" y1="264.28886666666665" x2="890.6842105263158" y2="264.03243333333336" stroke="#5eead4" stroke-width="3"/>
+<line x1="890.6842105263158" y1="264.03243333333336" x2="899.5263157894736" y2="263.22638333333333" stroke="#5eead4" stroke-width="3"/>
+<line x1="899.5263157894736" y1="263.22638333333333" x2="908.3684210526316" y2="263.64615000000003" stroke="#5eead4" stroke-width="3"/>
+<line x1="908.3684210526316" y1="263.64615000000003" x2="917.2105263157895" y2="263.5220166666667" stroke="#5eead4" stroke-width="3"/>
+<line x1="917.2105263157895" y1="263.5220166666667" x2="926.0526315789474" y2="263.1986166666667" stroke="#5eead4" stroke-width="3"/>
+<line x1="926.0526315789474" y1="263.1986166666667" x2="934.8947368421053" y2="263.7564" stroke="#5eead4" stroke-width="3"/>
+<line x1="934.8947368421053" y1="263.7564" x2="943.7368421052631" y2="264.8213333333333" stroke="#5eead4" stroke-width="3"/>
+<line x1="943.7368421052631" y1="264.8213333333333" x2="952.578947368421" y2="263.8887" stroke="#5eead4" stroke-width="3"/>
+<line x1="952.578947368421" y1="263.8887" x2="961.421052631579" y2="263.3039666666666" stroke="#5eead4" stroke-width="3"/>
+<line x1="961.421052631579" y1="263.3039666666666" x2="970.2631578947369" y2="263.68126666666666" stroke="#5eead4" stroke-width="3"/>
+<line x1="970.2631578947369" y1="263.68126666666666" x2="979.1052631578948" y2="262.96015" stroke="#5eead4" stroke-width="3"/>
+<line x1="979.1052631578948" y1="262.96015" x2="987.9473684210526" y2="263.1047" stroke="#5eead4" stroke-width="3"/>
+<line x1="987.9473684210526" y1="263.1047" x2="996.7894736842105" y2="262.20555" stroke="#5eead4" stroke-width="3"/>
+<line x1="996.7894736842105" y1="262.20555" x2="1005.6315789473684" y2="263.25333333333333" stroke="#5eead4" stroke-width="3"/>
+<line x1="1005.6315789473684" y1="263.25333333333333" x2="1014.4736842105262" y2="263.4052333333333" stroke="#5eead4" stroke-width="3"/>
+<line x1="1014.4736842105262" y1="263.4052333333333" x2="1023.3157894736842" y2="263.92708333333337" stroke="#5eead4" stroke-width="3"/>
+<line x1="1023.3157894736842" y1="263.92708333333337" x2="1032.157894736842" y2="264.2668166666666" stroke="#5eead4" stroke-width="3"/>
+<line x1="1032.157894736842" y1="264.2668166666666" x2="1041" y2="264.4652666666667" stroke="#5eead4" stroke-width="3"/>
+<line x1="1041" y1="264.4652666666667" x2="1049.842105263158" y2="263.29335000000003" stroke="#5eead4" stroke-width="3"/>
+<line x1="1049.842105263158" y1="263.29335000000003" x2="1056.915789473684" y2="263.30233333333337" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1056.915789473684" y1="263.30233333333337" x2="1058.6842105263158" y2="263.4811833333333" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1058.6842105263158" y1="263.4811833333333" x2="1067.5263157894738" y2="309.5763" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1067.5263157894738" y1="309.5763" x2="1076.3684210526317" y2="361.5849" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1076.3684210526317" y1="361.5849" x2="1085.2105263157896" y2="418.6013" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1085.2105263157896" y1="418.6013" x2="1094.0526315789473" y2="475.24938333333336" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1094.0526315789473" y1="475.24938333333336" x2="1102.8947368421052" y2="486.25315" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1102.8947368421052" y1="486.25315" x2="1111.7368421052631" y2="485.13105" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1111.7368421052631" y1="485.13105" x2="1120.578947368421" y2="485.05265" stroke="#f9a8d4" stroke-width="3"/>
+<line x1="1120.578947368421" y1="485.05265" x2="1125" y2="485.55081666666666" stroke="#f9a8d4" stroke-width="3"/>
+<text x="915" y="537" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#9eb1c5" text-anchor="middle">Sample index (not elapsed time)</text>
+<text x="683" y="562" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#a8bdce" >No physical obstacle collision test or SLAM claim.</text>
+<line x1="35" y1="606" x2="62" y2="606" stroke="#60a5fa" stroke-width="4"/>
+<text x="72" y="611" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#dbe7f0" >outbound</text>
+<line x1="225" y1="606" x2="252" y2="606" stroke="#fbbf24" stroke-width="4"/>
+<text x="262" y="611" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#dbe7f0" >waiting</text>
+<line x1="415" y1="606" x2="442" y2="606" stroke="#5eead4" stroke-width="4"/>
+<text x="452" y="611" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#dbe7f0" >return</text>
+<line x1="605" y1="606" x2="632" y2="606" stroke="#f9a8d4" stroke-width="4"/>
+<text x="642" y="611" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#dbe7f0" >landing</text>
+<text x="30" y="635" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" fill="#a8bdce" >Plot: 52 sampled recorded positions (every 10th + phase transitions and final); probe metrics use all 476. Run 49358481176.</text>
+</svg>
