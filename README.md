@@ -21,7 +21,7 @@
 
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo
 
-The ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization are now on `main` after successful ROS package builds and tests. Full SITL flight and graphical execution remain unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence PR #83](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) remains under validation.
+The ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization are now on `main` after successful ROS package builds and tests. Full SITL flight and graphical execution remain unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,9 @@ bash scripts/sitl/build_ros2.sh
 SITL_GUI=1 SITL_RVIZ=true bash scripts/sitl/run_scenario.sh high_risk
 ```
 
-Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For a headless mode-transition smoke test, use `bash scripts/sitl/verify_scenario.sh high_risk`. The stricter return verification and recorded telemetry plots are still in PR #83.
+Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For headless ordered return validation, use `bash scripts/sitl/verify_scenario.sh high_risk`. The verifier requires an armed outbound leg, a direct-return decision, native RTL and near-home disarm. `REQUIRE_HOME_DISARM=false` selects the weaker mode-transition smoke test.
+
+Each run records actual ROS/PX4 telemetry and the scenario/revision into `results/sitl/high_risk/evidence.*`. To render the recorded evidence, pass that run directory to `python3 scripts/sitl/render_flight_evidence.py <run-directory>`. The CI uploads available logs, JSONL telemetry, trajectory and plots; no placeholder trajectory is created. [Combined SITL validation run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49251292509). These outputs remain pending an actual run.
 
 ## At a glance
 
