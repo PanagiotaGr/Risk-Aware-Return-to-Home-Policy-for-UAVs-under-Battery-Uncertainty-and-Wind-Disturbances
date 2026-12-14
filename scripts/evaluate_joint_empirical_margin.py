@@ -73,9 +73,7 @@ def evaluate(root, manifest, download=False):
         read_pinned(root, relative, sha, download)
         _, times, speeds = load_trace(root / relative, sha)
         for start in range(0, math.floor(times[-1]) - 119, 120):
-            windows.append(
-                [speeds[bisect.bisect_right(times, start + s) - 1] for s in range(120)]
-            )
+            windows.append([speeds[bisect.bisect_right(times, start + s) - 1] for s in range(120)])
     overall = {
         mode: dict(
             n=0,
