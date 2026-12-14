@@ -26,8 +26,13 @@ if [[ ! -f "$ROOT_DIR/install/setup.bash" ]]; then
 fi
 
 mkdir -p "$RESULT_DIR"
+# ROS-generated setup scripts may read unset environment variables.
+set +u
 source /opt/ros/jazzy/setup.bash
+set -u
+set +u
 source "$ROOT_DIR/install/setup.bash"
+set -u
 
 CONFIG="$(ros2 pkg prefix --share uav_bringup)/config/${SCENARIO}.yaml"
 if [[ ! -f "$CONFIG" ]]; then

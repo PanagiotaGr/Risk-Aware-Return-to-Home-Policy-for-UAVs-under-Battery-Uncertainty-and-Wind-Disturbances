@@ -13,12 +13,17 @@ if [[ ! -f "$PX4_MSGS_DIR/package.xml" ]]; then
   exit 2
 fi
 
+# ROS-generated setup scripts may read unset environment variables.
+set +u
 source /opt/ros/jazzy/setup.bash
+set -u
 cd "$ROOT_DIR"
 
 PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install --user -e .
 colcon build   --symlink-install   --base-paths "$ROOT_DIR/src" "$PX4_MSGS_DIR"   --packages-select     px4_msgs     uav_interfaces     uav_planner     uav_px4     uav_bringup     uav_sim
 
+set +u
 source "$ROOT_DIR/install/setup.bash"
+set -u
 colcon test   --base-paths "$ROOT_DIR/src" "$PX4_MSGS_DIR"   --packages-select uav_interfaces uav_planner uav_px4 uav_bringup uav_sim   --event-handlers console_direct+
 colcon test-result --verbose
