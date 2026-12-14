@@ -156,6 +156,9 @@ jobs:
             exit 1
           fi
 
+      - name: Archive native PX4 ULogs and simulation parameters
+        if: always() && env.PX4_DIR != ''
+        run: python3 scripts/sitl/collect_px4_evidence.py --px4-dir "$PX4_DIR" --output results/sitl/high_risk/native-px4
       - name: Upload SITL evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -169,6 +172,8 @@ jobs:
             .deps/Micro-XRCE-DDS-Agent/agent-help.log
             results/sitl/high_risk/*.log
             results/sitl/high_risk/evidence.*/
+            results/sitl/high_risk/native-px4/
+            results/sitl/high_risk/gazebo-desktop.mkv
             results/sitl/high_risk/gazebo-flight-candidate.mp4
             results/sitl/high_risk/capture-status.txt
             results/sitl/high_risk/flight-exit-code.txt

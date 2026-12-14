@@ -51,6 +51,7 @@ adapter_pid=$!
 ros2 bag record -o "$OUT/bag" /uav_route_sitl/fmu/out/vehicle_local_position_v1 \
   /uav_route_sitl/fmu/out/vehicle_status_v1 /uav_route_sitl/fmu/in/trajectory_setpoint \
   /uav_route_sitl/fmu/out/vehicle_command_ack /uav_route_sitl/fmu/out/failsafe_flags \
+  /uav_route_sitl/fmu/out/battery_status_v1 \
   /uav/mapping/known_free /uav/mapping/risk_route /uav/mapping/risk_route_status \
   /uav/battery /uav/wind /uav/mission_supervisor/decision > "$OUT/bag.log" 2>&1 &
 bag_pid=$!

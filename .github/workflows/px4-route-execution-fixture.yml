@@ -7,6 +7,7 @@ on:
       - "risk_rth/planning/voxel_reference.py"
       - "scripts/sitl/route_fixture.sh"
       - "scripts/sitl/prepare_dependencies.sh"
+      - "scripts/sitl/collect_px4_evidence.py"
       - "scripts/sitl/ci_gcs.py"
       - "scripts/sitl/ci_px4_daemon.sh"
       - "scripts/sitl/verify_scenario.sh"
@@ -56,6 +57,9 @@ jobs:
       - run: bash scripts/sitl/build_ros2.sh
       - name: Run actual simulation fixture
         run: bash scripts/sitl/route_fixture.sh
+      - name: Archive native PX4 ULogs and simulation parameters
+        if: always() && env.PX4_DIR != ''
+        run: python3 scripts/sitl/collect_px4_evidence.py --px4-dir "$PX4_DIR" --output results/route-sitl-fixture/native-px4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
