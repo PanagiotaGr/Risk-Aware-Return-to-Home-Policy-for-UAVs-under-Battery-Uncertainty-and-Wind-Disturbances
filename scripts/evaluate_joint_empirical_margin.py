@@ -57,7 +57,7 @@ def trial(wind, orientation, initial, bias, margin, mode):
     return reason, peak * 8
 
 
-def evaluate(root, manifest, download=False):
+def load_scenarios(root, manifest, download=False):
     if manifest["source_ref"] != REF:
         raise ValueError("Unexpected data revision")
     errors = {"train": [], "test": []}
@@ -74,6 +74,11 @@ def evaluate(root, manifest, download=False):
         _, times, speeds = load_trace(root / relative, sha)
         for start in range(0, math.floor(times[-1]) - 119, 120):
             windows.append([speeds[bisect.bisect_right(times, start + s) - 1] for s in range(120)])
+    return errors, margin, windows
+
+
+def evaluate(root, manifest, download=False):
+    errors, margin, windows = load_scenarios(root, manifest, download)
     overall = {
         mode: dict(
             n=0,
