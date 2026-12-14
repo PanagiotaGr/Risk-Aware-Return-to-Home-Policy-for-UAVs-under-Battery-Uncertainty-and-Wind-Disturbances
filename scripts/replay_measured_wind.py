@@ -49,9 +49,9 @@ def power(v):
     # CMU training-only scalar and assumed geometry; zero payload and climb.
     area = math.pi * (13 * 0.0254) ** 2
     induced = (3.68 * 9.80665) ** 1.5 / math.sqrt(2 * 1.225 * area) / 0.85
-    return 1.371795150316837 * (
-        induced + 35 * (1 + 0.015 * v**2) + 0.5 * 1.225 * 0.08 * 0.12 * v**3 + 12
-    )
+    profile = 35 * (1 + 0.015 * v**2)
+    parasitic = 0.5 * 1.225 * 0.08 * 0.12 * v**3
+    return 1.371795150316837 * (induced + profile + parasitic + 12)
 
 
 def trial(wind, orientation, initial, mode):
@@ -113,9 +113,8 @@ def evaluate(root):
             for orientation in (1, -1):
                 for initial in (10, 14, 18):
                     for mode in MODES:
-                        trials.append(
-                            dict(name=name, start_s=start, **trial(wind, orientation, initial, mode))
-                        )
+                        result = trial(wind, orientation, initial, mode)
+                        trials.append(dict(name=name, start_s=start, **result))
     overall = {}
     for mode in MODES:
         selected = [r for r in trials if r["mode"] == mode]
