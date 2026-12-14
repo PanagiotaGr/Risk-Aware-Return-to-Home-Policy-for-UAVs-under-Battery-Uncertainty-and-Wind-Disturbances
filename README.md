@@ -62,6 +62,10 @@ Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home
 
 Each run records actual ROS/PX4 telemetry and the scenario/revision into `results/sitl/high_risk/evidence.*`. To render the recorded evidence, pass that run directory to `python3 scripts/sitl/render_flight_evidence.py <run-directory>`. The CI uploads available logs, JSONL telemetry, trajectory and plots; no placeholder trajectory is created. [Combined SITL validation run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49251292509). These outputs remain pending an actual run.
 
+### Actual Gazebo video capture (runtime validation pending)
+
+The [SITL workflow](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) now supports recording the real Gazebo desktop using an isolated X11 display and FFmpeg while running the strict recovery verifier. Manual runs default to `capture_video=true`; use false for headless mode. The `px4-gazebo-sitl-evidence` artifact can contain `gazebo-flight-candidate.mp4`, recorded telemetry, verification logs and video metadata. A candidate is created only after the strict probe succeeds, the capture sees a Gazebo window, and telemetry and valid video exist. It requires visual review before publication here. No actual Gazebo flight video has been obtained yet; GitHub runner startup remains blocked.
+
 ### Measured-wind replay demonstration (offline model, not SITL)
 
 ![Animated measured-wind replay — OFFLINE model, not Gazebo flight](assets/readme/measured_wind_demo.gif)
