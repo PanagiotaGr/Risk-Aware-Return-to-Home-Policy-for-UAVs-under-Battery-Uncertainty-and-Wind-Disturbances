@@ -1,0 +1,107 @@
+# ROS 2 / Gazebo perception and navigation — phase 1
+
+Status: implementation candidate, not runtime validated. Simulation only.
+The existing risk_rth core, PX4 executor and main branch are unchanged.
+
+## Dependencies
+
+Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic, PX4 v1.17.0, px4_msgs v1.17.0.
+Use the existing local_sitl.sh check/setup procedure. Install optional
+perception dependencies explicitly:
+
+    sudo apt update
+    sudo apt install ros-jazzy-ros-gz-bridge ros-jazzy-rtabmap-ros ros-jazzy-tf2-ros
+
+Rebuild after switching to this branch (bash scripts/sitl/build_ros2.sh).
+The existing uav_bringup CMake install rule includes the new launch file.
+
+## Run camera-equipped SITL
+
+Terminal 1, use a dedicated simulator host/domain and no physical vehicles:
+
+    export ROS_DOMAIN_ID=42
+    PX4_TARGET=gz_x500_depth bash scripts/sitl/local_sitl.sh gui nominal
+
+The existing scenario still controls flight and native PX4 recovery, not SLAM.
+The default world may lack enough visual texture for useful odometry. Do not
+interpret a failed or empty map as success. For initial sensor checks an
+unarmed simulator can instead be started using the PX4 make target directly.
+
+Terminal 2, same ROS domain:
+
+    source /opt/ros/jazzy/setup.bash
+    source install/setup.bash
+    export ROS_DOMAIN_ID=42
+    gz topic -l
+    gz topic -i -t /clock
+
+Find actual RGB image, registered depth, RGB CameraInfo and clock topics
+using gz topic -l and gz topic -i -t <topic>. A model name alone does not
+establish RGB/depth registration. Check sensor calibration, optical frame,
+image sizes and correspondence. If depth is not registered, add a registration
+stage (or a single co-located RGB-D sensor) before proceeding. The launch does
+not perform image registration; the acknowledgement is explicit.
+
+    mkdir -p results/slam
+    RUN=$(mktemp -d "$PWD/results/slam/run.XXXXXX")
+    read -r -p "Gazebo RGB topic: " RGB
+    read -r -p "Gazebo registered depth topic: " DEPTH
+    read -r -p "Gazebo RGB CameraInfo topic: " INFO
+    read -r -p "Gazebo clock topic: " CLOCK
+    ros2 launch uav_bringup rgbd_slam.launch.py \
+      gz_rgb:="$RGB" gz_depth:="$DEPTH" gz_info:="$INFO" gz_clock:="$CLOCK" \
+      registered_rgbd:=true database_path:="$RUN/map.db"
+
+Run only one clock bridge per ROS domain. Confirm the installed ros_gz_bridge
+supports override_frame_id. Do not use that option to disguise a sensor
+extrinsic or image-registration mismatch.
+
+## Inspect and record
+
+In RViz2 set Fixed Frame to slam_map. Add TF, Odometry (/uav/slam/odom)
+and PointCloud2 using the actual RTAB-Map cloud_map topic if advertised.
+Check:
+
+    ros2 topic hz /uav/slam/rgb/image
+    ros2 topic hz /uav/slam/depth/image
+    ros2 topic echo --once /uav/slam/rgb/camera_info
+    ros2 topic hz /uav/slam/odom
+    ros2 run tf2_ros tf2_echo slam_map slam_camera_body
+    ros2 topic list -t
+
+Record synchronized sensor data, TF, odometry and the actual supervisor
+decision with ros2 bag record; preserve the database and PX4 evidence.
+Check camera motion against reference pose, visually inspect map and measure
+trajectory error (ATE/RPE after documented alignment). Record failures too.
+
+## Frame contract
+
+slam_map -> slam_odom -> slam_camera_body -> slam_camera_optical.
+This branch estimates camera motion in six degrees of freedom. It does NOT
+claim that slam_map is aligned with PX4 NED or the research north/east/up
+home frame. The camera-body origin is the optical center with FLU axes.
+A measured camera-to-aircraft transform and a validated map-to-local alignment
+are prerequisites for any closed-loop planner. No fake identity transform
+between SLAM and PX4 frames is published.
+
+## Integration roadmap / acceptance
+
+1. Reproduce the existing strict SITL recovery and collect actual flight logs.
+2. Validate RGB-D registration, timestamps, TF and nonempty 3D mapping with
+   independent pose reference. This branch is a starting point for step 2.
+3. Add a dedicated obstacle-rich world and verified 3D sensor mounting;
+   incorporate 3D occupancy, accounting for unknown space and vehicle size.
+4. Implement a simulation-only aerial planning interface and independently
+   validate planned routes, frame conversions, collision clearance and
+   controller integration. Nav2 is planar; do not treat it as a 3D planner.
+5. Connect candidate route energy to the unchanged Monte Carlo supervisor;
+   test native RTL, route-based return and emergency policies separately.
+6. Apply physical Gazebo wind, distinguish simulated measured wind from the
+   configured fallback, and compare policies across identical seeds.
+7. Save actual rosbag, maps, plots, simulator video, software revisions,
+   metrics and failed-run logs. Do not claim real-flight safety.
+
+References:
+- https://docs.px4.io/v1.17/en/sim_gazebo_gz/vehicles
+- https://github.com/gazebosim/ros_gz/tree/ros2/ros_gz_bridge
+- https://github.com/introlab/rtabmap_ros/tree/ros2
