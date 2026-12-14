@@ -43,4 +43,7 @@ uav_px4_scenario:
     altitude_m: 10.0
     rate_hz: 10.0
     warmup_setpoints: 20
+    # Full-HD software rendering slows the observed PX4 status cadence to ~1.27 s.
+    # PX4 still independently verifies preflight and arming.
+    startup_status_max_age_s: 2.0
     yield_hold_s: 1.0

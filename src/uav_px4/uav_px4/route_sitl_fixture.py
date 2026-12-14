@@ -140,7 +140,7 @@ class RouteFixture(Node):
         if self.phase == "return" and self.recovery_state == "sitl_tracking":
             self.offboard_route_seen = True
         if self.phase == "return" and data.get("fault_latched"):
-            self.finish(False, "route executor latched fault during return")
+            self.finish(False, "route executor latched fault during return: " + self.recovery_state)
 
     def path(self, msg):
         if not msg.poses:

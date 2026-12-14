@@ -1,0 +1,39 @@
+{
+  "run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49347515030",
+  "artifact_id": 16789372189,
+  "scope": "Synthetic Full-HD simulator attempt, not physical flight",
+  "status_messages": 231,
+  "status_receipt_interval_s": {
+    "median": 1.26697148,
+    "p90": 1.34259577,
+    "max": 1.44045316
+  },
+  "position_receipt_max_interval_s": 0.18849866,
+  "previous_startup_status_limit_s": 1,
+  "capture": {
+    "width": 1920,
+    "height": 1080,
+    "duration_s": 334.2,
+    "both_windows_s": 318
+  },
+  "flight_exit": 2,
+  "perception_exit": 1,
+  "perception": {
+    "rgb": 247,
+    "depth": 268,
+    "odom": 63,
+    "cloud": 0,
+    "passed": false
+  },
+  "route_fixture": {
+    "run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49341422497",
+    "artifact_id": 16787211136,
+    "armed": true,
+    "offboard_route_seen": true,
+    "route_cells": 15,
+    "virtual_violation": false,
+    "fault": "risk_assessment_expired",
+    "passed": false
+  },
+  "interpretation": "Status reception intervals exceeded the startup freshness threshold; a likely cause of repeated warmup resets. The 2 s limit is scoped to the high-risk SITL startup profile, not a bypass of PX4 preflight. Risk assessment failure details are logged without changing risk thresholds."
+}

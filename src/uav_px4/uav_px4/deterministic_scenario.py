@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 
 import rclpy
@@ -26,6 +27,10 @@ class DeterministicScenario(Node):
         self.declare_parameter("rate_hz", 10.0)
         self.declare_parameter("warmup_setpoints", 20)
         self.declare_parameter("yield_hold_s", 1.0)
+        self.declare_parameter("startup_status_max_age_s", 1.0)
+        self.startup_status_max_age = float(self.get_parameter("startup_status_max_age_s").value)
+        if not math.isfinite(self.startup_status_max_age) or not 0 < self.startup_status_max_age <= 2.0:
+            raise ValueError("startup_status_max_age_s must be in (0, 2]")
 
         self.enabled = bool(self.get_parameter("enabled").value)
         self.target_offset = (
@@ -78,6 +83,7 @@ class DeterministicScenario(Node):
         self.status_at = 0.0
         self.position_at = 0.0
         self.last_command = 0.0
+        self.last_wait_log = 0.0
         self.setpoint_counter = 0
         self.activated = False
         self.recovery_received = False
@@ -138,13 +144,23 @@ class DeterministicScenario(Node):
         )
 
         now = time.monotonic()
-        if self.status is None or now - self.status_at > 1.0 or now - self.position_at > 0.5:
+        if self.activated:
+            return
+        if (
+            self.status is None
+            or now - self.status_at > self.startup_status_max_age
+            or now - self.position_at > 0.5
+        ):
             self.setpoint_counter = 0
+            if now - self.last_wait_log >= 5.0:
+                self.last_wait_log = now
+                self.get_logger().info(
+                    f"Startup feedback age: status={now - self.status_at:.3f}s "
+                    f"position={now - self.position_at:.3f}s"
+                )
             return
         if not self.local_position.xy_valid or not self.local_position.z_valid:
             self.setpoint_counter = 0
-            return
-        if self.activated:
             return
         self.setpoint_counter += 1
         if self.setpoint_counter < self.warmup_setpoints or now - self.last_command < 1.0:

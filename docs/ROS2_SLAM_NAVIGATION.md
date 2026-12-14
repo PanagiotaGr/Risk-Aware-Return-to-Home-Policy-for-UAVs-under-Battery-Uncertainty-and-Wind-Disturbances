@@ -430,3 +430,7 @@ a short real-frame motion excerpt; it records edit timing and hashes.
 No AI-generated footage or invented telemetry is used. Hosted CI still uses
 software rendering; actual rendering performance and final visual quality
 require a successful runtime capture and review.
+
+## Full-HD runtime diagnosis
+
+Run 49347515030 produced genuine 1920x1080 footage of the new inspection site but remained disarmed. The 231 recorded status messages had median receipt interval 1.267 s, maximum 1.440 s, exceeding the previous 1 s startup gate. The high-risk SITL profile now uses 2 s for startup status age and logs feedback age, retaining valid position and PX4 preflight checks. The route fixture (49341422497) armed and began a 15-cell return but latched risk_assessment_expired. Additional logging distinguishes assessment age from belief changes; the existing 5 s validity and belief thresholds remain unchanged. Both new runtime outcomes remain unverified.

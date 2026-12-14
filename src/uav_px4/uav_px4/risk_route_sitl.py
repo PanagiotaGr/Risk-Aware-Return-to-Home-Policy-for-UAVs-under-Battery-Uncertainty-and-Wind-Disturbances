@@ -330,11 +330,17 @@ class RiskRouteSITL(Node):
                         return
                     self.publish_path(candidate.voxels)
                 self.approved = (stamp, sampled_belief, candidate)
-        if self.approved is not None and (
-            now - self.approved[0] > 5.0 or not self.belief_close(self.approved[1], belief)
-        ):
-            self.invalidate("risk_assessment_expired")
-            return
+        if self.approved is not None:
+            age = now - self.approved[0]
+            close = self.belief_close(self.approved[1], belief)
+            if age > 5.0 or not close:
+                self.get_logger().error(
+                    f"Risk assessment invalidated: age_s={age:.3f}, "
+                    f"belief_close={close}, approved={self.approved[1]}, "
+                    f"current={belief}, assessment_pending={self.job is not None}"
+                )
+                self.invalidate("risk_assessment_expired")
+                return
         if self.job is None and now - self.last_request >= 1.0:
             self.last_request = now
             self.job = self.pool.submit(

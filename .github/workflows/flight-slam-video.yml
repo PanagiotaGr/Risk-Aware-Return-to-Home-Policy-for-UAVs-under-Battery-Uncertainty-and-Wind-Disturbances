@@ -15,6 +15,9 @@ on:
       - "scripts/sitl/ci_px4_daemon.sh"
       - "scripts/sitl/verify_scenario.sh"
       - "src/uav_px4/uav_px4/deterministic_scenario.py"
+      - "src/uav_bringup/config/high_risk.yaml"
+      - "src/uav_px4/uav_px4/risk_route_sitl.py"
+      - "src/uav_px4/uav_px4/route_sitl_fixture.py"
       - "scripts/sitl/ci_short_dependencies.sh"
       - "scripts/sitl/flight_slam_capture.sh"
       - ".github/workflows/flight-slam-video.yml"
@@ -33,6 +36,9 @@ on:
       - "scripts/sitl/ci_px4_daemon.sh"
       - "scripts/sitl/verify_scenario.sh"
       - "src/uav_px4/uav_px4/deterministic_scenario.py"
+      - "src/uav_bringup/config/high_risk.yaml"
+      - "src/uav_px4/uav_px4/risk_route_sitl.py"
+      - "src/uav_px4/uav_px4/route_sitl_fixture.py"
       - ".github/workflows/flight-slam-video.yml"
   workflow_dispatch:
     inputs:
