@@ -381,3 +381,16 @@ for received camera/odometry data before moving the fixture. The changes
 require Gazebo runtime validation. Recent CI job failures still contain
 no accessible steps or logs. The earlier confirmed runner shutdown is
 not proof that all later failures have the same cause.
+
+## Registered RGB-D flight experiment
+
+The pinned PX4 Gazebo model revision `b6127f4ec20de867e215fb5f78ae88b80f371909`
+uses a separate 1920x1080 RGB camera and a 640x480 depth camera with different
+fields of view. Relabeling their frames does not register them. The experimental
+PR workflow prepares a single idealized Gazebo RGB-D sensor in a disposable
+dependency checkout, with a shared 640x480 image geometry and ground features
+for visual tracking. It records the original and modified SDF and source hashes.
+The existing high-risk PX4 native RTL probe and independent SLAM probe still
+have to pass; this is not closed-loop SLAM-guided flight. Runtime topic discovery,
+odometry and visual review remain mandatory. No original PX4 hardware model
+or real flight configuration is modified.
