@@ -1,0 +1,166 @@
+{
+  "scope": "Offline synthetic graph benchmark and feedback-tracker unit tests; not PX4, ROS, Gazebo or SLAM runtime evidence.",
+  "source_commit": "cb62e2062952807821edb31b6791bdcabf25d9b0",
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "pytest": "9.0.2"
+  },
+  "verified_source_blob_sha1": {
+    "risk_rth/models/battery.py": "dff56dd4433b1ed1d6551ce6c5ff512adcb8bad9",
+    "risk_rth/models/energy.py": "a28fb335fdf72616a3a61e91ad39426f1e4452b6",
+    "risk_rth/models/wind.py": "f212b48ce3397ebf86af45d27c1971911334caf5",
+    "risk_rth/uncertainty/monte_carlo.py": "0fbce5a294cafaa2a34eda700c513c90992be000",
+    "risk_rth/planning/route_tracking.py": "1ae91324a74f215040678b319837d9dce8d32674",
+    "risk_rth/planning/voxel_lab.py": "840e6e05d883a1f1a76d33c4edff6e4179d809bd",
+    "risk_rth/planning/voxel_reference.py": "2b70777837a6f13898294118fe5c83e1e5b7c8bd",
+    "tests/test_route_tracking.py": "60120ff97d74d7753f8e3c07b28ae9762f78c2fc",
+    "tests/test_voxel_reference.py": "e2911235e94788e045d0903851d08174ba6c6c8b"
+  },
+  "tests": {
+    "passed": 15,
+    "failed": 0,
+    "files": [
+      "tests/test_route_tracking.py",
+      "tests/test_voxel_reference.py"
+    ],
+    "method": "Run pytest -q in a temporary subset of the repository; local git hash-object matched each remote blob."
+  },
+  "benchmark": {
+    "method": "Direct invocation of compare_routes/select_route using the same parameters as scripts/run_voxel_reference.py, not a complete checkout or the plotting script.",
+    "cases": 90,
+    "mc_samples_per_candidate": 512,
+    "battery_capacity_wh": 10,
+    "soc_std": 0.03,
+    "wind_std_mps": 0.5,
+    "vertical_wh_per_m": 0.06,
+    "extra_reserve_wh": 0.1,
+    "threshold": 0.95,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "summary": [
+      {
+        "soc": 0.08,
+        "wind_ne": [
+          0,
+          0
+        ],
+        "counts": {
+          "rejected": 10
+        }
+      },
+      {
+        "soc": 0.08,
+        "wind_ne": [
+          0,
+          -5
+        ],
+        "counts": {
+          "rejected": 10
+        }
+      },
+      {
+        "soc": 0.08,
+        "wind_ne": [
+          0,
+          5
+        ],
+        "counts": {
+          "rejected": 10
+        }
+      },
+      {
+        "soc": 0.15,
+        "wind_ne": [
+          0,
+          0
+        ],
+        "counts": {
+          "rejected": 10
+        }
+      },
+      {
+        "soc": 0.15,
+        "wind_ne": [
+          0,
+          -5
+        ],
+        "counts": {
+          "rejected": 10
+        }
+      },
+      {
+        "soc": 0.15,
+        "wind_ne": [
+          0,
+          5
+        ],
+        "counts": {
+          "rejected": 10
+        }
+      },
+      {
+        "soc": 0.5,
+        "wind_ne": [
+          0,
+          0
+        ],
+        "counts": {
+          "shortest": 10
+        }
+      },
+      {
+        "soc": 0.5,
+        "wind_ne": [
+          0,
+          -5
+        ],
+        "counts": {
+          "shortest": 10
+        }
+      },
+      {
+        "soc": 0.5,
+        "wind_ne": [
+          0,
+          5
+        ],
+        "counts": {
+          "shortest": 10
+        }
+      }
+    ]
+  },
+  "fixture_route_offline": {
+    "resolution_m": 0.5,
+    "soc": 0.9,
+    "wind_ne": [
+      0,
+      0
+    ],
+    "wind_std_mps": 0.5,
+    "seed": 7,
+    "vertical_wh_per_m": 0.06,
+    "extra_reserve_wh": 0.2,
+    "voxels": 15,
+    "length_m": 7,
+    "p_safe": 1,
+    "ci_low": 0.9925527526279385,
+    "scope": "Synthetic map graph assessment only, not a measured flight path."
+  },
+  "limitations": [
+    "No independently executed ROS build, Gazebo flight, sensor stream or integrated SLAM verification.",
+    "Energy probability is conditional on the specified model; this does not demonstrate calibration, collision safety or superior energy-aware policy performance.",
+    "Only a focused Python subset was tested, not the entire repository."
+  ]
+}

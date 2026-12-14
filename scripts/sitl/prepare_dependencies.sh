@@ -40,11 +40,19 @@ if [[ "${AGENT_USE_ROS_DDS:-0}" == "1" ]]; then
     set +u
     source /opt/ros/jazzy/setup.bash
     set -u
+    # Fail early rather than silently rebuilding the DDS stack on a constrained runner.
+    for pkg in fastrtps fastcdr; do
+      dpkg-query -W -f='${Status}\n' "ros-jazzy-$pkg" | grep -qx "install ok installed" || {
+        echo "Install ros-jazzy-$pkg before building with AGENT_USE_ROS_DDS=1" >&2; exit 2;
+      }
+    done
     cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build-ros-dds" \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX="$AGENT_DIR/install" \
       -DUAGENT_USE_SYSTEM_FASTDDS=ON \
-      -DUAGENT_USE_SYSTEM_FASTCDR=ON
+      -DUAGENT_USE_SYSTEM_FASTCDR=ON \
+      -DUAGENT_BUILD_TESTS=OFF \
+      -DUAGENT_P2P_PROFILE=OFF
     cmake --build "$AGENT_DIR/build-ros-dds" --parallel "${AGENT_BUILD_JOBS:-2}"
     cmake --install "$AGENT_DIR/build-ros-dds"
     export LD_LIBRARY_PATH="$AGENT_DIR/install/lib:$AGENT_DIR/install/lib64:${LD_LIBRARY_PATH:-}"

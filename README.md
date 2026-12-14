@@ -19,9 +19,25 @@
 
 ---
 
-## 3D flight simulation — ROS 2 / PX4 / Gazebo
+## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
-The ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization are now on `main` after successful ROS package builds and tests. Full SITL flight and graphical execution remain unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
+<!-- ROS2_MEDIA_START -->
+**Gazebo + RViz2 video:** pending an actual successful recorded run. No simulated-flight animation or external video is substituted for this project's evidence.
+<!-- ROS2_MEDIA_END -->
+
+[![Gazebo / SLAM CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) [![PX4 SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml)
+
+| Actual capture | Evidence status |
+|---|---|
+| [Gazebo + RViz2 RGB-D mapping lab](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) | Candidate capture pipeline; not a drone flight |
+| [PX4 camera flight + concurrent SLAM](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/flight-slam-video.yml) | Manual workflow, requires verified registered RGB-D topics; not SLAM-guided flight |
+| [Offline navigation experiments](evidence/voxel_navigation/offline_summary.json) | 15 focused Python tests and 90 synthetic cases; not flight evidence |
+
+The capture pipeline produces a full MP4 and an animated GIF for inline README display after visual review. The [publication helper](scripts/sitl/publish_readme_media.py) checks matching flight/SLAM evidence and media hashes before adding those assets.
+
+See [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md) for the architecture, experiment boundaries and review procedure. The latest failures do not have accessible logs or media artifacts. An earlier runner terminated while compiling Fast DDS, before Gazebo flight began.
+
+The original ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization previously passed ROS package builds and tests. The SLAM and 3D navigation extensions in PR #96 are still runtime-unverified. Full SITL flight and graphical execution remain unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
 
 ```mermaid
 flowchart LR

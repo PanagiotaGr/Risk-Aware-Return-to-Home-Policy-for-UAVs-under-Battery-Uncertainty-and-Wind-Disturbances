@@ -66,10 +66,18 @@ jobs:
           ros2 interface show uav_interfaces/msg/MissionSupervisorDecision
           ros2 launch uav_bringup px4_risk_sitl.launch.py --show-args
 
+      - name: Upload ROS build diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ros2-build-diagnostics
+          if-no-files-found: warn
+          path: log/
+
   px4-gazebo-sitl:
     runs-on: ubuntu-24.04
     needs: ros2-build
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -80,7 +88,7 @@ jobs:
       - name: Install host build tooling
         run: |
           sudo apt-get update
-          sudo apt-get install -y             python3-colcon-common-extensions             python3-pip             cmake             build-essential python3-matplotlib
+          sudo apt-get install -y             python3-colcon-common-extensions             python3-pip             cmake             build-essential python3-matplotlib ros-jazzy-fastrtps ros-jazzy-fastcdr
 
       - name: Prepare pinned PX4, px4_msgs, Gazebo dependencies, and DDS agent
         env:
@@ -149,6 +157,8 @@ jobs:
           name: px4-gazebo-sitl-evidence
           if-no-files-found: warn
           path: |
+            log/
+            .deps/Micro-XRCE-DDS-Agent/build-ros-dds/CMakeCache.txt
             .deps/Micro-XRCE-DDS-Agent/agent-linkage.log
             .deps/Micro-XRCE-DDS-Agent/agent-help.log
             results/sitl/high_risk/*.log

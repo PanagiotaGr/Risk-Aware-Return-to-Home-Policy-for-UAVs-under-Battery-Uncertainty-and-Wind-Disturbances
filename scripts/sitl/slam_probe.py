@@ -74,6 +74,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--seconds", type=float, default=65.0)
+    parser.add_argument("--scope", choices=("fixture", "px4_camera"), default="fixture")
     args = parser.parse_args()
     rclpy.init()
     probe = Probe()
@@ -82,6 +83,8 @@ def main():
         while rclpy.ok() and time.monotonic() < until:
             rclpy.spin_once(probe, timeout_sec=0.2)
         result = probe.result()
+        if args.scope == "px4_camera":
+            result["evidence_scope"] = "PX4 camera perception smoke; not SLAM accuracy or guided flight"
         args.output.write_text(json.dumps(result, indent=2) + "\n")
         print(json.dumps(result, indent=2))
         return 0 if result["passed"] else 1

@@ -170,3 +170,195 @@ executor with single command authority and collision/failsafe tests.
 These remain unimplemented; do not activate flight control from reference
 paths or use this branch on a real aircraft. No results or videos are
 claimed until the actual corresponding artifacts are available.
+
+## Observed OctoMap preview (new; runtime not validated)
+
+The optional uav_mapping_preview ROS package decodes actual full RTAB-Map
+OctoMap messages (ColorOcTree or OcTree), checks frame and resolution,
+samples bounded known-free cell centers, and publishes a separate geometric
+reference path. Unknown voxels are never converted to free cells. This is
+a read-only laboratory map preview, not aircraft navigation or an energy
+risk estimate in PX4 coordinates. The map is not assumed to be north-aligned.
+
+Install the package dependencies and build separately:
+
+    sudo apt install liboctomap-dev ros-jazzy-octomap-msgs ros-jazzy-sensor-msgs-py
+    source /opt/ros/jazzy/setup.bash
+    python3 -m pip install --user --break-system-packages -e .
+    colcon build --base-paths src/uav_mapping_preview --packages-select uav_mapping_preview
+    source install/setup.bash
+    ros2 launch uav_mapping_preview preview.launch.py
+
+By default the reference path is disabled. Inspect the actual map in RViz2
+first. For a controlled laboratory preview, start the exporter and preview
+node separately with explicit distinct start_cell and goal_cell in slam_map
+and enable_preview=true. These are voxel indices, not PX4 waypoints.
+The path is cleared on map rejection, no known-free route or stale stream
+while the simulator clock advances. There is deliberately no command
+publisher. Validate RTAB-Map's octomap_full output and exact 0.1 m
+resolution before interpreting the preview. The separate build workflow
+does not by itself prove map runtime functionality.
+
+## Offline localization accuracy and alignment
+
+The rigid SE(3) evaluator fits only rotation and translation using a
+chronological fit subset, then reports translation ATE and relative
+displacement errors on a disjoint held-out subset. It does not claim
+orientation accuracy, identify camera extrinsics, estimate clock offset,
+or publish a live transform. The input must describe corresponding
+positions of the same physical point (camera center or corrected body
+origin), sampled on a verified common clock. Raw PX4 local positions are
+not independent ground truth; use Gazebo reference poses for accuracy.
+Do not infer a live PX4 frame from these metrics alone.
+
+    pytest -q tests/test_pose_alignment.py
+    python scripts/evaluate_pose_alignment.py --pairs matched.json --fit-count 50 --output results/alignment/report.json
+
+Input fields: timestamps_s (ordered unique seconds), slam_xyz_m and
+reference_xyz_m (Nx3 metres), common_clock_confirmed and
+same_physical_point_confirmed (true only when independently checked).
+Use the same sampling cadence when comparing relative displacement
+metrics between runs. Save raw reference and estimator data and record
+the matching procedure; the report records the input SHA256.
+
+## Concurrent camera-equipped native RTL and SLAM capture
+
+The flight_slam_capture.sh wrapper runs the strict native RTL verifier
+on gz_x500_depth and a separate SLAM observer in the same Gazebo partition
+and ROS domain. It delays the existing mission until actual camera headers
+are received; it records both streams in one bag and requires both probes
+to pass. It never uses the SLAM path to command the aircraft. Because the
+stock x500 depth model can expose separate optical sensors, the wrapper
+requires independently checked registered depth, intrinsics and exact
+topic names; it does not invent these values or certify registration.
+
+Use the existing pinned SITL setup with perception dependencies installed,
+then provide GZ_RGB, GZ_DEPTH, GZ_INFO, GZ_CLOCK and REGISTERED_RGBD=true
+only after reviewing calibration. Run bash scripts/sitl/flight_slam_capture.sh.
+The default world may be too featureless for visual odometry; report that
+failure rather than substituting a fabricated map. This combined experiment
+is still runtime-unvalidated. A passing pair of smoke checks does not
+establish time alignment, pose accuracy, obstacle avoidance or guided flight.
+
+## Route tracking core
+
+The route_tracking module defines a gravity-aligned, explicitly calibrated
+map-to-PX4-NED transform and a stateful adjacent-cell tracking algorithm.
+A target is latched until reached, never changed merely because the
+vehicle moved away from the previous voxel centre. The tracker rejects
+unknown/invalid remaining cells and rejects off-route position feedback.
+Nine focused tests passed in an isolated Python 3.13/NumPy environment
+(2026-12-14); they test transforms, validation, waypoint state and an
+ideal bounded-step feedback plant. These are not ROS or flight tests.
+
+## Live energy-risk route planning and experimental SITL handover
+
+A new risk_route_sitl ROS node consumes the observed known-free voxels,
+namespaced PX4 position/status, battery/wind observations, and the original
+mission supervisor's home-recovery decision. It transforms between an
+explicitly calibrated gravity-aligned map and PX4 local NED, rotates wind
+into map coordinates, computes candidate paths on clearance-eroded known
+space, and re-evaluates remaining path energy with updated common-random
+Monte Carlo draws. Route planning runs on a separate worker; stale inputs,
+position resets, invalid path clearance or insufficient lower confidence
+bound invalidate the route. The node only handles a home hover target,
+not alternate or emergency land commands. Energy risk is conditional on
+the existing model; this does not prove dynamic clearance or safety.
+
+The default mode is read-only and requires a real independently checked
+calibration and goal. The example risk_route_sitl.yaml intentionally
+refuses to start until these are supplied. Use matching RTAB-Map grid
+resolution and exporter resolution (0.5 m or larger for command tests).
+The stock 0.1 m laboratory preview remains unchanged. The mapping
+preview's bounds must cover the selected flight and home hover point.
+
+Launch with the existing isolated SITL DDS namespace uav_route_sitl
+(PX4_UXRCE_DDS_NS=uav_route_sitl); no physical aircraft or shared DDS
+network. Use the existing research configuration and a copy of the
+example route configuration with independently verified calibration.
+
+    ros2 launch uav_bringup risk_route_sitl.launch.py \
+      research_config:=/absolute/path/high_risk.yaml \
+      route_config:=/absolute/path/verified-route.yaml
+
+The launch intentionally does not start the old scenario or mission
+executor. The new node publishes the screened path in slam_map and a
+status topic. It does NOT arm or change PX4 flight modes. Command mode
+is an unvalidated experimental handover interface limited to an isolated
+GitHub runner, local-only DDS discovery and the dedicated namespace. It
+requires an already armed OFFBOARD simulator, no competing ROS command
+publisher, and all input and risk gates. Loss of a gate stops setpoints
+and latches a fault after commands have begun; the native PX4 offboard-loss
+response must be independently configured and tested. This is not a
+guaranteed safe fallback or an operational controller.
+
+Full autonomous takeoff/exploration/handover/landing and verification of
+camera extrinsics, live alignment and dynamic obstacle clearance are still
+missing. Do not enable execution merely by toggling the example flags.
+See PX4 v1.17 Offboard documentation and uXRCE-DDS namespace documentation.
+
+## Isolated PX4 route-execution fixture
+
+The px4-route-execution-fixture GitHub workflow builds the actual pinned
+PX4/Gazebo and ROS stack and runs a separate experimental x500 test in the
+default empty world. The fixture supplies a **synthetic** known-free grid
+with a virtual forbidden region and a labeled injected home-recovery
+decision. It uses actual PX4 position and battery telemetry (wind fallback
+may be configured), takes off and reaches an outbound hover, hands over
+only after an approved geometric/energy route is available, then expects
+tracked return to the home hover and native landing/disarm. It rejects
+unexpected loss of offboard, an invalid reference path, entry into the
+virtual forbidden region, stale telemetry and timeout. The experiment
+records the route, actual position samples, ROS bag, logs and gate result.
+The simulated region is NOT a physical obstacle, the injected trigger
+is NOT a measured supervisor result and the map is NOT a SLAM map.
+This workflow is a proposed executable runtime test and has not passed
+until a real runner produces its recorded evidence. It does not replace
+the separate camera-equipped observed-SLAM experiment.
+
+## Verified focused offline results
+
+A hash-checked nine-file Python subset was executed independently with
+Python 3.13.5 and NumPy 2.3.5. The 15 tests from test_route_tracking.py and
+test_voxel_reference.py passed. The same 90-case parameter grid as the
+reference benchmark was evaluated directly: 60 route decisions were
+rejected at SoC 0.08/0.15, and 30 shortest paths selected at SoC 0.5.
+No superiority of the energy-aware candidate was established in this
+particular synthetic grid. The separate synthetic fixture path contained
+15 cells (7 m) with a model-conditional Wilson lower bound of 0.99255.
+See evidence/voxel_navigation/offline_summary.json for the exact tested
+blob hashes and parameter grid. No Gazebo trajectory or video is claimed.
+
+## README video evidence workflow
+
+The new capture_ros_desktop.sh records the real X11 desktop using FFmpeg
+and tiles actual Gazebo and RViz2 windows. It checks the experiment exit
+status, both windows, complete recording, nonempty SLAM cloud and (flight
+mode) both strict probes and PX4 telemetry. It generates candidate.mp4,
+preview.gif and a source-revision/SHA256 manifest only after those gates.
+A human must inspect the footage and match its metadata before embedding
+it in README. The lab is a moving camera fixture, not aircraft flight.
+The separate flight-slam-video manual workflow requires verified camera
+registration and actual Gazebo topic names. Its output is concurrent native
+RTL and SLAM, not autonomous SLAM-guided flight. No automatic publishing
+or repository write permission is granted to the capture workflows.
+
+The previous accessible SITL log (run 49251292509, job 151528476115)
+shows exit 143 due to a runner shutdown during Fast DDS compilation.
+Recent failed jobs lack logs/artifacts; their root causes remain unknown.
+The workflows now install the Jazzy DDS libraries explicitly and disable
+the unused XRCE Agent P2P profile for this UDP simulation; runtime
+verification is still required. The lab runs once per pull request instead
+of twice for the same branch push. Capture failures retain available logs.
+
+After reviewing a successful flight capture, the README publication helper
+checks capture/probe status, nonempty telemetry, Git revision, media sizes,
+file signatures and SHA256 hashes, copies the actual GIF and MP4, and
+replaces only the marked README section:
+
+    python scripts/sitl/publish_readme_media.py --capture results/ros2-video/flight --reviewed
+
+The review flag is an explicit human assertion, not automated evidence of
+visual correctness. Commit the media and updated README together after
+review. The helper rejects a lab capture as a flight. Its four isolated
+synthetic filesystem tests passed locally (no real flight or video tested).

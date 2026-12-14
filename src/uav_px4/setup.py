@@ -25,6 +25,8 @@ setup(
             "sitl_probe = uav_px4.sitl_probe:main",
             "navigation_view = uav_px4.navigation_view:main",
             "evidence_recorder = uav_px4.evidence_recorder:main",
+            "risk_route_sitl = uav_px4.risk_route_sitl:main",
+            "route_sitl_fixture = uav_px4.route_sitl_fixture:main",
         ],
     },
 )

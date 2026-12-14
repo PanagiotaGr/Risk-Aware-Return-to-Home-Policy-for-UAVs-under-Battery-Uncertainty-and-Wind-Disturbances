@@ -28,6 +28,24 @@ Visualization Manager:
         Value: /uav/slam/odom
         Reliability Policy: Best Effort
       Keep: 100
+    - Class: rviz_default_plugins/Path
+      Name: Observed map reference path (not flight)
+      Enabled: true
+      Topic:
+        Value: /uav/mapping/reference_path
+        Reliability Policy: Reliable
+      Color: 255; 180; 30
+      Line Style: Lines
+      Pose Style: None
+    - Class: rviz_default_plugins/Path
+      Name: Risk-screened live route (experimental)
+      Enabled: true
+      Topic:
+        Value: /uav/mapping/risk_route
+        Reliability Policy: Reliable
+      Color: 40; 220; 100
+      Line Style: Lines
+      Pose Style: None
   Global Options:
     Fixed Frame: slam_map
     Background Color: 24; 28; 36

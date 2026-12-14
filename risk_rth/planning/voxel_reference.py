@@ -7,6 +7,7 @@ reference planner, not a dynamically feasible flight controller.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from heapq import heappop, heappush
@@ -128,6 +129,66 @@ def segment_energy(
     )
 
 
+def _assess_sampled_route(
+    name: str,
+    grid: VoxelMap,
+    route: tuple[Voxel, ...],
+    winds: np.ndarray,
+    available: np.ndarray,
+    energy: EnergyModel,
+    vertical_wh_per_m: float,
+    estimator: MonteCarloRiskEstimator,
+    extra_reserve_wh: float,
+) -> RouteAssessment:
+    """Sum per-direction costs using identical wind samples for all edges."""
+    steps = Counter(
+        tuple(b - a for a, b in zip(p, q)) for p, q in zip(route, route[1:])
+    )
+    if not route or any(p not in grid.free for p in route) or any(d not in STEPS for d in steps):
+        raise ValueError("invalid known-free voxel route")
+    required = np.full(estimator.n_samples, extra_reserve_wh, dtype=float)
+    zero = np.zeros(3)
+    for step, count in steps.items():
+        end = np.asarray(step, dtype=float) * grid.resolution_m
+        required += count * np.array(
+            [segment_energy(zero, end, w, energy, vertical_wh_per_m) for w in winds]
+        )
+    return RouteAssessment(
+        name, route, (len(route) - 1) * grid.resolution_m,
+        float(required.mean() - extra_reserve_wh),
+        estimator.assess_energy_samples(required, available),
+    )
+
+
+def assess_fixed_route(
+    grid: VoxelMap,
+    route: tuple[Voxel, ...],
+    *,
+    soc: float,
+    battery: BatteryModel,
+    wind: WindModel,
+    energy: EnergyModel,
+    vertical_wh_per_m: float,
+    seed: int,
+    samples: int = 512,
+    extra_reserve_wh: float = 0.0,
+) -> RouteAssessment:
+    """Re-evaluate an existing connected route with updated energy beliefs."""
+    if not isfinite(soc) or not 0 <= soc <= 1:
+        raise ValueError("invalid state of charge")
+    if not isfinite(extra_reserve_wh) or extra_reserve_wh < 0:
+        raise ValueError("invalid extra reserve")
+    if not isfinite(vertical_wh_per_m) or vertical_wh_per_m <= 0:
+        raise ValueError("invalid vertical cost")
+    rng = np.random.default_rng(seed)
+    winds = wind.sample(samples, rng)
+    available = battery.sample_available_energy_wh(soc, samples, rng)
+    return _assess_sampled_route(
+        "remaining", grid, route, winds, available, energy,
+        vertical_wh_per_m, MonteCarloRiskEstimator(n_samples=samples), extra_reserve_wh,
+    )
+
+
 def compare_routes(
     grid: VoxelMap,
     start: Voxel,
@@ -151,13 +212,19 @@ def compare_routes(
         raise ValueError("invalid vertical cost")
     mean_wind = wind.deterministic()
 
+    costs = {
+        step: segment_energy(
+            np.zeros(3), np.asarray(step) * grid.resolution_m, mean_wind, energy, vertical_wh_per_m
+        )
+        for step in STEPS
+    }
+
     def cost(a, b):
-        p, q = grid.points((a, b))
-        return segment_energy(p, q, mean_wind, energy, vertical_wh_per_m)
+        return costs[tuple(q - p for p, q in zip(a, b))]
 
     candidates = {
         "shortest": astar(grid, start, goal),
-        "mean_energy": astar(grid, start, goal, cost),
+        "mean_energy": astar(grid, start, goal, cost, min(costs.values())),
     }
     rng = np.random.default_rng(seed)
     winds = wind.sample(samples, rng)
@@ -167,17 +234,9 @@ def compare_routes(
     for name, route in candidates.items():
         if route is None:
             continue
-        points = grid.points(route)
-        required = np.array([
-            sum(segment_energy(p, q, w, energy, vertical_wh_per_m)
-                for p, q in zip(points, points[1:]))
-            + extra_reserve_wh
-            for w in winds
-        ])
-        assessments.append(RouteAssessment(
-            name, route, (len(route) - 1) * grid.resolution_m,
-            float(required.mean() - extra_reserve_wh),
-            estimator.assess_energy_samples(required, available),
+        assessments.append(_assess_sampled_route(
+            name, grid, route, winds, available, energy, vertical_wh_per_m,
+            estimator, extra_reserve_wh,
         ))
     return assessments
 

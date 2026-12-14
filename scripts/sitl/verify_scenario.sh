@@ -8,6 +8,8 @@ PX4_DIR="${PX4_DIR:-$DEPS_DIR/PX4-Autopilot}"
 AGENT_DIR="${AGENT_DIR:-$DEPS_DIR/Micro-XRCE-DDS-Agent}"
 AGENT_BIN="${AGENT_BIN:-$AGENT_DIR/install/bin/MicroXRCEAgent}"
 PX4_WORLD="${PX4_WORLD:-default}"
+PX4_TARGET="${PX4_TARGET:-gz_x500}"
+case "$PX4_TARGET" in gz_x500|gz_x500_depth) ;; *) echo "Unsupported PX4_TARGET" >&2; exit 2 ;; esac
 RESULT_DIR="${RESULT_DIR:-$ROOT_DIR/results/sitl/$SCENARIO}"
 TIMEOUT_S="${TIMEOUT_S:-300}"
 if [[ "$TIMEOUT_S" =~ ^[0-9]+$ ]]; then TIMEOUT_S="${TIMEOUT_S}.0"; fi
@@ -31,7 +33,7 @@ fi
 mkdir -p "$RESULT_DIR"
 EVIDENCE_DIR="$(mktemp -d "$RESULT_DIR/evidence.XXXXXX")"
 git -C "$ROOT_DIR" rev-parse HEAD > "$EVIDENCE_DIR/revision.txt"
-printf "target=gz_x500\nworld=%s\n" "$PX4_WORLD" > "$EVIDENCE_DIR/gazebo-model.txt"
+printf "target=%s\nworld=%s\n" "$PX4_TARGET" "$PX4_WORLD" > "$EVIDENCE_DIR/gazebo-model.txt"
 cp "$ROOT_DIR/src/uav_bringup/config/${SCENARIO}.yaml" "$EVIDENCE_DIR/scenario.yaml"
 # ROS-generated setup scripts may read unset environment variables.
 set +u
@@ -57,13 +59,22 @@ echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID" | tee "$RESULT_DIR/environment.log"
 (
   cd "$PX4_DIR"
   if [[ "${SITL_GUI:-0}" == "1" ]]; then
-    env -u HEADLESS PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500
+    env -u HEADLESS PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl "$PX4_TARGET"
   else
-    HEADLESS=1 PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500
+    HEADLESS=1 PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl "$PX4_TARGET"
   fi
 ) >"$RESULT_DIR/px4_gazebo.log" 2>&1 &
 
 sleep 8
+
+# Optional perception readiness gate for the combined experiment.
+if [[ -n "${PERCEPTION_READY_FILE:-}" ]]; then
+  for ((attempt=0; attempt<120; attempt++)); do
+    [[ -f "$PERCEPTION_READY_FILE" ]] && break
+    sleep 1
+  done
+  [[ -f "$PERCEPTION_READY_FILE" ]] || { echo "Perception did not become ready" >&2; exit 2; }
+fi
 
 # Start the observer before the scenario, so early transitions are not missed.
 READY_FILE="$EVIDENCE_DIR/probe.ready"

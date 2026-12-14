@@ -93,6 +93,8 @@ def setup(context):
                 "publish_tf": True,
                 "database_path": str(database),
                 "Grid/3D": "true",
+                "Grid/CellSize": value("grid_cell_size"),
+                "Grid/RayTracing": "true",
             }],
             remappings=remaps, output="screen",
         ),
@@ -115,6 +117,7 @@ def generate_launch_description():
         DeclareLaunchArgument("gz_clock", default_value="/clock"),
         DeclareLaunchArgument("registered_rgbd", default_value="false"),
         DeclareLaunchArgument("database_path"),
+        DeclareLaunchArgument("grid_cell_size", default_value="0.1"),
         DeclareLaunchArgument("rviz", default_value="false"),
         OpaqueFunction(function=setup),
     ])

@@ -32,7 +32,11 @@ cleanup() {
   rm -rf "$ROS_HOME"
 }
 trap cleanup EXIT
-gz sim -s -r --headless-rendering "$ROOT/sim/worlds/slam_lab.sdf" > "$OUT/gazebo.log" 2>&1 &
+if [[ "${SLAM_GUI:-0}" == 1 ]]; then
+  gz sim -r "$ROOT/sim/worlds/slam_lab.sdf" > "$OUT/gazebo.log" 2>&1 &
+else
+  gz sim -s -r --headless-rendering "$ROOT/sim/worlds/slam_lab.sdf" > "$OUT/gazebo.log" 2>&1 &
+fi
 gz_pid=$!
 ready=0
 for attempt in $(seq 1 90); do
@@ -40,24 +44,29 @@ for attempt in $(seq 1 90); do
   if grep -Fxq /lab/rgbd/image "$OUT/topics.txt" &&
      grep -Fxq /lab/rgbd/depth_image "$OUT/topics.txt" &&
      grep -Fxq /lab/rgbd/camera_info "$OUT/topics.txt" &&
-     grep -Fxq /clock "$OUT/topics.txt"; then ready=1; break; fi
+     { grep -Fxq /clock "$OUT/topics.txt" || grep -Fxq /world/slam_lab/clock "$OUT/topics.txt"; }; then ready=1; break; fi
   kill -0 "$gz_pid" || exit 1
   sleep 1
 done
 [[ "$ready" == 1 ]] || { cat "$OUT/topics.txt"; exit 1; }
 # One RGBD sensor with shared pixel geometry in this fixture only.
+CLOCK=/clock
+if ! grep -Fxq /clock "$OUT/topics.txt"; then CLOCK=/world/slam_lab/clock; fi
 ros2 launch "$ROOT/src/uav_bringup/launch/rgbd_slam.launch.py" \
   gz_rgb:=/lab/rgbd/image gz_depth:=/lab/rgbd/depth_image \
-  gz_info:=/lab/rgbd/camera_info gz_clock:=/clock \
+  gz_info:=/lab/rgbd/camera_info gz_clock:="$CLOCK" \
   registered_rgbd:=true database_path:="$OUT/map.db" rviz:="${SLAM_RVIZ:-false}" > "$OUT/slam.log" 2>&1 &
 launch_pid=$!
 ros2 bag record -o "$OUT/slam_bag" /clock /tf /tf_static \
   /uav/slam/odom /uav/slam/odom_info /uav/slam/cloud_map \
   /uav/slam/rgb/camera_info > "$OUT/bag.log" 2>&1 &
 bag_pid=$!
-python3 scripts/sitl/slam_probe.py --output "$OUT/probe.json" > "$OUT/probe.log" 2>&1 &
+for topic in /uav/slam/rgb/image /uav/slam/depth/image /uav/slam/rgb/camera_info; do
+  timeout 20 ros2 topic echo --once --qos-reliability best_effort "$topic" --field header >> "$OUT/readiness.log" 2>&1
+done
+python3 scripts/sitl/slam_probe.py --seconds 65 --output "$OUT/probe.json" > "$OUT/probe.log" 2>&1 &
 probe_pid=$!
-sleep 8
+sleep 5
 # Deterministic movement of an isolated laboratory camera, not an aircraft controller.
 for step in $(seq 1 20); do
   x="$(awk -v i="$step" 'BEGIN {printf "%.3f", i*0.04}')"
