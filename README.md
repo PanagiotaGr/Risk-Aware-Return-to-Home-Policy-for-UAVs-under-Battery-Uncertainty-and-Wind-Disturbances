@@ -49,6 +49,38 @@ python -m scripts.replay_measured_wind --download
 python -m scripts.evaluate_amovfly_battery_indicator --download
 ```
 
+### ROS 2 replay of a physical flight log
+
+[AMOVFLY held-out flight source](https://github.com/YujiaoHu/AMOVFLY-Dataset/blob/67069ed00ddbebd62b71aa9bb1272415e9b15ff8/FAVS/FAVS/UavG_P200A40VarS6_2.csv) · [ROS replay source](scripts/ros_measured_replay.py) · [Replay CI](.github/workflows/measured-ros2-replay.yml)
+
+A hash-checked replay publishes the 2,486 recorded samples in order (511.590 s,
+38.256 Wh integrated from measured voltage/current). The recorded position,
+battery indicator and relative airflow are preserved on
+`/uav/measured_replay/sample`; the recorded position trace is published to
+`/uav/measured_replay/recorded_path` for RViz2. The independent ROS 2
+subscriber checks exact sample order and contents. These are replay topics,
+not flight-control inputs, not live physical telemetry and not a calibrated
+ambient wind vector. The new runtime replay check is pending.
+
+With ROS 2 Jazzy sourced, run in two terminals (both using the same isolated
+ROS domain):
+
+```bash
+export ROS_DOMAIN_ID=43
+python -m scripts.ros_measured_replay summary --download
+python -m scripts.ros_measured_replay verify
+```
+
+```bash
+export ROS_DOMAIN_ID=43
+python -m scripts.ros_measured_replay publish
+```
+
+For RViz2, choose fixed frame `amovfly_logged_local` and add a Path display
+on `/uav/measured_replay/recorded_path` with Transient Local durability.
+The path represents logged positions, not estimated SLAM poses or aircraft
+attitude. No original source CSV is committed.
+
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
 <!-- ROS2_MEDIA_START -->

@@ -1,0 +1,64 @@
+name: measured-ros2-replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ros_measured_replay.py"
+      - "scripts/evaluate_amovfly_battery_indicator.py"
+      - "tests/test_ros_measured_replay.py"
+      - ".github/workflows/measured-ros2-replay.yml"
+  pull_request:
+    paths:
+      - "scripts/ros_measured_replay.py"
+      - "scripts/evaluate_amovfly_battery_indicator.py"
+      - "tests/test_ros_measured_replay.py"
+      - ".github/workflows/measured-ros2-replay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical-log-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      ROS_DOMAIN_ID: "43"
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/sitl/ci_apt_sources.sh
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+      - name: Install ROS interfaces
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ros-jazzy-rclpy ros-jazzy-std-msgs ros-jazzy-geometry-msgs ros-jazzy-nav-msgs
+      - name: Download exact pinned measured flight and check reference summary
+        run: |
+          python3 -m scripts.ros_measured_replay summary --download
+      - name: Replay and independently verify every measured sample
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          python3 -m scripts.ros_measured_replay verify --rate 20 &
+          receiver=$!
+          trap 'kill "$receiver" 2>/dev/null || true' EXIT
+          python3 -m scripts.ros_measured_replay publish --rate 20
+          wait "$receiver"
+          python3 - <<'PY'
+          import json
+          import math
+          from pathlib import Path
+
+          report = json.loads(Path("results/measured_ros2/report.json").read_text())
+          assert report["passed"] and report["received"] == report["samples"] == 2486
+          assert math.isclose(report["duration_s"], 511.5899999141693, abs_tol=1e-6)
+          assert math.isclose(report["energy_wh"], 38.2561285154723, abs_tol=1e-8)
+          print(json.dumps(report, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measured-ros2-replay-report
+          path: results/measured_ros2/report.json
+          if-no-files-found: warn
