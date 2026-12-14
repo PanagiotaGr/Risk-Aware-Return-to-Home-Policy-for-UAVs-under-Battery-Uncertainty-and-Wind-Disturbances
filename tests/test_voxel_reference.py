@@ -8,6 +8,7 @@ from risk_rth.models.wind import WindModel
 from risk_rth.planning.voxel_lab import lab_map
 from risk_rth.planning.voxel_reference import (
     VoxelMap,
+    assess_fixed_route,
     astar,
     compare_routes,
     select_route,
@@ -50,8 +51,9 @@ def test_risk_selection_and_repeatability():
     assert len(high) == 2
     assert select_route(high) is not None
     repeat = compare_routes(grid, start, goal, soc=0.9, **kwargs)
-    assert np.array_equal(high[0].risk.required_energy_samples_wh,
-                          repeat[0].risk.required_energy_samples_wh)
+    assert np.array_equal(
+        high[0].risk.required_energy_samples_wh, repeat[0].risk.required_energy_samples_wh
+    )
     low = compare_routes(grid, start, goal, soc=0.01, **kwargs)
     assert select_route(low) is None
 
@@ -64,8 +66,6 @@ def test_reuse_wilson_interval():
 
 
 def test_fixed_route_reassessment_uses_same_energy_samples():
-    from risk_rth.planning.voxel_reference import assess_fixed_route
-
     grid, start, goal = lab_map()
     kwargs = dict(
         soc=0.9,
@@ -80,6 +80,7 @@ def test_fixed_route_reassessment_uses_same_energy_samples():
     candidates = compare_routes(grid, start, goal, **kwargs)
     for candidate in candidates:
         fixed = assess_fixed_route(grid, candidate.voxels, **kwargs)
-        assert np.allclose(candidate.risk.required_energy_samples_wh,
-                           fixed.risk.required_energy_samples_wh)
+        assert np.allclose(
+            candidate.risk.required_energy_samples_wh, fixed.risk.required_energy_samples_wh
+        )
         assert candidate.risk.p_safe == fixed.risk.p_safe

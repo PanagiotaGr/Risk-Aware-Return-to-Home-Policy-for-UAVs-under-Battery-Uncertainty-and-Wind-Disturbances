@@ -11,6 +11,10 @@ export ROS_HOME="$(mktemp -d)"
 OUT="${RESULT_DIR:-$ROOT/results/slam/lab}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
+if [[ -e "$OUT/probe.ready" || -e "$OUT/map.db" || -e "$OUT/revision.txt" ]]; then
+  echo "Use a fresh SLAM evidence directory" >&2
+  exit 2
+fi
 git rev-parse HEAD > "$OUT/revision.txt"
 cleanup() {
   for pid in ${bag_pid:-} ${probe_pid:-} ${launch_pid:-} ${gz_pid:-}; do
@@ -64,17 +68,24 @@ bag_pid=$!
 for topic in /uav/slam/rgb/image /uav/slam/depth/image /uav/slam/rgb/camera_info; do
   timeout 20 ros2 topic echo --once --qos-reliability best_effort "$topic" --field header >> "$OUT/readiness.log" 2>&1
 done
-python3 scripts/sitl/slam_probe.py --seconds 65 --output "$OUT/probe.json" > "$OUT/probe.log" 2>&1 &
+python3 scripts/sitl/slam_probe.py --seconds 90 --ready-file "$OUT/probe.ready" --output "$OUT/probe.json" > "$OUT/probe.log" 2>&1 &
 probe_pid=$!
-sleep 5
+for attempt in $(seq 1 30); do
+  [[ -f "$OUT/probe.ready" ]] && break
+  kill -0 "$probe_pid" || exit 1
+  sleep 1
+done
+[[ -f "$OUT/probe.ready" ]] || { echo "SLAM odometry never initialized" >&2; exit 1; }
 # Deterministic movement of an isolated laboratory camera, not an aircraft controller.
 for step in $(seq 1 20); do
   x="$(awk -v i="$step" 'BEGIN {printf "%.3f", i*0.04}')"
   y="$(awk -v i="$step" 'BEGIN {printf "%.3f", i*0.025}')"
-  gz service -s /world/slam_lab/set_pose --reqtype gz.msgs.Pose \
+  response="$(gz service -s /world/slam_lab/set_pose --reqtype gz.msgs.Pose \
     --reptype gz.msgs.Boolean --timeout 2000 \
     --req "name: 'rgbd_rig', position: {x: $x, y: $y, z: 1.2}, orientation: {w: 1}" \
-    >> "$OUT/motion.log"
+    2>&1)"
+  printf 'step=%s\n%s\n' "$step" "$response" >> "$OUT/motion.log"
+  grep -Eq "data: true" <<< "$response" || { echo "Pose update failed at step $step" >&2; exit 1; }
   sleep 0.8
 done
 wait "$probe_pid"

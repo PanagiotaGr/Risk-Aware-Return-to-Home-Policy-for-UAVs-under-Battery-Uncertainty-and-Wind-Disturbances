@@ -362,3 +362,22 @@ The review flag is an explicit human assertion, not automated evidence of
 visual correctness. Commit the media and updated README together after
 review. The helper rejects a lab capture as a flight. Its four isolated
 synthetic filesystem tests passed locally (no real flight or video tested).
+
+## CI repair follow-up
+
+The Python 3.13 matrix installs NumPy 2, which no longer exposes np.math.
+The existing 2D return path calculation now uses standard-library math.erf;
+a focused regression verifies the zero-margin probability. The local
+NumPy 2.3.5 run passed and both regression source blob hashes matched GitHub.
+The new benchmark removed an unused NumPy import and moved Agg backend
+selection inside main; selected new sources have been reformatted. Full
+Ruff/Black verification is pending a runner (not installed locally).
+
+The pinned XRCE Agent's CMakeLists supports direct compilation with
+UAGENT_SUPERBUILD=OFF and system DDS/CDR/logger dependencies. The Jazzy
+build path now explicitly selects those options and installs libspdlog-dev.
+No DDS tests are bypassed. The camera lab uses contrast panels and waits
+for received camera/odometry data before moving the fixture. The changes
+require Gazebo runtime validation. Recent CI job failures still contain
+no accessible steps or logs. The earlier confirmed runner shutdown is
+not proof that all later failures have the same cause.

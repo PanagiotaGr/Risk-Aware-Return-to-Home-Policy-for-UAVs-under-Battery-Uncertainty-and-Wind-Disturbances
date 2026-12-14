@@ -58,8 +58,10 @@ def center(cell: Cell, resolution: float) -> np.ndarray:
 
 
 def route_valid(route: tuple[Cell, ...], free: set[Cell] | frozenset[Cell]) -> bool:
-    return bool(route) and all(p in free for p in route) and all(
-        sum(abs(a - b) for a, b in zip(p, q)) == 1 for p, q in zip(route, route[1:])
+    return (
+        bool(route)
+        and all(p in free for p in route)
+        and all(sum(abs(a - b) for a, b in zip(p, q)) == 1 for p, q in zip(route, route[1:]))
     )
 
 
@@ -91,7 +93,7 @@ class RouteTracker:
         self.index = 0
 
     def remaining(self) -> tuple[Cell, ...]:
-        return self.route[max(0, self.index - 1):]
+        return self.route[max(0, self.index - 1) :]
 
     def step(self, position: Iterable[float], free: set[Cell]) -> TrackingResult:
         p = xyz(position)
@@ -99,7 +101,7 @@ class RouteTracker:
             self.reset()
             return TrackingResult("invalid_route", None)
         current = cell_at(p, self.resolution)
-        if current not in self.route[max(0, self.index - 1):self.index + 1]:
+        if current not in self.route[max(0, self.index - 1) : self.index + 1]:
             self.reset()
             return TrackingResult("off_route", None)
         target = center(self.route[self.index], self.resolution)

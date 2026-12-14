@@ -88,6 +88,7 @@ def setup(context):
             namespace="uav/slam", name="rtabmap",
             parameters=[common, {
                 "map_frame_id": "slam_map",
+                "subscribe_rgb": True,
                 "subscribe_depth": True,
                 "subscribe_odom_info": True,
                 "publish_tf": True,

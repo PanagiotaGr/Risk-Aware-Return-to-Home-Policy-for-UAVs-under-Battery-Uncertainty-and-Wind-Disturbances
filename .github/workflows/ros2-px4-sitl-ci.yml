@@ -88,7 +88,7 @@ jobs:
       - name: Install host build tooling
         run: |
           sudo apt-get update
-          sudo apt-get install -y             python3-colcon-common-extensions             python3-pip             cmake             build-essential python3-matplotlib ros-jazzy-fastrtps ros-jazzy-fastcdr
+          sudo apt-get install -y             python3-colcon-common-extensions             python3-pip             cmake             build-essential python3-matplotlib ros-jazzy-fastrtps ros-jazzy-fastcdr libspdlog-dev
 
       - name: Prepare pinned PX4, px4_msgs, Gazebo dependencies, and DDS agent
         env:

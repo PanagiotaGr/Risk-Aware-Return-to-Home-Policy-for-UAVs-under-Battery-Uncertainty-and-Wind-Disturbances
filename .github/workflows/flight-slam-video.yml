@@ -43,7 +43,7 @@ jobs:
       - name: Install runtime and capture dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-colcon-common-extensions python3-pip cmake build-essential ros-jazzy-fastrtps ros-jazzy-fastcdr ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-rviz2 ros-jazzy-rosbag2 ros-jazzy-tf2-ros xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri
+          sudo apt-get install -y python3-colcon-common-extensions python3-pip cmake build-essential ros-jazzy-fastrtps ros-jazzy-fastcdr libspdlog-dev ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-rviz2 ros-jazzy-rosbag2 ros-jazzy-tf2-ros xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri
       - run: bash scripts/sitl/prepare_dependencies.sh
       - name: Build PX4
         run: |

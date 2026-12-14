@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-colcon-common-extensions python3-pip liboctomap-dev ros-jazzy-octomap-msgs ros-jazzy-sensor-msgs-py ros-jazzy-nav-msgs ros-jazzy-geometry-msgs
+          sudo apt-get install -y python3-colcon-common-extensions python3-pip ros-jazzy-octomap ros-jazzy-octomap-msgs ros-jazzy-sensor-msgs-py ros-jazzy-nav-msgs ros-jazzy-geometry-msgs
       - name: Build read-only mapping package
         run: |
           source /opt/ros/jazzy/setup.bash

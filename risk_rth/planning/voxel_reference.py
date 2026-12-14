@@ -43,7 +43,8 @@ class VoxelMap:
         offsets = tuple(product(range(-cells, cells + 1), repeat=3))
         return VoxelMap(
             frozenset(
-                p for p in self.free
+                p
+                for p in self.free
                 if all(tuple(a + b for a, b in zip(p, d)) in self.free for d in offsets)
             ),
             self.resolution_m,
@@ -141,9 +142,7 @@ def _assess_sampled_route(
     extra_reserve_wh: float,
 ) -> RouteAssessment:
     """Sum per-direction costs using identical wind samples for all edges."""
-    steps = Counter(
-        tuple(b - a for a, b in zip(p, q)) for p, q in zip(route, route[1:])
-    )
+    steps = Counter(tuple(b - a for a, b in zip(p, q)) for p, q in zip(route, route[1:]))
     if not route or any(p not in grid.free for p in route) or any(d not in STEPS for d in steps):
         raise ValueError("invalid known-free voxel route")
     required = np.full(estimator.n_samples, extra_reserve_wh, dtype=float)
@@ -154,7 +153,9 @@ def _assess_sampled_route(
             [segment_energy(zero, end, w, energy, vertical_wh_per_m) for w in winds]
         )
     return RouteAssessment(
-        name, route, (len(route) - 1) * grid.resolution_m,
+        name,
+        route,
+        (len(route) - 1) * grid.resolution_m,
         float(required.mean() - extra_reserve_wh),
         estimator.assess_energy_samples(required, available),
     )
@@ -184,8 +185,15 @@ def assess_fixed_route(
     winds = wind.sample(samples, rng)
     available = battery.sample_available_energy_wh(soc, samples, rng)
     return _assess_sampled_route(
-        "remaining", grid, route, winds, available, energy,
-        vertical_wh_per_m, MonteCarloRiskEstimator(n_samples=samples), extra_reserve_wh,
+        "remaining",
+        grid,
+        route,
+        winds,
+        available,
+        energy,
+        vertical_wh_per_m,
+        MonteCarloRiskEstimator(n_samples=samples),
+        extra_reserve_wh,
     )
 
 
@@ -234,10 +242,19 @@ def compare_routes(
     for name, route in candidates.items():
         if route is None:
             continue
-        assessments.append(_assess_sampled_route(
-            name, grid, route, winds, available, energy, vertical_wh_per_m,
-            estimator, extra_reserve_wh,
-        ))
+        assessments.append(
+            _assess_sampled_route(
+                name,
+                grid,
+                route,
+                winds,
+                available,
+                energy,
+                vertical_wh_per_m,
+                estimator,
+                extra_reserve_wh,
+            )
+        )
     return assessments
 
 

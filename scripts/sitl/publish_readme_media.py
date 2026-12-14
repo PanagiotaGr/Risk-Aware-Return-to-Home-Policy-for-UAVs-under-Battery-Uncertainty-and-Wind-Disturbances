@@ -86,7 +86,7 @@ def publish(root: Path, capture: Path, *, reviewed: bool) -> None:
         f"{END}"
     )
     readme.write_text(
-        content[:content.index(START)] + block + content[content.index(END) + len(END):]
+        content[: content.index(START)] + block + content[content.index(END) + len(END) :]
     )
 
 
