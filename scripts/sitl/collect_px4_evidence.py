@@ -28,9 +28,7 @@ def collect(rootfs, output, max_bytes=MAX_BYTES):
     records = []
     skipped = []
     total = 0
-    logs = sorted(
-        p for p in (rootfs / "log").rglob("*.ulg") if p.is_file() and not p.is_symlink()
-    )
+    logs = sorted(p for p in (rootfs / "log").rglob("*.ulg") if p.is_file() and not p.is_symlink())
     candidates = [
         rootfs / name
         for name in ("parameters.bson", "parameters_backup.bson")
