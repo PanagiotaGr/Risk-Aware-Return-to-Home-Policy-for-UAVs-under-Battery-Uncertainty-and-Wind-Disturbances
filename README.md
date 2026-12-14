@@ -45,15 +45,17 @@ flowchart LR
 
 ### Launch the simulation locally from main
 
-Use an Ubuntu 24.04 graphical desktop with ROS 2 Jazzy, and the pinned dependency versions documented above. In the cloned repository:
+Use Ubuntu 24.04 with [ROS 2 Jazzy installed](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html). The local launcher checks prerequisites, explicitly installs/builds dependencies in setup mode, and preserves each run separately. A graphical desktop is required only for GUI mode. The check command may report missing tools before setup. In the cloned repository:
 
 ```bash
 git fetch origin
 git switch main
 git pull --ff-only origin main
-INSTALL_SYSTEM_DEPS=1 bash scripts/sitl/prepare_dependencies.sh
-bash scripts/sitl/build_ros2.sh
-SITL_GUI=1 SITL_RVIZ=true bash scripts/sitl/run_scenario.sh high_risk
+bash scripts/sitl/local_sitl.sh check
+bash scripts/sitl/local_sitl.sh setup
+bash scripts/sitl/local_sitl.sh verify high_risk
+# Optional graphical demonstration (separate run):
+bash scripts/sitl/local_sitl.sh gui high_risk
 ```
 
 Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For headless ordered return validation, use `bash scripts/sitl/verify_scenario.sh high_risk`. The verifier requires an armed outbound leg, a direct-return decision, native RTL and near-home disarm. `REQUIRE_HOME_DISARM=false` selects the weaker mode-transition smoke test.
