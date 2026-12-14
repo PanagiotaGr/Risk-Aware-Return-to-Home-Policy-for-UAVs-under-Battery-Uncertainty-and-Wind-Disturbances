@@ -62,6 +62,12 @@ Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home
 
 Each run records actual ROS/PX4 telemetry and the scenario/revision into `results/sitl/high_risk/evidence.*`. To render the recorded evidence, pass that run directory to `python3 scripts/sitl/render_flight_evidence.py <run-directory>`. The CI uploads available logs, JSONL telemetry, trajectory and plots; no placeholder trajectory is created. [Combined SITL validation run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49251292509). These outputs remain pending an actual run.
 
+### Measured-wind replay demonstration (offline model, not SITL)
+
+![Measured-wind replay — simulated distance and energy](assets/readme/measured_wind_demo.svg)
+
+This is an illustrative, post-hoc selected case from the already reproduced directional replay, not an actual Gazebo/PX4 flight. Measured wind magnitude comes from a pinned AMOVFLY hover log; orientation and battery budget are hypothetical. The derived histories reproduce the three committed outcomes. [Demo evidence and reproduction instructions](evidence/real_flight/amovfly/MEASURED_WIND_DEMO.md). Full 3D flight evidence remains pending.
+
 ## At a glance
 
 | Dimension | Current repository evidence |

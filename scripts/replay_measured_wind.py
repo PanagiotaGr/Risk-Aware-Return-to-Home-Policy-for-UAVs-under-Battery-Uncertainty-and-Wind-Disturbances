@@ -54,12 +54,14 @@ def power(v):
     return 1.371795150316837 * (induced + profile + parasitic + 12)
 
 
-def trial(wind, orientation, initial, mode):
+def trial(wind, orientation, initial, mode, history=None):
     if len(wind) != 120 or orientation not in (1, -1) or mode not in MODES:
         raise ValueError("Invalid scenario")
     if initial <= 0 or any(not math.isfinite(w) or w < 0 for w in wind):
         raise ValueError("Invalid energy or wind")
     pos, peak, remain, turn = 0, 0, initial, None
+    if history is not None:
+        history.append((0, 0, initial))
     reason = "timeout"
     for s, speed in enumerate(wind):
         w = orientation * speed
@@ -81,6 +83,8 @@ def trial(wind, orientation, initial, mode):
         remain -= e
         pos += direction
         peak = max(peak, pos)
+        if history is not None:
+            history.append((s + 1, pos * 8, remain))
         if turn is not None and pos == 0:
             reason = "returned_with_reserve" if remain >= 1 else "reserve_violation"
             break
