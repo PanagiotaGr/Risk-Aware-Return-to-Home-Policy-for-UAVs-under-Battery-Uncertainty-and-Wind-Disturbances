@@ -315,3 +315,7 @@ Pinned PX4 v1.17.0 appends `_v1` for the nonzero MESSAGE_VERSION of VehicleLocal
 ### Probe startup ordering
 
 The headless verifier starts the observer before launching the mission nodes and waits for a unique readiness marker. A missing marker or an early probe exit stops the run before the scenario is launched. The marker confirms subscription construction, not DDS discovery; runtime message delivery and flight verification still require SITL. The probe timeout now includes mission-node startup. The probe's exit code and logs are preserved.
+
+### Command acknowledgement evidence
+
+The executor status `published:<action>:<description>` denotes publication of a ROS command only (previously labelled `executed`). The read-only recorder also observes `/fmu/in/vehicle_command` and `/fmu/out/vehicle_command_ack` (both unversioned for the pinned PX4 v1.17 messages). It stores raw command IDs, source/target identifiers where available, result codes, result parameters and timestamps in JSONL. Best-effort volatile subscriptions intentionally avoid requesting historical command replay, but individual observations can be missed. An acknowledgement is not proof of home arrival or a uniquely matched request; the ordered home-disarm probe remains the separate recovery criterion. This change adds evidence instrumentation only, not a new flight control policy. Runtime validation is pending.
