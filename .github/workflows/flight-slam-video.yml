@@ -8,6 +8,10 @@ on:
       - "src/uav_bringup/config/rgbd_slam.rviz"
       - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/prepare_dependencies.sh"
+      - "scripts/sitl/ci_gcs.py"
+      - "scripts/sitl/ci_px4_daemon.sh"
+      - "scripts/sitl/verify_scenario.sh"
+      - "src/uav_px4/uav_px4/deterministic_scenario.py"
       - "scripts/sitl/ci_short_dependencies.sh"
       - "scripts/sitl/flight_slam_capture.sh"
       - ".github/workflows/flight-slam-video.yml"
@@ -19,6 +23,10 @@ on:
       - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/flight_slam_capture.sh"
       - "scripts/sitl/prepare_dependencies.sh"
+      - "scripts/sitl/ci_gcs.py"
+      - "scripts/sitl/ci_px4_daemon.sh"
+      - "scripts/sitl/verify_scenario.sh"
+      - "src/uav_px4/uav_px4/deterministic_scenario.py"
       - ".github/workflows/flight-slam-video.yml"
   workflow_dispatch:
     inputs:

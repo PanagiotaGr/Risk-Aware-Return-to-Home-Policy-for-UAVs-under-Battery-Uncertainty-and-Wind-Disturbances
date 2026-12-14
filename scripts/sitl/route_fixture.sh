@@ -18,18 +18,18 @@ OUT="$ROOT/results/route-sitl-fixture"
 mkdir -p "$OUT"
 git rev-parse HEAD > "$OUT/revision.txt"
 cleanup() {
-  for pid in ${bag_pid:-} ${route_pid:-} ${fixture_pid:-} ${adapter_pid:-} ${px4_pid:-} ${agent_pid:-}; do
+  for pid in ${bag_pid:-} ${route_pid:-} ${fixture_pid:-} ${adapter_pid:-} ${px4_pid:-} ${agent_pid:-} ${gcs_pid:-}; do
     kill -INT "$pid" 2>/dev/null || true
   done
   for attempt in $(seq 1 10); do
     alive=0
-    for pid in ${bag_pid:-} ${route_pid:-} ${fixture_pid:-} ${adapter_pid:-} ${px4_pid:-} ${agent_pid:-}; do
+    for pid in ${bag_pid:-} ${route_pid:-} ${fixture_pid:-} ${adapter_pid:-} ${px4_pid:-} ${agent_pid:-} ${gcs_pid:-}; do
       if kill -0 "$pid" 2>/dev/null; then alive=1; fi
     done
     [[ "$alive" == 0 ]] && break
     sleep 1
   done
-  for pid in ${bag_pid:-} ${route_pid:-} ${fixture_pid:-} ${adapter_pid:-} ${px4_pid:-} ${agent_pid:-}; do
+  for pid in ${bag_pid:-} ${route_pid:-} ${fixture_pid:-} ${adapter_pid:-} ${px4_pid:-} ${agent_pid:-} ${gcs_pid:-}; do
     kill -TERM "$pid" 2>/dev/null || true
   done
   wait 2>/dev/null || true
@@ -37,7 +37,10 @@ cleanup() {
 trap cleanup EXIT
 "$AGENT_BIN" udp4 -p 8888 > "$OUT/agent.log" 2>&1 &
 agent_pid=$!
-(cd "$PX4_DIR" && HEADLESS=1 PX4_GZ_WORLD=default make px4_sitl gz_x500) > "$OUT/px4.log" 2>&1 &
+python3 scripts/sitl/ci_gcs.py > "$OUT/gcs.log" 2>&1 &
+gcs_pid=$!
+export PX4_DIR
+HEADLESS=1 bash scripts/sitl/ci_px4_daemon.sh gz_x500 default > "$OUT/px4.log" 2>&1 &
 px4_pid=$!
 ros2 run uav_px4 telemetry_adapter --ros-args \
   -r /fmu/out/vehicle_local_position_v1:=/uav_route_sitl/fmu/out/vehicle_local_position_v1 \
@@ -47,6 +50,7 @@ ros2 run uav_px4 telemetry_adapter --ros-args \
 adapter_pid=$!
 ros2 bag record -o "$OUT/bag" /uav_route_sitl/fmu/out/vehicle_local_position_v1 \
   /uav_route_sitl/fmu/out/vehicle_status_v1 /uav_route_sitl/fmu/in/trajectory_setpoint \
+  /uav_route_sitl/fmu/out/vehicle_command_ack /uav_route_sitl/fmu/out/failsafe_flags \
   /uav/mapping/known_free /uav/mapping/risk_route /uav/mapping/risk_route_status \
   /uav/battery /uav/wind /uav/mission_supervisor/decision > "$OUT/bag.log" 2>&1 &
 bag_pid=$!

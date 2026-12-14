@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import time
+
 import rclpy
 from px4_msgs.msg import OffboardControlMode, TrajectorySetpoint, VehicleCommand
-from px4_msgs.msg import VehicleLocalPosition
+from px4_msgs.msg import VehicleCommandAck, VehicleLocalPosition, VehicleStatus
 from rclpy.node import Node
 
 from uav_interfaces.msg import MissionSupervisorDecision
@@ -61,6 +63,8 @@ class DeterministicScenario(Node):
             self._position_callback,
             qos,
         )
+        self.create_subscription(VehicleStatus, "/fmu/out/vehicle_status_v1", self._status_callback, qos)
+        self.create_subscription(VehicleCommandAck, "/fmu/out/vehicle_command_ack", self._ack_callback, qos)
         self.create_subscription(
             MissionSupervisorDecision,
             "/uav/mission_supervisor/decision",
@@ -70,6 +74,10 @@ class DeterministicScenario(Node):
 
         self.local_position: VehicleLocalPosition | None = None
         self.home_ned: tuple[float, float, float] | None = None
+        self.status = None
+        self.status_at = 0.0
+        self.position_at = 0.0
+        self.last_command = 0.0
         self.setpoint_counter = 0
         self.activated = False
         self.recovery_received = False
@@ -82,8 +90,17 @@ class DeterministicScenario(Node):
 
     def _position_callback(self, msg: VehicleLocalPosition) -> None:
         self.local_position = msg
+        self.position_at = time.monotonic()
         if self.home_ned is None and msg.xy_valid and msg.z_valid:
             self.home_ned = (float(msg.x), float(msg.y), float(msg.z))
+
+    def _status_callback(self, msg: VehicleStatus) -> None:
+        self.status = msg
+        self.status_at = time.monotonic()
+
+    def _ack_callback(self, msg: VehicleCommandAck) -> None:
+        if msg.command in (VehicleCommand.VEHICLE_CMD_DO_SET_MODE, VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM):
+            self.get_logger().info(f"PX4 command ack: command={msg.command} result={msg.result}")
 
     def _decision_callback(self, msg: MissionSupervisorDecision) -> None:
         if msg.recovery_action and not self.recovery_received:
@@ -120,15 +137,33 @@ class DeterministicScenario(Node):
             home_z - self.altitude_m,
         )
 
-        if not self.activated:
-            self.setpoint_counter += 1
-            if self.setpoint_counter >= self.warmup_setpoints:
-                self._set_offboard_mode()
-                self._arm()
-                self.activated = True
-                self.get_logger().info(
-                    "Offboard mode and arm commands sent after deterministic warmup."
-                )
+        now = time.monotonic()
+        if self.status is None or now - self.status_at > 1.0 or now - self.position_at > 0.5:
+            self.setpoint_counter = 0
+            return
+        if not self.local_position.xy_valid or not self.local_position.z_valid:
+            self.setpoint_counter = 0
+            return
+        if self.activated:
+            return
+        self.setpoint_counter += 1
+        if self.setpoint_counter < self.warmup_setpoints or now - self.last_command < 1.0:
+            return
+        offboard = self.status.nav_state == VehicleStatus.NAVIGATION_STATE_OFFBOARD
+        armed = self.status.arming_state == VehicleStatus.ARMING_STATE_ARMED
+        if offboard and armed:
+            self.activated = True
+            self.get_logger().info("PX4 confirmed OFFBOARD and armed.")
+            return
+        self.last_command = now
+        if not offboard:
+            self._set_offboard_mode()
+        elif self.status.pre_flight_checks_pass:
+            self._arm()
+        else:
+            self.get_logger().info(
+                f"Waiting for PX4 preflight checks; GCS lost={self.status.gcs_connection_lost}"
+            )
 
     def _publish_offboard_heartbeat(self) -> None:
         msg = OffboardControlMode()
