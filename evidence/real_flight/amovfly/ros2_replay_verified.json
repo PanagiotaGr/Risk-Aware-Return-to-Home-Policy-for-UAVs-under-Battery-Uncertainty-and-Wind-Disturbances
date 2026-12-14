@@ -1,0 +1,34 @@
+{
+  "source_revision": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "source_path": "FAVS/FAVS/UavG_P200A40VarS6_2.csv",
+  "source_blob": "dcff219f79b2d3f8968bbbacc277b9d4ac148a6f",
+  "samples": 2486,
+  "duration_s": 511.5899999141693,
+  "energy_wh": 38.2561285154723,
+  "relative_airflow_max_mps": 8.7,
+  "scope": "Recorded physical flight replay; not live flight or Gazebo control.",
+  "battery_indicator": "Logged fraction; not independently calibrated SoC.",
+  "airflow": "Sensor-relative airflow; not an ambient NED wind vector.",
+  "frame": "Logged local position axes; not aligned to PX4 or SLAM.",
+  "received": 2486,
+  "playback_rate": 20,
+  "passed": true,
+  "error": null,
+  "transport": "Independent ROS 2 publisher/subscriber; exact ordered JSON comparison.",
+  "workflow_run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49343643249",
+  "workflow_head": "41173a711f5feb4b794c1e74ef4b424b0428401e",
+  "artifact_id": 16786301340,
+  "figure": {
+    "source_blob": "dcff219f79b2d3f8968bbbacc277b9d4ac148a6f",
+    "selection": "First through last sample >= 5 m above median logged altitude during first 5 seconds; all intervening samples retained.",
+    "source_row_indices": [
+      127,
+      2612
+    ],
+    "horizontal_axes": "Logged local gps_x/gps_y, equal scale",
+    "time_axis": "Seconds from selected segment start",
+    "battery_indicator": "Original battery_remain multiplied by 100",
+    "energy": "Trapezoidal integration of battery_voltage * battery_current / 3600",
+    "note": "All 2486 selected samples used; derived plot, no original raw CSV redistributed."
+  }
+}

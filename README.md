@@ -60,7 +60,11 @@ battery indicator and relative airflow are preserved on
 `/uav/measured_replay/recorded_path` for RViz2. The independent ROS 2
 subscriber checks exact sample order and contents. These are replay topics,
 not flight-control inputs, not live physical telemetry and not a calibrated
-ambient wind vector. The new runtime replay check is pending.
+ambient wind vector. The [actual ROS 2 run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49343643249) passed: **2,486 / 2,486 samples received in exact order with exact numerical contents**, at 20× playback. [Machine-readable CI report](evidence/real_flight/amovfly/ros2_replay_verified.json).
+
+![Measured physical flight: trajectory, altitude, battery, energy and relative airflow](assets/readme/amovfly_recorded_flight.svg)
+
+The figure is derived from the same pinned physical-flight log, using all selected samples. It is not a Gazebo recording, an RTH prediction or live physical telemetry.
 
 With ROS 2 Jazzy sourced, run in two terminals (both using the same isolated
 ROS domain):
