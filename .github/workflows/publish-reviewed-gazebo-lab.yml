@@ -1,0 +1,89 @@
+name: publish-reviewed-gazebo-lab
+on:
+  push:
+    branches: [publish/reviewed-gazebo-lab]
+    paths: [".github/workflows/publish-reviewed-gazebo-lab.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances' && github.ref == 'refs/heads/publish/reviewed-gazebo-lab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the exact reviewed successful artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/reviewed-lab"
+          gh run download 49331279047 --repo "$GITHUB_REPOSITORY" --name gazebo-rgbd-slam-lab --dir "$RUNNER_TEMP/reviewed-lab"
+          cd "$RUNNER_TEMP/reviewed-lab"
+          printf '%s\n' \
+            'c6eeec5193b5c9e60d95b7a521da277e494169a5ffce5461576073591ed75d0e  candidate.mp4' \
+            '125c7ac1a6e89cfa7f09cd4ab4135f72f485f7eceb0794f3334bffa6e97752c1  preview.gif' | sha256sum -c -
+      - name: Publish reviewed lab capture and motion excerpt
+        run: |
+          set -euo pipefail
+          mkdir -p assets/readme
+          cp "$RUNNER_TEMP/reviewed-lab/candidate.mp4" assets/readme/gazebo_slam_lab.mp4
+          ffmpeg -nostdin -v error -ss 15 -t 25 -i assets/readme/gazebo_slam_lab.mp4 \
+            -filter_complex_threads 1 -vf 'fps=5,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse' \
+            -loop 0 assets/readme/gazebo_slam_lab.gif
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+
+          capture = Path(os.environ["RUNNER_TEMP"]) / "reviewed-lab"
+          manifest = json.loads((capture / "media-manifest.json").read_text())
+          probe = json.loads((capture / "evidence/probe.json").read_text())
+          assert manifest["mode"] == "lab"
+          assert manifest["source_revision"] == "c6086c8850b5156bd11edf575c8e32bec1124a68"
+          assert (capture / "revision.txt").read_text().strip() == manifest["source_revision"]
+          assert probe["passed"] is True and probe["max_cloud_points"] == 1686
+          assert probe["counts"]["rgb"] == 299
+          assert probe["odometry_displacement_m"] >= 0.05
+          status = set((capture / "capture-status.txt").read_text().splitlines())
+          assert {"experiment_exit=0", "capture_early=0", "both_windows_seconds=95"} <= status
+          assets = Path("assets/readme")
+          manifest["visual_review"] = "Sampled frames from original full video and 15-40s motion excerpt"
+          manifest["source_run"] = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/49331279047"
+          manifest["published_gif_excerpt_seconds"] = [15, 40]
+          manifest["published_sha256"] = {
+              name: hashlib.sha256((assets / name).read_bytes()).hexdigest()
+              for name in ("gazebo_slam_lab.mp4", "gazebo_slam_lab.gif")
+          }
+          manifest["scope"] = "Actual Gazebo RGB-D camera fixture; not UAV flight or SLAM-guided navigation"
+          assert (assets / "gazebo_slam_lab.gif").stat().st_size <= 10 * 1024 * 1024
+          (assets / "gazebo_slam_lab_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          shutil.copyfile(capture / "evidence/probe.json", assets / "gazebo_slam_lab_probe.json")
+          readme = Path("README.md")
+          text = readme.read_text()
+          end = "<!-- ROS2_MEDIA_END -->"
+          assert text.count(end) == 1
+          assert "gazebo_slam_lab.gif" not in text
+          block = """
+
+          ### Actual Gazebo + RViz2 SLAM recording
+
+          ![Real Gazebo RGB-D laboratory and RTAB-Map visualization](assets/readme/gazebo_slam_lab.gif)
+
+          **[Watch the full 115-second MP4](assets/readme/gazebo_slam_lab.mp4)** · [Successful CI run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49331279047) · [Capture provenance](assets/readme/gazebo_slam_lab_manifest.json) · [SLAM probe](assets/readme/gazebo_slam_lab_probe.json)
+
+          Actual Gazebo Harmonic / ROS 2 Jazzy / RTAB-Map / RViz2 laboratory recording. The 25-second excerpt shows visual odometry changing as the camera moves. The runtime probe received 299 RGB images, 246 depth images, 57 odometry messages and a cloud of up to 1,686 points. Observed displacement: 0.944 m. This is a moving camera fixture, not an aircraft flight or a validated SLAM-guided return-to-home.
+          """
+          text = text.replace(end, end + block, 1)
+          readme.write_text(text)
+          PY
+      - name: Commit only reviewed media and README to publication branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/readme/gazebo_slam_lab.mp4 assets/readme/gazebo_slam_lab.gif assets/readme/gazebo_slam_lab_manifest.json assets/readme/gazebo_slam_lab_probe.json
+          git commit -m "Publish reviewed real Gazebo RGB-D SLAM capture"
+          git push origin HEAD:refs/heads/publish/reviewed-gazebo-lab
