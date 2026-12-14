@@ -17,6 +17,11 @@ on:
         description: Record Gazebo GUI during strict SITL verification
         type: boolean
         default: true
+      gazebo_world:
+        description: PX4 Gazebo world (windy enables the physical simulator wind environment)
+        type: choice
+        options: [default, windy]
+        default: default
 
 env:
   ROS_DISTRO: jazzy
@@ -108,9 +113,10 @@ jobs:
         env:
           TIMEOUT_S: "300"
           REQUIRE_HOME_DISARM: "true"
-          PX4_WORLD: default
+          PX4_WORLD: ${{ inputs.gazebo_world || 'default' }}
           CAPTURE_VIDEO: ${{ github.event_name != 'workflow_dispatch' || inputs.capture_video }}
         run: |
+          case "$PX4_WORLD" in default|windy) ;; *) exit 2 ;; esac
           if [[ "$CAPTURE_VIDEO" == "true" ]]; then
             export RESULT_DIR="$GITHUB_WORKSPACE/results/sitl/high_risk"
             xvfb-run -a --server-args="-screen 0 1280x720x24 +extension GLX" \

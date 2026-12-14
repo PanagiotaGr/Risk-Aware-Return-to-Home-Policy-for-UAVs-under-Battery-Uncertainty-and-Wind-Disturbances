@@ -1,0 +1,40 @@
+name: gazebo-rgbd-slam-lab
+on:
+  push:
+    branches: [feature/ros2-rgbd-slam]
+  pull_request:
+    paths:
+      - "sim/worlds/**"
+      - "src/uav_bringup/launch/rgbd_slam.launch.py"
+      - "scripts/sitl/slam_*"
+      - ".github/workflows/gazebo-rgbd-slam-lab.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sensor-slam-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+      - name: Install Gazebo and SLAM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-tf2-ros ros-jazzy-rosbag2 libgl1-mesa-dri xvfb xauth
+      - name: Check source syntax
+        run: |
+          python3 -m py_compile scripts/sitl/slam_probe.py src/uav_bringup/launch/rgbd_slam.launch.py
+          bash -n scripts/sitl/slam_lab.sh
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('sim/worlds/slam_lab.sdf')"
+      - name: Execute actual Gazebo RGB-D SLAM fixture
+        run: xvfb-run -a bash scripts/sitl/slam_lab.sh
+      - name: Upload actual lab logs and database
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gazebo-rgbd-slam-lab
+          if-no-files-found: warn
+          path: results/slam/lab/
