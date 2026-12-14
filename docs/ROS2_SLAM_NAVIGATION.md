@@ -394,3 +394,10 @@ The existing high-risk PX4 native RTL probe and independent SLAM probe still
 have to pass; this is not closed-loop SLAM-guided flight. Runtime topic discovery,
 odometry and visual review remain mandatory. No original PX4 hardware model
 or real flight configuration is modified.
+
+The route fixture's real build log (run 49331279518, attempt 1) showed fmt v9
+rejecting the XRCE Agent endpoint types. The dependency preparation now builds
+upstream-requested spdlog v1.9.2 (commit eb3220622e73a4889eee355ffa37972b3cac3df5)
+with bundled fmt and supplies its exact CMake package directory; system Fast DDS
+and Fast CDR remain enabled. This keeps the logger and its diagnostics enabled.
+Runtime and build validation of the fix remain pending.
