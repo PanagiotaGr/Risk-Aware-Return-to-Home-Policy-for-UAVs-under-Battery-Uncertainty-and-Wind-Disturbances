@@ -1,0 +1,86 @@
+{
+  "scope": "Actual PX4/Gazebo simulated aircraft flight; unsuccessful native return and independent SLAM. Not a physical flight.",
+  "run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49354838521",
+  "artifact_id": 16794671127,
+  "source_revision": "6b416ec43d1d35ee3bfbe4daec412490e75919e5",
+  "flight_exit": 2,
+  "perception_exit": 1,
+  "desktop": {
+    "width": 1920,
+    "height": 1080,
+    "duration_s": 334.534,
+    "both_windows_s": 319,
+    "source_sha256": "7bed7907ab92cafdbf591b2a84adcf8a5ebc94f4d54d2959f69199852e3a300f",
+    "diagnostic_excerpt_start_s": 32,
+    "diagnostic_excerpt_duration_s": 38
+  },
+  "telemetry": {
+    "sha256": "fb2e20ec889df90b1182c7a1f1e3ab821ff35a7a202386781be61c0f10691abc",
+    "event_counts": {
+      "state": 6935,
+      "wind": 624,
+      "decision": 619,
+      "px4_status": 279,
+      "battery": 140,
+      "px4_command_ack": 4,
+      "px4_command": 3
+    },
+    "max_distance_to_home_m": 240.38795013279562,
+    "max_altitude_m": 10.050402790307999,
+    "first_armed_receipt_s": 6.601327527999956,
+    "last_state": {
+      "armed": false,
+      "distance_to_home_m": 240.33022405542792,
+      "z_m": 0.030131235718727112
+    },
+    "last_continue": {
+      "receipt_s": 56.37218812099991,
+      "probability_safe_return": 0.978515625
+    },
+    "first_recovery": {
+      "action": "EMERGENCY_LAND",
+      "receipt_s": 56.883651352000015,
+      "nearest_state_distance_to_home_m": 209.06777480694845,
+      "last_reported_soc": 0.6392402648925781,
+      "selected_action_probability_safe_return": 0,
+      "interpretation": "The zero belongs to the selected emergency action, not an independently observed estimate for the home route."
+    },
+    "land_command_ack": {
+      "command": 21,
+      "result": 0
+    },
+    "decision_counts": {
+      "CONTINUE_MISSION": 550,
+      "EMERGENCY_LAND": 69
+    }
+  },
+  "perception": {
+    "passed": false,
+    "counts": {
+      "rgb": 251,
+      "depth": 285,
+      "info": 1286,
+      "odom": 59,
+      "cloud": 1
+    },
+    "dimensions": {
+      "rgb": [
+        640,
+        480
+      ],
+      "depth": [
+        640,
+        480
+      ],
+      "info": [
+        640,
+        480
+      ]
+    },
+    "odometry_displacement_m": 0.000001291734709109255,
+    "max_cloud_points": 41,
+    "sha256": "5535ae0298d8a378fbe16ee3f7dacb9b9e23160f7151073c74285dae6f4bc7a3",
+    "observed_failure": "RTAB-Map odometry reported quality 0 and insufficient inliers during aircraft motion after initially high quality on the ground.",
+    "interpretation": "RGB-D sensor streams arrived; successful airborne SLAM motion and mapping were not demonstrated."
+  }
+}
