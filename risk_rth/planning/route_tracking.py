@@ -75,7 +75,11 @@ class RouteTracker:
     """Latch one adjacent waypoint until it is reached; never skip unknown cells."""
 
     def __init__(self, resolution: float, tolerance: float):
-        if not isfinite(resolution) or not isfinite(tolerance) or not 0 < tolerance < resolution / 2:
+        if (
+            not isfinite(resolution)
+            or not isfinite(tolerance)
+            or not 0 < tolerance < resolution / 2
+        ):
             raise ValueError("tolerance must be less than half a voxel")
         self.resolution = resolution
         self.tolerance = tolerance

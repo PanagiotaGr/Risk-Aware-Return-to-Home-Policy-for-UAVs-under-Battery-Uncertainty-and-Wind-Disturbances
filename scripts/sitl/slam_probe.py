@@ -25,7 +25,10 @@ class Probe(Node):
             Image, "/uav/slam/rgb/image", lambda m: self.image("rgb", m), qos_profile_sensor_data
         )
         self.create_subscription(
-            Image, "/uav/slam/depth/image", lambda m: self.image("depth", m), qos_profile_sensor_data
+            Image,
+            "/uav/slam/depth/image",
+            lambda m: self.image("depth", m),
+            qos_profile_sensor_data,
         )
         self.create_subscription(
             CameraInfo, "/uav/slam/rgb/camera_info", self.info, qos_profile_sensor_data
