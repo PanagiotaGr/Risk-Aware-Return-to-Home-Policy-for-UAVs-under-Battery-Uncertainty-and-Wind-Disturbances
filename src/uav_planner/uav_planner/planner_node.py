@@ -1,117 +1,304 @@
 #!/usr/bin/env python3
 
-import math
-import random
+"""ROS 2 adapter for the repository's existing risk-aware mission supervisor."""
 
+from __future__ import annotations
+
+import math
+
+import numpy as np
 import rclpy
 from rclpy.node import Node
 
-from uav_interfaces.msg import UavState, BatteryState, WindState, RTHDecision
+from risk_rth.models.battery import BatteryModel
+from risk_rth.models.energy import EnergyModel
+from risk_rth.models.wind import WindModel
+from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
+from risk_rth.planning.sequential_policy import MissionAction, SequentialRiskPolicy
+from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
+from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
+from uav_interfaces.msg import (
+    BatteryState,
+    MissionSupervisorDecision,
+    RTHDecision,
+    UavState,
+    WindState,
+)
+
+
+RECOVERY_ACTIONS = {
+    MissionAction.RETURN_HOME_DIRECT,
+    MissionAction.RETURN_HOME_ENERGY_OPTIMAL,
+    MissionAction.REROUTE_AROUND_HEADWIND,
+    MissionAction.LAND_AT_ALTERNATE_SITE,
+    MissionAction.EMERGENCY_LAND,
+    MissionAction.ABORT_MISSION,
+}
 
 
 class RiskAwarePlanner(Node):
-    def __init__(self):
+    """
+    Expose the core research supervisor through ROS 2 topics.
+
+    No risk, battery, wind, or energy equation is reimplemented here. This node
+    converts telemetry into the existing model classes, calls
+    :class:`RiskAwareMissionSupervisor`, and serializes the resulting action.
+    """
+
+    def __init__(self) -> None:
         super().__init__('uav_planner')
 
-        self.risk_threshold = 0.40
-        self.num_samples = 500
+        self.declare_parameter('decision_period_s', 0.5)
+        self.declare_parameter('seed', 7)
+        self.declare_parameter('safe_return_threshold', 0.95)
+        self.declare_parameter('minimum_reserve_wh', 5.0)
+        self.declare_parameter('mc_samples', 512)
 
-        self.state = None
-        self.battery = None
-        self.wind = None
+        self.declare_parameter('home_x_m', 0.0)
+        self.declare_parameter('home_y_m', 0.0)
+        self.declare_parameter('alternate_sites', '')
 
-        self.create_subscription(UavState, '/uav/state', self.state_callback, 10)
-        self.create_subscription(BatteryState, '/uav/battery', self.battery_callback, 10)
-        self.create_subscription(WindState, '/uav/wind', self.wind_callback, 10)
+        self.declare_parameter('battery.capacity_wh', 100.0)
+        self.declare_parameter('battery.soc_noise_std_fallback', 0.03)
+        self.declare_parameter('battery.health', 1.0)
+        self.declare_parameter('battery.reserve_soc', 0.08)
 
-        self.decision_pub = self.create_publisher(RTHDecision, '/uav/rth_decision', 10)
+        self.declare_parameter('wind.std_mps_fallback', 0.5)
+        self.declare_parameter('wind.gust_amplitude_mps', 0.0)
+        self.declare_parameter('wind.gust_period_s', 20.0)
 
-        self.timer = self.create_timer(0.2, self.evaluate_risk)
+        self.declare_parameter('energy.base_wh_per_m', 0.012)
+        self.declare_parameter('energy.airspeed_mps', 8.0)
+        self.declare_parameter('energy.headwind_gain', 0.08)
+        self.declare_parameter('energy.crosswind_gain', 0.03)
+        self.declare_parameter('energy.safety_factor', 1.15)
 
-        self.get_logger().info('Risk-aware RTH planner started.')
-
-    def state_callback(self, msg):
-        self.state = msg
-
-    def battery_callback(self, msg):
-        self.battery = msg
-
-    def wind_callback(self, msg):
-        self.wind = msg
-
-    def estimate_return_energy(self, distance, wind_speed, gust_factor):
-        base_energy_per_meter = 0.08
-        wind_penalty = 1.0 + 0.08 * max(0.0, wind_speed - 2.0)
-        gust_penalty = 1.0 + 0.15 * max(0.0, gust_factor - 1.0)
-        return distance * base_energy_per_meter * wind_penalty * gust_penalty
-
-    def monte_carlo_safe_return_probability(self):
-        distance = self.state.distance_to_home
-
-        soc_mean = self.battery.soc
-        soc_std = max(0.001, self.battery.soc_uncertainty)
-
-        wind_mean = self.wind.speed
-        gust_mean = self.wind.gust_factor
-
-        feasible = 0
-
-        for _ in range(self.num_samples):
-            sampled_soc = min(1.0, max(0.0, random.gauss(soc_mean, soc_std)))
-            sampled_wind = max(0.0, random.gauss(wind_mean, 0.8))
-            sampled_gust = max(1.0, random.gauss(gust_mean, 0.15))
-
-            available_energy = sampled_soc * 100.0
-            required_energy = self.estimate_return_energy(
-                distance,
-                sampled_wind,
-                sampled_gust
-            )
-
-            safety_margin = 8.0
-
-            if available_energy > required_energy + safety_margin:
-                feasible += 1
-
-        return feasible / self.num_samples
-
-    def evaluate_risk(self):
-        if self.state is None or self.battery is None or self.wind is None:
-            return
-
-        safe_prob = self.monte_carlo_safe_return_probability()
-        trigger = safe_prob < self.risk_threshold
-
-        msg = RTHDecision()
-        msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = 'map'
-        msg.trigger_rth = trigger
-        msg.safe_return_probability = safe_prob
-        msg.risk_threshold = self.risk_threshold
-
-        if trigger:
-            msg.reason = 'Safe return probability below risk threshold'
-        else:
-            msg.reason = 'Mission continuation acceptable'
-
-        self.decision_pub.publish(msg)
-
-        self.get_logger().info(
-            f'P_safe={safe_prob:.3f}, threshold={self.risk_threshold:.2f}, RTH={trigger}'
+        self.threshold = float(self.get_parameter('safe_return_threshold').value)
+        self.mc_samples = int(self.get_parameter('mc_samples').value)
+        self.home = np.array(
+            [
+                float(self.get_parameter('home_x_m').value),
+                float(self.get_parameter('home_y_m').value),
+            ],
+            dtype=float,
+        )
+        self.destinations = {'home': self.home}
+        self.destinations.update(
+            self._parse_alternate_sites(str(self.get_parameter('alternate_sites').value))
         )
 
+        estimator = MonteCarloRiskEstimator(n_samples=self.mc_samples)
+        selector = RiskAwareDestinationSelector(
+            minimum_safe_probability=self.threshold,
+            estimator=estimator,
+        )
+        policy = SequentialRiskPolicy(
+            safe_return_threshold=self.threshold,
+            minimum_reserve_wh=float(self.get_parameter('minimum_reserve_wh').value),
+        )
+        self.supervisor = RiskAwareMissionSupervisor(selector=selector, policy=policy)
 
-def main(args=None):
+        self.energy = EnergyModel(
+            base_wh_per_m=float(self.get_parameter('energy.base_wh_per_m').value),
+            airspeed_mps=float(self.get_parameter('energy.airspeed_mps').value),
+            headwind_gain=float(self.get_parameter('energy.headwind_gain').value),
+            crosswind_gain=float(self.get_parameter('energy.crosswind_gain').value),
+            safety_factor=float(self.get_parameter('energy.safety_factor').value),
+        )
+
+        self.battery_capacity_wh = float(self.get_parameter('battery.capacity_wh').value)
+        self.battery_health = float(self.get_parameter('battery.health').value)
+        self.battery_reserve_soc = float(self.get_parameter('battery.reserve_soc').value)
+        self.battery_std_fallback = float(
+            self.get_parameter('battery.soc_noise_std_fallback').value
+        )
+        self.wind_std_fallback = float(self.get_parameter('wind.std_mps_fallback').value)
+        self.wind_gust_amplitude = float(
+            self.get_parameter('wind.gust_amplitude_mps').value
+        )
+        self.wind_gust_period = float(self.get_parameter('wind.gust_period_s').value)
+
+        self.state: UavState | None = None
+        self.battery_state: BatteryState | None = None
+        self.wind_state: WindState | None = None
+
+        self.seed = int(self.get_parameter('seed').value)
+        self.rng = np.random.default_rng(self.seed)
+        self.decision_index = 0
+        self.start_time_ns: int | None = None
+
+        self.create_subscription(UavState, '/uav/state', self._state_callback, 10)
+        self.create_subscription(
+            BatteryState,
+            '/uav/battery',
+            self._battery_callback,
+            10,
+        )
+        self.create_subscription(WindState, '/uav/wind', self._wind_callback, 10)
+
+        self.supervisor_pub = self.create_publisher(
+            MissionSupervisorDecision,
+            '/uav/mission_supervisor/decision',
+            10,
+        )
+        self.legacy_rth_pub = self.create_publisher(
+            RTHDecision,
+            '/uav/rth_decision',
+            10,
+        )
+
+        period = float(self.get_parameter('decision_period_s').value)
+        if period <= 0.0:
+            raise ValueError('decision_period_s must be positive')
+        self.create_timer(period, self._evaluate)
+
+        self.get_logger().info(
+            'Risk-aware ROS 2 supervisor started; core research models are used unchanged.'
+        )
+
+    @staticmethod
+    def _parse_alternate_sites(specification: str) -> dict[str, np.ndarray]:
+        sites: dict[str, np.ndarray] = {}
+        if not specification.strip():
+            return sites
+        for item in specification.split(';'):
+            parts = [part.strip() for part in item.split(':')]
+            if len(parts) != 3 or not parts[0]:
+                raise ValueError(
+                    "alternate_sites must use 'name:x_m:y_m;name2:x_m:y_m' syntax"
+                )
+            name = parts[0]
+            if name == 'home' or name in sites:
+                raise ValueError(f'Invalid or duplicate alternate site name: {name}')
+            sites[name] = np.array([float(parts[1]), float(parts[2])], dtype=float)
+        return sites
+
+    def _state_callback(self, msg: UavState) -> None:
+        self.state = msg
+
+    def _battery_callback(self, msg: BatteryState) -> None:
+        self.battery_state = msg
+
+    def _wind_callback(self, msg: WindState) -> None:
+        self.wind_state = msg
+
+    def _battery_model(self) -> BatteryModel:
+        assert self.battery_state is not None
+        uncertainty = float(self.battery_state.soc_uncertainty)
+        if not math.isfinite(uncertainty) or uncertainty < 0.0:
+            uncertainty = self.battery_std_fallback
+        return BatteryModel(
+            capacity_wh=self.battery_capacity_wh,
+            soc_noise_std=uncertainty,
+            health=self.battery_health,
+            reserve_soc=self.battery_reserve_soc,
+        )
+
+    def _wind_model(self) -> WindModel:
+        assert self.wind_state is not None
+        if self.wind_state.vector_valid:
+            north = float(self.wind_state.north_mps)
+            east = float(self.wind_state.east_mps)
+        else:
+            speed = max(0.0, float(self.wind_state.speed))
+            direction_rad = math.radians(float(self.wind_state.direction))
+            north = speed * math.cos(direction_rad)
+            east = speed * math.sin(direction_rad)
+
+        uncertainty = float(self.wind_state.std_mps)
+        if not math.isfinite(uncertainty) or uncertainty < 0.0:
+            uncertainty = self.wind_std_fallback
+
+        return WindModel(
+            mean_xy_mps=(north, east),
+            std_mps=uncertainty,
+            gust_amplitude_mps=self.wind_gust_amplitude,
+            gust_period_s=self.wind_gust_period,
+        )
+
+    def _evaluate(self) -> None:
+        if self.state is None or self.battery_state is None or self.wind_state is None:
+            return
+
+        soc = float(self.battery_state.soc)
+        if not math.isfinite(soc):
+            self.get_logger().warning('Skipping decision: battery SoC is not finite.')
+            return
+        soc = min(1.0, max(0.0, soc))
+
+        now_ns = self.get_clock().now().nanoseconds
+        if self.start_time_ns is None:
+            self.start_time_ns = now_ns
+        time_s = max(0.0, (now_ns - self.start_time_ns) * 1e-9)
+
+        decision = self.supervisor.decide(
+            position=np.array([self.state.x, self.state.y], dtype=float),
+            destinations=self.destinations,
+            estimated_soc=soc,
+            battery=self._battery_model(),
+            wind=self._wind_model(),
+            energy=self.energy,
+            rng=self.rng,
+            mission_progress=min(1.0, max(0.0, float(self.state.mission_progress))),
+            time_s=time_s,
+        )
+
+        evaluation = decision.evaluation
+        action = evaluation.action
+        reason = (
+            f'core supervisor selected {action.value}; '
+            f'P_safe_return={evaluation.probability_safe_return:.3f}'
+        )
+
+        msg = MissionSupervisorDecision()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'rth_research_ned_xy'
+        msg.action = action.value
+        msg.probability_safe_completion = evaluation.probability_safe_completion
+        msg.probability_safe_return = evaluation.probability_safe_return
+        msg.safe_return_threshold = self.threshold
+        msg.safety_feasible = evaluation.safety_feasible
+        msg.recovery_action = action in RECOVERY_ACTIONS
+        msg.destination_name = decision.destination_name or ''
+        msg.has_destination = decision.destination_xy_m is not None
+        if decision.destination_xy_m is not None:
+            msg.destination_x = float(decision.destination_xy_m[0])
+            msg.destination_y = float(decision.destination_xy_m[1])
+        msg.expected_energy_wh = evaluation.expected_energy_wh
+        msg.residual_energy_mean_wh = evaluation.residual_energy_mean_wh
+        msg.residual_energy_variance_wh2 = evaluation.residual_energy_variance_wh2
+        msg.action_score = evaluation.score
+        msg.monte_carlo_samples = self.mc_samples
+        msg.decision_index = self.decision_index
+        msg.reason = reason
+        self.supervisor_pub.publish(msg)
+
+        legacy = RTHDecision()
+        legacy.header = msg.header
+        legacy.trigger_rth = action == MissionAction.RETURN_HOME_DIRECT
+        legacy.safe_return_probability = evaluation.probability_safe_return
+        legacy.risk_threshold = self.threshold
+        legacy.reason = reason
+        self.legacy_rth_pub.publish(legacy)
+
+        self.get_logger().info(
+            f'decision={self.decision_index} action={action.value} '
+            f'P_safe_return={evaluation.probability_safe_return:.3f} '
+            f'score={evaluation.score:.3f}'
+        )
+        self.decision_index += 1
+
+
+def main(args=None) -> None:
     rclpy.init(args=args)
     node = RiskAwarePlanner()
-
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
-
-    node.destroy_node()
-    rclpy.shutdown()
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
 
 
 if __name__ == '__main__':

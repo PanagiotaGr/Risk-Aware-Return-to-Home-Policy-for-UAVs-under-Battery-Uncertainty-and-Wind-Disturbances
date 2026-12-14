@@ -3,15 +3,15 @@
 
 <package format="3">
   <name>uav_planner</name>
-  <version>0.1.0</version>
-  <description>Risk-aware Return-to-Home planner using Monte Carlo safety estimation.</description>
+  <version>0.2.0</version>
+  <description>ROS 2 adapter for the repository's risk-aware sequential mission supervisor.</description>
 
   <maintainer email="panagiotagrosdouli@gmail.com">Panagiota Grosdouli</maintainer>
   <license>MIT</license>
 
   <depend>rclpy</depend>
-  <depend>std_msgs</depend>
   <depend>uav_interfaces</depend>
+  <exec_depend>python3-numpy</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
