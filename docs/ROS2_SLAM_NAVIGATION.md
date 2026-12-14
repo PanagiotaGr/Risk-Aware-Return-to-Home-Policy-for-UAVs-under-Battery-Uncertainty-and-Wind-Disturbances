@@ -105,3 +105,14 @@ References:
 - https://docs.px4.io/v1.17/en/sim_gazebo_gz/vehicles
 - https://github.com/gazebosim/ros_gz/tree/ros2/ros_gz_bridge
 - https://github.com/introlab/rtabmap_ros/tree/ros2
+
+## GitHub-hosted independent perception test
+
+The workflow gazebo-rgbd-slam-lab runs a self-contained SDF laboratory
+with a co-located RGB-D sensor and moves the camera rig through a scene.
+It requires real camera messages, valid intrinsics, odometry displacement
+and a nonempty mapped point cloud; the JSON report and RTAB-Map database
+are uploaded as artifacts. The fixture is NOT a flight, and the smoke
+test does not measure pose accuracy or prove registration. The separate
+existing ros2-px4-sitl-ci workflow is responsible for PX4 flight evidence.
+Neither passing result alone demonstrates autonomous SLAM-guided flight.
