@@ -22,7 +22,7 @@
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
 <!-- ROS2_MEDIA_START -->
-**Gazebo + RViz2 video:** pending an actual successful recorded run. No simulated-flight animation or external video is substituted for this project's evidence.
+**PX4 flight + SLAM video:** pending an actual successful aircraft run. The verified RGB-D laboratory recording is shown below.
 <!-- ROS2_MEDIA_END -->
 
 ### Actual Gazebo + RViz2 SLAM recording
@@ -38,15 +38,15 @@ Actual Gazebo Harmonic / ROS 2 Jazzy / RTAB-Map / RViz2 laboratory recording. Th
 
 | Actual capture | Evidence status |
 |---|---|
-| [Gazebo + RViz2 RGB-D mapping lab](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) | Candidate capture pipeline; not a drone flight |
+| [Gazebo + RViz2 RGB-D mapping lab](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) | Passed real runtime probe and reviewed MP4/GIF; not a drone flight |
 | [PX4 camera flight + concurrent SLAM](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/flight-slam-video.yml) | Manual workflow, requires verified registered RGB-D topics; not SLAM-guided flight |
-| [Offline navigation experiments](evidence/voxel_navigation/offline_summary.json) | 15 focused Python tests and 90 synthetic cases; not flight evidence |
+| [Offline navigation experiments](evidence/voxel_navigation/offline_summary.json) | 25 focused Python tests passed; 90 synthetic cases; not flight evidence |
 
 The capture pipeline produces a full MP4 and an animated GIF for inline README display after visual review. The [publication helper](scripts/sitl/publish_readme_media.py) checks matching flight/SLAM evidence and media hashes before adding those assets.
 
-See [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md) for the architecture, experiment boundaries and review procedure. The latest failures do not have accessible logs or media artifacts. An earlier runner terminated while compiling Fast DDS, before Gazebo flight began.
+See [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md) for the architecture, experiment boundaries and review procedure. The RGB-D laboratory passed and has reviewed media; Python CI, the offline voxel reference, and the OctoMap package build passed. Full PX4 flight remains pending. Earlier failures included runner startup, an unrelated APT feed, and the Agent's system fmt incompatibility.
 
-The original ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization previously passed ROS package builds and tests. The SLAM and 3D navigation extensions in PR #96 are still runtime-unverified. Full SITL flight and graphical execution remain unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
+The original ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization previously passed ROS package builds and tests. The separate SLAM laboratory now has real runtime evidence; the map-based flight controller and full SITL flight remain runtime-unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
 
 ```mermaid
 flowchart LR
@@ -66,7 +66,7 @@ flowchart LR
 | Navigation and trajectory visualization | [RViz2 launch and configuration](src/uav_bringup/) |
 | Simulation execution and validation | [SITL scripts](scripts/sitl/) · [SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) |
 | Measured battery and wind experiments | [Real-flight data evidence](evidence/real_flight/amovfly/) |
-| Recorded 3D demo, telemetry and screenshots | Pending a successful actual SITL run; no mock screenshot is presented as flight evidence |
+| Recorded 3D demo, telemetry and screenshots | [Actual RGB-D lab video](assets/readme/gazebo_slam_lab.mp4); aircraft telemetry and flight video pending |
 
 ### Launch the simulation locally from main
 
