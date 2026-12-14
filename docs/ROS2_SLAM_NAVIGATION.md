@@ -416,3 +416,17 @@ preflight checks before requesting normal arming; it does not force-arm.
 The daemon wrapper uses the upstream supported -d option to avoid the
 multi-gigabyte interactive shell EOF prompt flood seen in failed artifacts.
 The fix needs new real runtime verification; no flight result is claimed.
+
+## Full-HD inspection-site presentation
+
+The flight-video experiment now requests a 1920×1080 X11 desktop at 15 fps
+with 60% of the width assigned to Gazebo, a close aircraft-follow camera, and
+a separate flight-scale RViz profile. The original generated inspection-site
+SDF contains an H-marked launch apron, access road, warehouses, trees and
+solar arrays. These are synthetic visual-only assets, not mapped real buildings
+or physical collision obstacles. Existing simulation collision geometry is
+retained. The video encoder trims the actual two-window interval and selects
+a short real-frame motion excerpt; it records edit timing and hashes.
+No AI-generated footage or invented telemetry is used. Hosted CI still uses
+software rendering; actual rendering performance and final visual quality
+require a successful runtime capture and review.
