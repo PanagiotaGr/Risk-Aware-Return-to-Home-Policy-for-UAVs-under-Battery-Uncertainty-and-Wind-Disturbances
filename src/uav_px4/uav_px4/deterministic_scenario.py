@@ -11,7 +11,8 @@ from px4_msgs.msg import OffboardControlMode, TrajectorySetpoint, VehicleCommand
 from px4_msgs.msg import VehicleCommandAck, VehicleLocalPosition, VehicleStatus
 from rclpy.node import Node
 
-from uav_interfaces.msg import MissionSupervisorDecision
+from risk_rth.planning.telemetry_freshness import fresh_receipt
+from uav_interfaces.msg import BatteryState, MissionSupervisorDecision
 from uav_px4.qos import px4_qos_profile
 
 
@@ -77,6 +78,9 @@ class DeterministicScenario(Node):
             10,
         )
 
+        self.create_subscription(BatteryState, "/uav/battery", self._battery_callback, 10)
+        self.battery_at = None
+
         self.local_position: VehicleLocalPosition | None = None
         self.home_ned: tuple[float, float, float] | None = None
         self.status = None
@@ -99,6 +103,12 @@ class DeterministicScenario(Node):
         self.position_at = time.monotonic()
         if self.home_ned is None and msg.xy_valid and msg.z_valid:
             self.home_ned = (float(msg.x), float(msg.y), float(msg.z))
+
+    def _battery_callback(self, msg: BatteryState) -> None:
+        if msg.source == "px4_battery_status" and math.isfinite(msg.soc) and 0 <= msg.soc <= 1:
+            self.battery_at = time.monotonic()
+        else:
+            self.battery_at = None
 
     def _status_callback(self, msg: VehicleStatus) -> None:
         self.status = msg
@@ -174,7 +184,7 @@ class DeterministicScenario(Node):
         self.last_command = now
         if not offboard:
             self._set_offboard_mode()
-        elif self.status.pre_flight_checks_pass:
+        elif self.status.pre_flight_checks_pass and fresh_receipt(self.battery_at, now, 3.0):
             self._arm()
         else:
             self.get_logger().info(

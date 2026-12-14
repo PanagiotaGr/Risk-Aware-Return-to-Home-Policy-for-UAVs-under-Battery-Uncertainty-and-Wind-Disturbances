@@ -10,6 +10,7 @@ from px4_msgs.msg import BatteryStatus as Px4BatteryStatus
 from px4_msgs.msg import VehicleLocalPosition, VehicleStatus, Wind
 from rclpy.node import Node
 
+from risk_rth.planning.telemetry_freshness import usable_battery
 from uav_interfaces.msg import BatteryState, UavState, WindState
 from uav_px4.qos import px4_qos_profile
 
@@ -157,21 +158,21 @@ class Px4TelemetryAdapter(Node):
 
     def _battery_callback(self, msg: Px4BatteryStatus) -> None:
         remaining = float(msg.remaining)
-        if not msg.connected or not math.isfinite(remaining) or remaining < 0.0:
-            return
+        valid = usable_battery(msg.connected, remaining, msg.faults, msg.is_powering_off)
+        # Deliver an explicit invalidation instead of retaining the last valid fraction.
 
         out = BatteryState()
         out.header.stamp = self.get_clock().now().to_msg()
         out.header.frame_id = "px4_battery"
-        out.soc = min(1.0, max(0.0, remaining))
+        out.soc = remaining if valid else float('nan')
         out.soc_uncertainty = self.soc_uncertainty
         remaining_wh = float(msg.remaining_capacity_wh)
         out.estimated_remaining_energy = (
             remaining_wh if math.isfinite(remaining_wh) else float("nan")
         )
         out.voltage_v = finite_or(msg.voltage_v, float("nan"))
-        out.current_a = finite_or(msg.current_a, float("nan"))
-        out.source = "px4_battery_status"
+        out.current_a = msg.current_a if math.isfinite(msg.current_a) and msg.current_a >= 0 else float("nan")
+        out.source = "px4_battery_status" if valid else "px4_battery_invalid"
         self.battery_pub.publish(out)
 
     def _wind_callback(self, msg: Wind) -> None:
