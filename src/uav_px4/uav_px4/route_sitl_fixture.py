@@ -122,6 +122,9 @@ class RouteFixture(Node):
             capacity_wh=100.0,
             battery_health=1.0,
             reserve_soc=0.08,
+            # PX4 SITL's 60 s simulated depletion can step by 0.0167 per update.
+            # Assess at a conservative 4 percentage-point lower fraction.
+            soc_lookahead_margin=0.04,
             additional_reserve_wh=0.2,
             safe_return_threshold=0.95,
             allow_configured_wind=True,

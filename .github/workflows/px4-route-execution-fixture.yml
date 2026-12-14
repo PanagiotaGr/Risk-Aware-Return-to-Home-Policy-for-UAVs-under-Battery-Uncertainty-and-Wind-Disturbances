@@ -14,6 +14,7 @@ on:
       - "src/uav_px4/uav_px4/deterministic_scenario.py"
       - "src/uav_bringup/config/high_risk.yaml"
       - "src/uav_px4/uav_px4/risk_route_sitl.py"
+      - "risk_rth/planning/belief_envelope.py"
       - "src/uav_px4/uav_px4/route_sitl_fixture.py"
       - "scripts/sitl/ci_short_dependencies.sh"
       - ".github/workflows/px4-route-execution-fixture.yml"

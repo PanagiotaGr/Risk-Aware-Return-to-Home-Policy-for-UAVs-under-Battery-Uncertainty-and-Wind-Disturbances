@@ -26,6 +26,7 @@ from std_msgs.msg import String
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
+from risk_rth.planning.belief_envelope import belief_supported, conservative_belief
 from risk_rth.planning.route_tracking import MapToNed, RouteTracker, cell_at, route_valid
 from risk_rth.planning.voxel_reference import (
     VoxelMap,
@@ -60,6 +61,7 @@ class RiskRouteSITL(Node):
             "additional_reserve_wh": 1.0,
             "base_wh_per_m": 0.012,
             "vertical_wh_per_m": 0.06,
+            "soc_lookahead_margin": 0.01,
             "samples": 512,
             "seed": 7,
             "allow_configured_wind": False,
@@ -86,6 +88,7 @@ class RiskRouteSITL(Node):
             or not 1 <= self.clearance <= 3
             or len(self.goal) != 3
             or not 0 < self.threshold < 1
+            or not 0.0 <= float(cfg["soc_lookahead_margin"]) <= 0.1
             or not 128 <= int(cfg["samples"]) <= 4096
             or not math.isfinite(float(cfg["additional_reserve_wh"]))
             or cfg["additional_reserve_wh"] < 0
@@ -182,6 +185,8 @@ class RiskRouteSITL(Node):
             "p_safe": self.approved[2].risk.p_safe if self.approved else None,
             "ci_low": self.approved[2].risk.ci_low if self.approved else None,
             "route_cells": len(self.tracker.route),
+            "assessed_soc_floor": self.approved[1][0] if self.approved else None,
+            "soc_lookahead_margin": self.cfg["soc_lookahead_margin"],
             "scope": "experimental SITL route; energy probability is model-conditional",
         })
         self.status_pub.publish(out)
@@ -291,12 +296,6 @@ class RiskRouteSITL(Node):
             candidate = select_route(compare_routes(grid, start, self.goal, **args), self.threshold)
         return generation, stamp, belief, remaining, candidate
 
-    @staticmethod
-    def belief_close(old, new):
-        return all(abs(a - b) <= limit for a, b, limit in zip(
-            old, new, (0.01, 0.01, 0.5, 0.5, 0.2)
-        ))
-
     def tick(self):
         if self.fault:
             return
@@ -314,7 +313,7 @@ class RiskRouteSITL(Node):
                 self.invalidate("assessment_error")
                 return
             self.job = None
-            if generation == self.generation and now - stamp <= 5.0 and self.belief_close(
+            if generation == self.generation and now - stamp <= 5.0 and belief_supported(
                 sampled_belief, belief
             ):
                 if candidate is None:
@@ -332,11 +331,11 @@ class RiskRouteSITL(Node):
                 self.approved = (stamp, sampled_belief, candidate)
         if self.approved is not None:
             age = now - self.approved[0]
-            close = self.belief_close(self.approved[1], belief)
+            close = belief_supported(self.approved[1], belief)
             if age > 5.0 or not close:
                 self.get_logger().error(
                     f"Risk assessment invalidated: age_s={age:.3f}, "
-                    f"belief_close={close}, approved={self.approved[1]}, "
+                    f"belief_supported={close}, assessed_floor={self.approved[1]}, "
                     f"current={belief}, assessment_pending={self.job is not None}"
                 )
                 self.invalidate("risk_assessment_expired")
@@ -345,7 +344,9 @@ class RiskRouteSITL(Node):
             self.last_request = now
             self.job = self.pool.submit(
                 self.calculate, self.free, cell_at(point, self.resolution),
-                self.tracker.remaining(), belief, now, self.generation,
+                self.tracker.remaining(),
+                conservative_belief(belief, float(self.cfg["soc_lookahead_margin"])),
+                now, self.generation,
             )
         if not self.tracker.route or self.approved is None:
             self.status("planning")
