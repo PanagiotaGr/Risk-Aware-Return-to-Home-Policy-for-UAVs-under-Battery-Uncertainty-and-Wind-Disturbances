@@ -1,0 +1,32 @@
+{
+  "source_run": 49354838521,
+  "source_artifact": 16794671127,
+  "source_sha256": "7bed7907ab92cafdbf591b2a84adcf8a5ebc94f4d54d2959f69199852e3a300f",
+  "telemetry_sha256": "fb2e20ec889df90b1182c7a1f1e3ab821ff35a7a202386781be61c0f10691abc",
+  "scope": "Diagnostic simulated flight; failed RTH and airborne SLAM.",
+  "video_source_interval_s": [
+    32,
+    70
+  ],
+  "telemetry_receipt_interval_s": [
+    6.601327527999956,
+    88.90717514500011
+  ],
+  "synchronized": false,
+  "viewport_crop": [
+    1140,
+    960,
+    0,
+    70
+  ],
+  "files": {
+    "px4_flight_dashboard.mp4": {
+      "sha256": "23aa5a3b3cb479a8da42ab3396b1c2337b220136d186f350bd76fb0ea257092a",
+      "bytes": 6234943
+    },
+    "px4_flight_dashboard.png": {
+      "sha256": "f2621b8f8aa3cd28e4f24d789d81c7b2ebb8189e64e6a096ce6cf0f2cad99423",
+      "bytes": 676274
+    }
+  }
+}
