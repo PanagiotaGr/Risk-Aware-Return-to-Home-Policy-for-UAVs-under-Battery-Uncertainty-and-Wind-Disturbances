@@ -19,6 +19,10 @@ def generate_launch_description():
     scenario_arg = DeclareLaunchArgument("start_scenario", default_value="true")
     execute_arg = DeclareLaunchArgument("execute_commands", default_value="true")
     config = LaunchConfiguration("config")
+    rviz_arg = DeclareLaunchArgument("rviz", default_value="false")
+    rviz_config = PathJoinSubstitution(
+        [FindPackageShare("uav_bringup"), "config", "sitl_navigation.rviz"]
+    )
 
     return LaunchDescription(
         [
@@ -26,6 +30,19 @@ def generate_launch_description():
             start_agent_arg,
             scenario_arg,
             execute_arg,
+            rviz_arg,
+            Node(
+                package="uav_px4",
+                executable="navigation_view",
+                output="screen",
+            ),
+            Node(
+                package="rviz2",
+                executable="rviz2",
+                arguments=["-d", rviz_config],
+                condition=IfCondition(LaunchConfiguration("rviz")),
+                output="screen",
+            ),
             ExecuteProcess(
                 cmd=["MicroXRCEAgent", "udp4", "-p", "8888"],
                 output="screen",
