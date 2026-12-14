@@ -22,5 +22,5 @@ def test_capture_requires_strict_probe_and_telemetry():
 
 def test_verifier_preserves_headless_default_and_gui_option():
     source = (ROOT / "scripts/sitl/verify_scenario.sh").read_text()
-    assert 'env -u HEADLESS PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500' in source
-    assert 'HEADLESS=1 PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl gz_x500' in source
+    assert 'env -u HEADLESS PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl "$PX4_TARGET"' in source
+    assert 'HEADLESS=1 PX4_GZ_WORLD="$PX4_WORLD" make px4_sitl "$PX4_TARGET"' in source

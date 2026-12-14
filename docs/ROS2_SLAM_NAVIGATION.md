@@ -220,3 +220,22 @@ same_physical_point_confirmed (true only when independently checked).
 Use the same sampling cadence when comparing relative displacement
 metrics between runs. Save raw reference and estimator data and record
 the matching procedure; the report records the input SHA256.
+
+## Concurrent camera-equipped native RTL and SLAM capture
+
+The flight_slam_capture.sh wrapper runs the strict native RTL verifier
+on gz_x500_depth and a separate SLAM observer in the same Gazebo partition
+and ROS domain. It delays the existing mission until actual camera headers
+are received; it records both streams in one bag and requires both probes
+to pass. It never uses the SLAM path to command the aircraft. Because the
+stock x500 depth model can expose separate optical sensors, the wrapper
+requires independently checked registered depth, intrinsics and exact
+topic names; it does not invent these values or certify registration.
+
+Use the existing pinned SITL setup with perception dependencies installed,
+then provide GZ_RGB, GZ_DEPTH, GZ_INFO, GZ_CLOCK and REGISTERED_RGBD=true
+only after reviewing calibration. Run bash scripts/sitl/flight_slam_capture.sh.
+The default world may be too featureless for visual odometry; report that
+failure rather than substituting a fabricated map. This combined experiment
+is still runtime-unvalidated. A passing pair of smoke checks does not
+establish time alignment, pose accuracy, obstacle avoidance or guided flight.
