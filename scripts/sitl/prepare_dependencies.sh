@@ -53,7 +53,8 @@ if [[ "${AGENT_USE_ROS_DDS:-0}" == "1" ]]; then
       echo "Agent has unresolved shared libraries" >&2
       exit 1
     fi
-    "$AGENT_DIR/install/bin/MicroXRCEAgent" --help
+    bash "$ROOT_DIR/scripts/sitl/check_agent_help.sh" \
+      "$AGENT_DIR/install/bin/MicroXRCEAgent" "$AGENT_DIR/agent-help.log"
   )
 else
   cmake -S "$AGENT_DIR" -B "$AGENT_DIR/build" \
