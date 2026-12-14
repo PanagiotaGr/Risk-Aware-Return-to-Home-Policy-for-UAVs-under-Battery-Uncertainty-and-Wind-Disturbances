@@ -7,15 +7,29 @@ source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=42
 export GZ_PARTITION="slam_lab_${GITHUB_RUN_ID:-$$}"
 export LIBGL_ALWAYS_SOFTWARE=1
+export ROS_HOME="$(mktemp -d)"
 OUT="${RESULT_DIR:-$ROOT/results/slam/lab}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 git rev-parse HEAD > "$OUT/revision.txt"
 cleanup() {
-  for pid in ${probe_pid:-} ${launch_pid:-} ${gz_pid:-}; do
+  for pid in ${bag_pid:-} ${probe_pid:-} ${launch_pid:-} ${gz_pid:-}; do
     kill -INT "$pid" 2>/dev/null || true
   done
+  # Give rosbag and RTAB-Map time to flush their databases.
+  for attempt in $(seq 1 10); do
+    alive=0
+    for pid in ${bag_pid:-} ${probe_pid:-} ${launch_pid:-} ${gz_pid:-}; do
+      if kill -0 "$pid" 2>/dev/null; then alive=1; fi
+    done
+    [[ "$alive" == 0 ]] && break
+    sleep 1
+  done
+  for pid in ${bag_pid:-} ${probe_pid:-} ${launch_pid:-} ${gz_pid:-}; do
+    kill -TERM "$pid" 2>/dev/null || true
+  done
   wait 2>/dev/null || true
+  rm -rf "$ROS_HOME"
 }
 trap cleanup EXIT
 gz sim -s -r --headless-rendering "$ROOT/sim/worlds/slam_lab.sdf" > "$OUT/gazebo.log" 2>&1 &
@@ -35,8 +49,12 @@ done
 ros2 launch "$ROOT/src/uav_bringup/launch/rgbd_slam.launch.py" \
   gz_rgb:=/lab/rgbd/image gz_depth:=/lab/rgbd/depth_image \
   gz_info:=/lab/rgbd/camera_info gz_clock:=/clock \
-  registered_rgbd:=true database_path:="$OUT/map.db" > "$OUT/slam.log" 2>&1 &
+  registered_rgbd:=true database_path:="$OUT/map.db" rviz:="${SLAM_RVIZ:-false}" > "$OUT/slam.log" 2>&1 &
 launch_pid=$!
+ros2 bag record -o "$OUT/slam_bag" /clock /tf /tf_static \
+  /uav/slam/odom /uav/slam/odom_info /uav/slam/cloud_map \
+  /uav/slam/rgb/camera_info > "$OUT/bag.log" 2>&1 &
+bag_pid=$!
 python3 scripts/sitl/slam_probe.py --output "$OUT/probe.json" > "$OUT/probe.log" 2>&1 &
 probe_pid=$!
 sleep 8

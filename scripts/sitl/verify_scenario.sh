@@ -31,6 +31,7 @@ fi
 mkdir -p "$RESULT_DIR"
 EVIDENCE_DIR="$(mktemp -d "$RESULT_DIR/evidence.XXXXXX")"
 git -C "$ROOT_DIR" rev-parse HEAD > "$EVIDENCE_DIR/revision.txt"
+printf "target=gz_x500\nworld=%s\n" "$PX4_WORLD" > "$EVIDENCE_DIR/gazebo-model.txt"
 cp "$ROOT_DIR/src/uav_bringup/config/${SCENARIO}.yaml" "$EVIDENCE_DIR/scenario.yaml"
 # ROS-generated setup scripts may read unset environment variables.
 set +u

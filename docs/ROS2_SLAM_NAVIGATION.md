@@ -138,3 +138,35 @@ energy-only conditional on the model, not collision or flight-safety risk.
 
 The GitHub workflow voxel-navigation-reference runs the unit tests and
 uploads the experiment report and plot when the runner is available.
+
+## Visualization, recorded data and physical wind
+
+Add rviz:=true to rgbd_slam.launch.py to open its dedicated RViz2 display
+in slam_map. It shows the actual RTAB-Map cloud and odometry, separately
+from the existing PX4 home-ENU trail. Do not overlay frames without
+validated extrinsics and alignment. The laboratory script records a
+bounded-duration ROS bag (TF, odometry, camera calibration and mapped cloud;
+raw images are omitted to limit runner storage).
+
+The existing PX4 flight workflow accepts a manual gazebo_world choice:
+default or windy. PX4 v1.17 provides the windy Gazebo world; the actual
+aircraft response and wind estimate still require validation. A configured
+risk-model fallback is not a measurement of simulated aerodynamic wind.
+The strict return verifier records the world name in its evidence.
+Reference: https://docs.px4.io/v1.17/en/sim_gazebo_gz/worlds
+
+QGroundControl is optional for interactive viewing of PX4 SITL via the usual
+simulator MAVLink connection; it is not installed or run by this branch.
+No public network port is exposed by the added workflows.
+
+## Integration boundary and release gate
+
+The independent Gazebo SLAM fixture, offline voxel benchmark and native
+PX4 RTL flight are three different experiments. No single result proves
+SLAM-guided flight. A genuine integrated flight requires verified camera
+extrinsics and map-to-PX4 alignment, a measured free-space/unknown-space
+interface, dynamic trajectory feasibility and a simulation-only route
+executor with single command authority and collision/failsafe tests.
+These remain unimplemented; do not activate flight control from reference
+paths or use this branch on a real aircraft. No results or videos are
+claimed until the actual corresponding artifacts are available.

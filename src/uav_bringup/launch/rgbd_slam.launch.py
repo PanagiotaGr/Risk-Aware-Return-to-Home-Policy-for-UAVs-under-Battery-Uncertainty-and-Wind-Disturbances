@@ -97,6 +97,12 @@ def setup(context):
             remappings=remaps, output="screen",
         ),
     ])
+    if value("rviz").lower() == "true":
+        nodes.append(Node(
+            package="rviz2", executable="rviz2",
+            arguments=["-d", str(Path(__file__).resolve().parents[1] / "config" / "rgbd_slam.rviz")],
+            parameters=[{"use_sim_time": True}], output="screen",
+        ))
     return nodes
 
 
@@ -109,5 +115,6 @@ def generate_launch_description():
         DeclareLaunchArgument("gz_clock", default_value="/clock"),
         DeclareLaunchArgument("registered_rgbd", default_value="false"),
         DeclareLaunchArgument("database_path"),
+        DeclareLaunchArgument("rviz", default_value="false"),
         OpaqueFunction(function=setup),
     ])
