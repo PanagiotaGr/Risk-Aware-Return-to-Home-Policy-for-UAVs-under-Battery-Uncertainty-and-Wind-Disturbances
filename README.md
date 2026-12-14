@@ -21,7 +21,7 @@
 
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo
 
-The physical simulation integration is being developed in [PR #47](../../pull/47) and the navigation visualization in [PR #81](../../pull/81). They are not yet merged or end-to-end validated. The Python research simulator and measured-data replays on main are reproducible separately.
+The physical simulation integration is being developed in [PR #47](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/47) and the navigation visualization in [PR #81](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/81). They are not yet merged or end-to-end validated. The Python research simulator and measured-data replays on main are reproducible separately.
 
 ```mermaid
 flowchart LR
@@ -37,9 +37,9 @@ flowchart LR
 
 | Component | Source / evidence |
 |---|---|
-| ROS 2 Jazzy, PX4, Gazebo integration | [Integration branch documentation](../../blob/ros2-px4-gazebo-integration/docs/ros2_px4_gazebo.md) |
-| Navigation and trajectory visualization | [RViz2 launch and configuration branch](../../tree/sitl-navigation-visualization/src/uav_bringup) |
-| Simulation execution and validation | [SITL scripts](../../tree/ros2-px4-gazebo-integration/scripts/sitl) · [SITL CI](../../actions/workflows/ros2-px4-sitl-ci.yml) |
+| ROS 2 Jazzy, PX4, Gazebo integration | [Integration branch documentation](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/blob/ros2-px4-gazebo-integration/docs/ros2_px4_gazebo.md) |
+| Navigation and trajectory visualization | [RViz2 launch and configuration branch](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/tree/sitl-navigation-visualization/src/uav_bringup) |
+| Simulation execution and validation | [SITL scripts](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/tree/ros2-px4-gazebo-integration/scripts/sitl) · [SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) |
 | Measured battery and wind experiments | [Real-flight data evidence](evidence/real_flight/amovfly/) |
 | Recorded 3D demo, telemetry and screenshots | Pending a successful actual SITL run; no mock screenshot is presented as flight evidence |
 
