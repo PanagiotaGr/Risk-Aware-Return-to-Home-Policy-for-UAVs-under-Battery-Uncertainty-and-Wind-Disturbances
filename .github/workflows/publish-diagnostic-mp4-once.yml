@@ -1,0 +1,68 @@
+name: publish-reviewed-diagnostic-mp4
+on:
+  push:
+    branches: [evidence/publish-diagnostic-mp4]
+    paths: ['.github/workflows/publish-diagnostic-mp4-once.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: evidence/publish-diagnostic-mp4
+      - run: bash scripts/sitl/ci_apt_sources.sh
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Recover reviewed source artifact and publish diagnostic excerpt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/evidence/publish-diagnostic-mp4
+          source_dir="$(mktemp -d)"
+          gh run download 49354838521 --repo "$GITHUB_REPOSITORY" --name flight-slam-video-candidate --dir "$source_dir"
+          source_file="$source_dir/results/ros2-video/flight/desktop.mkv"
+          echo "7bed7907ab92cafdbf591b2a84adcf8a5ebc94f4d54d2959f69199852e3a300f  $source_file" | sha256sum -c -
+          test "$(cat "$source_dir/results/ros2-video/flight/evidence/status.txt")" = "$(printf 'flight=2\nperception=1')"
+          mkdir -p assets/readme
+          ffmpeg -nostdin -v error -ss 32 -i "$source_file" -t 38 -map 0:v:0 -an -c:v libx264 -preset fast -crf 20 -threads 2 -pix_fmt yuv420p -movflags +faststart assets/readme/px4_diagnostic_flight.mp4
+          ffmpeg -nostdin -v error -ss 5 -t 12 -i assets/readme/px4_diagnostic_flight.mp4 -filter_complex_threads 1 -vf 'fps=6,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse' -loop 0 assets/readme/px4_diagnostic_flight.gif
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import subprocess
+          from pathlib import Path
+          assets = Path("assets/readme")
+          video = assets / "px4_diagnostic_flight.mp4"
+          gif = assets / "px4_diagnostic_flight.gif"
+          probe = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height:format=duration", "-of", "json", str(video)]))
+          stream = probe["streams"][0]
+          assert stream["codec_name"] == "h264" and stream["width"] == 1920 and stream["height"] == 1080
+          assert 37.9 <= float(probe["format"]["duration"]) <= 38.1
+          manifest = {
+              "scope": "Diagnostic simulated aircraft flight; unsuccessful RTH and airborne SLAM. Not a real-world flight.",
+              "source_run": 49354838521, "source_artifact": 16794671127,
+              "source_sha256": "7bed7907ab92cafdbf591b2a84adcf8a5ebc94f4d54d2959f69199852e3a300f",
+              "source_revision": "6b416ec43d1d35ee3bfbe4daec412490e75919e5",
+              "flight_exit": 2, "perception_exit": 1,
+              "mp4_source_start_s": 32, "mp4_duration_s": 38,
+              "gif_source_start_s": 37, "gif_duration_s": 12,
+              "video_probe": probe,
+              "files": {p.name: {"sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "bytes": p.stat().st_size} for p in (video, gif)}
+          }
+          (assets / "px4_diagnostic_flight_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          readme = Path("README.md")
+          text = readme.read_text()
+          marker = "### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)"
+          assert text.count(marker) == 1
+          text = text.replace(marker, marker + "\n\n![Actual PX4 Gazebo diagnostic flight excerpt, unsuccessful RTH](assets/readme/px4_diagnostic_flight.gif)\n\n**[Watch the Full-HD MP4 (38 seconds)](assets/readme/px4_diagnostic_flight.mp4)** · [Media provenance and SHA-256](assets/readme/px4_diagnostic_flight_manifest.json)\n\n")
+          readme.write_text(text)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/readme/px4_diagnostic_flight.mp4 assets/readme/px4_diagnostic_flight.gif assets/readme/px4_diagnostic_flight_manifest.json
+          git commit -m "Publish actual Full-HD diagnostic flight MP4 and GIF"
+          git push origin HEAD:refs/heads/evidence/publish-diagnostic-mp4
