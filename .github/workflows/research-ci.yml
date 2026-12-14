@@ -58,6 +58,35 @@ jobs:
               verify(expected[key], actual[key], key)
           print("Pinned measured-wind evidence reproduced:", len(actual["trials"]), "trials")
           PY
+      - name: Reproduce measured battery indicator evidence
+        if: matrix.python-version == '3.12' && hashFiles('scripts/evaluate_amovfly_battery_indicator.py') != ''
+        run: |
+          python -m scripts.evaluate_amovfly_battery_indicator --download
+          python - <<'PY'
+          import json
+          import math
+          from pathlib import Path
+
+          expected = json.loads(Path("evidence/real_flight/amovfly/battery_indicator.json").read_text())
+          actual = json.loads(Path("results/battery_indicator.json").read_text())
+
+          def verify(a, b):
+              if isinstance(a, dict):
+                  assert isinstance(b, dict) and a.keys() == b.keys()
+                  for k in a:
+                      verify(a[k], b[k])
+              elif isinstance(a, list):
+                  assert isinstance(b, list) and len(a) == len(b)
+                  for x, y in zip(a, b):
+                      verify(x, y)
+              elif isinstance(a, (int, float)):
+                  assert isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-8)
+              else:
+                  assert a == b
+
+          verify(expected, actual)
+          print("Battery indicator evidence reproduced:", len(actual["flights"]), "flights")
+          PY
       - name: Experiment smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/run_experiment.py --config configs/experiments/nominal.yaml --output-dir results/ci-smoke
