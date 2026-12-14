@@ -19,10 +19,40 @@
 
 ---
 
+## Real measured UAV data — empirical evidence
+
+**Physical flight measurements and simulator output are different evidence.** The
+repository analyzes recorded flights from external research datasets; it has
+not yet demonstrated the complete RTH controller on a physical aircraft.
+
+| Evidence | Source and scope |
+|---|---|
+| CMU DJI Matrice 100 | [Original dataset (DOI)](https://doi.org/10.1184/R1/12683453) · [Data paper](https://doi.org/10.1038/s41597-021-00930-x) · [Derived flight-level CSV](evidence/real_flight/cmu_12683453/flight_metrics.csv) · [Battery segments CSV](evidence/real_flight/cmu_12683453/battery_segments.csv) |
+| Measured energy model | 195 eligible flight segments; 164,276 selected telemetry samples; 148 training / 47 chronological held-out segments. Energy MAE: 5.056 Wh baseline vs 0.574 Wh after training-only calibration. [Report](evidence/real_flight/cmu_12683453/report.json) · [Method and archive hash](docs/REAL_FLIGHT_VALIDATION.md). |
+| AMOVFLY | [Pinned original research logs](https://github.com/YujiaoHu/AMOVFLY-Dataset/tree/67069ed00ddbebd62b71aa9bb1272415e9b15ff8) · [Measured wind inputs and 72 simulated policy trials](evidence/real_flight/amovfly/directional_wind_replay.json) · [Recorded voltage/current and battery indicator study](evidence/real_flight/amovfly/battery_indicator.json). |
+
+![Held-out measured energy versus model predictions](evidence/real_flight/cmu_12683453/heldout_energy.svg)
+
+The CSVs in this repository are derived segment summaries, not the original
+raw archives. Retrieve the primary sources using the links above; original
+AMOVFLY CSVs are not redistributed without confirmed permission. The measured
+wind replay uses measured magnitudes, hypothetical wind directions and a
+simulated battery budget. No physical-aircraft return-success claim follows
+from those counterfactual trials.
+
+Reproduce the measured-data analysis using the official CMU archive or the
+hash-checked AMOVFLY download:
+
+```bash
+python scripts/validate_cmu_dataset.py data/raw/12683453.zip results/real_flight
+python -m scripts.replay_measured_wind --download
+python -m scripts.evaluate_amovfly_battery_indicator --download
+```
+
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
 <!-- ROS2_MEDIA_START -->
-**PX4 flight + SLAM video:** pending an actual successful aircraft run. The verified RGB-D laboratory recording is retained as supporting evidence, not the main drone demo.
+**PX4 flight + SLAM video:** pending a successful simulated aircraft mission. The [recorded unsuccessful run](evidence/sitl_diagnostics/flight_49336926364.json) delivered RGB-D data but did not depart. The verified moving-camera laboratory is supporting simulation evidence, not real-world flight footage.
 <!-- ROS2_MEDIA_END -->
 
 <details>
