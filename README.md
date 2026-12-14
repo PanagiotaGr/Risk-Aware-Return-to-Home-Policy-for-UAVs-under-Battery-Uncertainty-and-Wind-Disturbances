@@ -39,7 +39,7 @@ Actual Gazebo Harmonic / ROS 2 Jazzy / RTAB-Map / RViz2 laboratory recording. Th
 | Actual capture | Evidence status |
 |---|---|
 | [Gazebo + RViz2 RGB-D mapping lab](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) | Passed real runtime probe and reviewed MP4/GIF; not a drone flight |
-| [PX4 camera flight + concurrent SLAM](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/flight-slam-video.yml) | Manual workflow, requires verified registered RGB-D topics; not SLAM-guided flight |
+| [PX4 camera flight + concurrent SLAM](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/flight-slam-video.yml) | Automatic registered RGB-D SITL experiment and optional manual workflow; aircraft flight validation pending; not SLAM-guided flight |
 | [Offline navigation experiments](evidence/voxel_navigation/offline_summary.json) | 25 focused Python tests passed; 90 synthetic cases; not flight evidence |
 
 The capture pipeline produces a full MP4 and an animated GIF for inline README display after visual review. The [publication helper](scripts/sitl/publish_readme_media.py) checks matching flight/SLAM evidence and media hashes before adding those assets.

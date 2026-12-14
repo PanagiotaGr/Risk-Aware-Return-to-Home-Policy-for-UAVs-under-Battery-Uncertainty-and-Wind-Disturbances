@@ -1,25 +1,37 @@
 name: flight-slam-video
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sitl/prepare_registered_rgbd.py"
+      - "scripts/sitl/prepare_dependencies.sh"
+      - "scripts/sitl/flight_slam_capture.sh"
+      - ".github/workflows/flight-slam-video.yml"
   pull_request:
     paths:
       - "scripts/sitl/prepare_registered_rgbd.py"
       - "scripts/sitl/flight_slam_capture.sh"
+      - "scripts/sitl/prepare_dependencies.sh"
       - ".github/workflows/flight-slam-video.yml"
   workflow_dispatch:
     inputs:
+      prepare_camera:
+        description: Use the pinned idealized registered RGB-D simulation camera
+        type: boolean
+        default: true
       gz_rgb:
         description: Verified RGB Gazebo topic
-        required: true
+        required: false
       gz_depth:
         description: Registered depth Gazebo topic
-        required: true
+        required: false
       gz_info:
         description: Matching RGB CameraInfo topic
-        required: true
+        required: false
       gz_clock:
         description: Gazebo clock topic
         default: /clock
-        required: true
+        required: false
       registered_rgbd:
         description: Independently checked registration and calibration
         type: boolean
@@ -28,14 +40,14 @@ permissions:
   contents: read
 jobs:
   capture:
-    if: github.event_name == 'pull_request' || inputs.registered_rgbd
+    if: github.event_name != 'workflow_dispatch' || inputs.prepare_camera || inputs.registered_rgbd
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      GZ_RGB: ${{ github.event_name == 'pull_request' && '/uav/rgbd_registered/image' || inputs.gz_rgb }}
-      GZ_DEPTH: ${{ github.event_name == 'pull_request' && '/uav/rgbd_registered/depth_image' || inputs.gz_depth }}
-      GZ_INFO: ${{ github.event_name == 'pull_request' && '/uav/rgbd_registered/camera_info' || inputs.gz_info }}
-      GZ_CLOCK: ${{ github.event_name == 'pull_request' && 'auto' || inputs.gz_clock }}
+      GZ_RGB: ${{ (github.event_name != 'workflow_dispatch' || inputs.prepare_camera) && '/uav/rgbd_registered/image' || inputs.gz_rgb }}
+      GZ_DEPTH: ${{ (github.event_name != 'workflow_dispatch' || inputs.prepare_camera) && '/uav/rgbd_registered/depth_image' || inputs.gz_depth }}
+      GZ_INFO: ${{ (github.event_name != 'workflow_dispatch' || inputs.prepare_camera) && '/uav/rgbd_registered/camera_info' || inputs.gz_info }}
+      GZ_CLOCK: ${{ (github.event_name != 'workflow_dispatch' || inputs.prepare_camera) && 'auto' || inputs.gz_clock }}
       REGISTERED_RGBD: ${{ inputs.registered_rgbd }}
       INSTALL_SYSTEM_DEPS: "1"
       AGENT_USE_ROS_DDS: "1"
@@ -53,7 +65,7 @@ jobs:
           sudo apt-get install -y python3-colcon-common-extensions python3-pip cmake build-essential ros-jazzy-fastrtps ros-jazzy-fastcdr libspdlog-dev ros-jazzy-ros-gz ros-jazzy-rtabmap-ros ros-jazzy-rviz2 ros-jazzy-rosbag2 ros-jazzy-tf2-ros xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri
       - run: bash scripts/sitl/prepare_dependencies.sh
       - name: Prepare ideal registered RGB-D simulation camera
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'workflow_dispatch' || inputs.prepare_camera
         run: |
           python3 scripts/sitl/prepare_registered_rgbd.py --px4-dir .deps/PX4-Autopilot --output results/registered-rgbd
           echo "PX4_WORLD=registered_rgbd_lab" >> "$GITHUB_ENV"
