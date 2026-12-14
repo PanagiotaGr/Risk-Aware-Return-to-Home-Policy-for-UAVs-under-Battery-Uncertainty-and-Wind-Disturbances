@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 import rclpy
-from px4_msgs.msg import VehicleCommand, VehicleCommandAck, VehicleStatus
+from px4_msgs.msg import BatteryStatus, VehicleCommand, VehicleCommandAck, VehicleStatus
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, ReliabilityPolicy, QoSProfile
 
@@ -39,6 +39,9 @@ class EvidenceRecorder(Node):
         )
         self.create_subscription(
             VehicleStatus, '/fmu/out/vehicle_status_v1', self._status, px4_qos_profile()
+        )
+        self.create_subscription(
+            BatteryStatus, '/fmu/out/battery_status_v1', self._raw_battery, px4_qos_profile()
         )
         # Volatile, best-effort observers do not request replay of old commands.
         command_qos = QoSProfile(
@@ -77,13 +80,20 @@ class EvidenceRecorder(Node):
              'estimated_remaining_energy', 'source'),
         )
 
+    def _raw_battery(self, msg):
+        self._write(
+            'px4_battery_raw', msg,
+            ('connected', 'remaining', 'voltage_v', 'current_a', 'faults', 'warning',
+             'is_powering_off', 'source', 'id', 'remaining_capacity_wh'),
+        )
+
     def _wind(self, msg):
         self._write('wind', msg, ('north_mps', 'east_mps', 'std_mps', 'source'))
 
     def _decision(self, msg):
         self._write(
             'decision', msg,
-            ('action', 'probability_safe_return', 'safe_return_threshold', 'recovery_action'),
+            ('action', 'probability_safe_return', 'safe_return_threshold', 'recovery_action', 'reason'),
         )
 
     def _status(self, msg):

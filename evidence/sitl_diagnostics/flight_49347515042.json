@@ -1,0 +1,35 @@
+{
+  "run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49347515042",
+  "artifact_id": 16789543834,
+  "scope": "Recorded PX4/Gazebo flight; not a successful RTH or real-world flight",
+  "event_counts": {
+    "state": 14499,
+    "wind": 601,
+    "decision": 588,
+    "px4_status": 583,
+    "battery": 6,
+    "px4_command_ack": 4,
+    "px4_command": 3
+  },
+  "max_distance_to_home_m": 428.8319724992693,
+  "last_valid_battery_receipt_s": 10.937458743000207,
+  "last_valid_battery_fraction": 0.9999456405639648,
+  "last_valid_battery_current_a": -1,
+  "first_recovery": {
+    "action": "EMERGENCY_LAND",
+    "receipt_s": 49.399667963000184
+  },
+  "accepted_land_command": 21,
+  "accepted_land_ack_result": 0,
+  "px4_log": [
+    "Armed by external command",
+    "Takeoff detected",
+    "Preflight Fail: Battery unhealthy",
+    "Landing at current position",
+    "Landing detected",
+    "Disarmed by landing"
+  ],
+  "strict_rth_passed": false,
+  "renderer_failure": "ValueError: '3d' is not a valid value for projection.",
+  "interpretation": "The last adapter battery sample was reused long after receipt. The raw battery stream was not recorded, so the exact cause of missing valid samples is unresolved. The new guard aborts on invalid/stale data, does not certify return safety."
+}

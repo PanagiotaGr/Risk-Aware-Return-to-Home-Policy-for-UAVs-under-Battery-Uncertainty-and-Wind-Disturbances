@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+import time
 
 import numpy as np
 import rclpy
@@ -16,6 +17,7 @@ from risk_rth.models.wind import WindModel
 from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.sequential_policy import MissionAction, SequentialRiskPolicy
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
+from risk_rth.planning.telemetry_freshness import fresh_receipt
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
 from uav_interfaces.msg import (
     BatteryState,
@@ -126,6 +128,10 @@ class RiskAwarePlanner(Node):
         self.rng = np.random.default_rng(self.seed)
         self.decision_index = 0
         self.start_time_ns: int | None = None
+        self.state_received_at = None
+        self.battery_received_at = None
+        self.wind_received_at = None
+        self.sitl_abort_latched = False
 
         self.create_subscription(UavState, '/uav/state', self._state_callback, 10)
         self.create_subscription(
@@ -175,12 +181,15 @@ class RiskAwarePlanner(Node):
 
     def _state_callback(self, msg: UavState) -> None:
         self.state = msg
+        self.state_received_at = time.monotonic()
 
     def _battery_callback(self, msg: BatteryState) -> None:
         self.battery_state = msg
+        self.battery_received_at = time.monotonic()
 
     def _wind_callback(self, msg: WindState) -> None:
         self.wind_state = msg
+        self.wind_received_at = time.monotonic()
 
     def _battery_model(self) -> BatteryModel:
         assert self.battery_state is not None
@@ -216,7 +225,51 @@ class RiskAwarePlanner(Node):
             gust_period_s=self.wind_gust_period,
         )
 
+    def _sitl_inputs_ready(self) -> bool:
+        """For PX4 SITL only: never evaluate energy risk using expired sensor data."""
+        if self.state is None or self.state.source != 'px4_sitl':
+            return True
+        now = time.monotonic()
+        if not fresh_receipt(self.state_received_at, now, 0.5):
+            return False
+        battery_ok = (
+            self.battery_state is not None
+            and self.battery_state.source == 'px4_battery_status'
+            and math.isfinite(self.battery_state.soc)
+            and 0 <= self.battery_state.soc <= 1
+            and fresh_receipt(self.battery_received_at, now, 3.0)
+        )
+        wind_ok = (
+            self.wind_state is not None
+            and fresh_receipt(self.wind_received_at, now, 3.0)
+        )
+        if battery_ok and wind_ok and not self.sitl_abort_latched:
+            return True
+        if self.state.armed and not self.sitl_abort_latched:
+            self.sitl_abort_latched = True
+            msg = MissionSupervisorDecision()
+            msg.header.stamp = self.get_clock().now().to_msg()
+            msg.header.frame_id = 'rth_research_ned_xy'
+            msg.action = MissionAction.ABORT_MISSION.value
+            msg.recovery_action = True
+            msg.safety_feasible = False
+            msg.probability_safe_return = float('nan')
+            msg.probability_safe_completion = float('nan')
+            msg.safe_return_threshold = self.threshold
+            msg.expected_energy_wh = float('nan')
+            msg.residual_energy_mean_wh = float('nan')
+            msg.residual_energy_variance_wh2 = float('nan')
+            msg.action_score = float('nan')
+            msg.decision_index = self.decision_index
+            msg.reason = 'SITL telemetry invalid or expired; probability unknown'
+            self.supervisor_pub.publish(msg)
+            self.decision_index += 1
+            self.get_logger().error(msg.reason)
+        return False
+
     def _evaluate(self) -> None:
+        if not self._sitl_inputs_ready():
+            return
         if self.state is None or self.battery_state is None or self.wind_state is None:
             return
 

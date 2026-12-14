@@ -10,6 +10,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
 
 
 def read_events(path):
@@ -37,7 +38,7 @@ def render(directory):
     if not states:
         raise ValueError("No actual PX4 SITL position samples")
     fig = plt.figure(figsize=(9, 7))
-    ax = fig.add_subplot(projection="3d")
+    ax = fig.add_subplot(axes_class=Axes3D)
     ax.plot([e["y"] for e in states], [e["x"] for e in states], [e["z"] for e in states])
     ax.scatter([0], [0], [0], label="Integration origin")
     ax.set(xlabel="East (m)", ylabel="North (m)", zlabel="Up (m)")
@@ -59,7 +60,10 @@ def render(directory):
             if e["topic"] == topic and e[field] is not None
         ]
         if points:
-            ax.plot(*zip(*points))
+            ax.plot(*zip(*points), marker="." if topic == "battery" else None)
+            if topic == "battery" and points[-1][0] < events[-1]["receipt_s"] - 3.0:
+                ax.axvspan(points[-1][0] + 3.0, events[-1]["receipt_s"], alpha=0.15)
+                ax.text(0.98, 0.1, "No fresh battery telemetry", transform=ax.transAxes, ha="right")
         else:
             ax.text(0.5, 0.5, "No recorded samples", transform=ax.transAxes, ha="center")
         ax.set_ylabel(label)
