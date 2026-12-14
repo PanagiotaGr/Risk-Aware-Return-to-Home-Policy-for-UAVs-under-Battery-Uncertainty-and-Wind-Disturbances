@@ -170,3 +170,31 @@ executor with single command authority and collision/failsafe tests.
 These remain unimplemented; do not activate flight control from reference
 paths or use this branch on a real aircraft. No results or videos are
 claimed until the actual corresponding artifacts are available.
+
+## Observed OctoMap preview (new; runtime not validated)
+
+The optional uav_mapping_preview ROS package decodes actual full RTAB-Map
+OctoMap messages (ColorOcTree or OcTree), checks frame and resolution,
+samples bounded known-free cell centers, and publishes a separate geometric
+reference path. Unknown voxels are never converted to free cells. This is
+a read-only laboratory map preview, not aircraft navigation or an energy
+risk estimate in PX4 coordinates. The map is not assumed to be north-aligned.
+
+Install the package dependencies and build separately:
+
+    sudo apt install liboctomap-dev ros-jazzy-octomap-msgs ros-jazzy-sensor-msgs-py
+    source /opt/ros/jazzy/setup.bash
+    python3 -m pip install --user --break-system-packages -e .
+    colcon build --base-paths src/uav_mapping_preview --packages-select uav_mapping_preview
+    source install/setup.bash
+    ros2 launch uav_mapping_preview preview.launch.py
+
+By default the reference path is disabled. Inspect the actual map in RViz2
+first. For a controlled laboratory preview, start the exporter and preview
+node separately with explicit distinct start_cell and goal_cell in slam_map
+and enable_preview=true. These are voxel indices, not PX4 waypoints.
+The path is cleared on map rejection, no known-free route or stale stream
+while the simulator clock advances. There is deliberately no command
+publisher. Validate RTAB-Map's octomap_full output and exact 0.1 m
+resolution before interpreting the preview. The separate build workflow
+does not by itself prove map runtime functionality.

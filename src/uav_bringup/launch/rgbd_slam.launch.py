@@ -93,6 +93,8 @@ def setup(context):
                 "publish_tf": True,
                 "database_path": str(database),
                 "Grid/3D": "true",
+                "Grid/CellSize": "0.1",
+                "Grid/RayTracing": "true",
             }],
             remappings=remaps, output="screen",
         ),
