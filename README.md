@@ -21,7 +21,7 @@
 
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo
 
-The physical simulation integration is being developed in [PR #47](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/47) and the navigation visualization in [PR #81](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/81). They are not yet merged or end-to-end validated. The Python research simulator and measured-data replays on main are reproducible separately.
+The ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization are now on `main` after successful ROS package builds and tests. Full SITL flight and graphical execution remain unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence PR #83](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) remains under validation.
 
 ```mermaid
 flowchart LR
@@ -37,25 +37,26 @@ flowchart LR
 
 | Component | Source / evidence |
 |---|---|
-| ROS 2 Jazzy, PX4, Gazebo integration | [Integration branch documentation](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/blob/ros2-px4-gazebo-integration/docs/ros2_px4_gazebo.md) |
-| Navigation and trajectory visualization | [RViz2 launch and configuration branch](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/tree/sitl-navigation-visualization/src/uav_bringup) |
-| Simulation execution and validation | [SITL scripts](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/tree/ros2-px4-gazebo-integration/scripts/sitl) · [SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) |
+| ROS 2 Jazzy, PX4, Gazebo integration | [Integration documentation](docs/ros2_px4_gazebo.md) |
+| Navigation and trajectory visualization | [RViz2 launch and configuration](src/uav_bringup/) |
+| Simulation execution and validation | [SITL scripts](scripts/sitl/) · [SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) |
 | Measured battery and wind experiments | [Real-flight data evidence](evidence/real_flight/amovfly/) |
 | Recorded 3D demo, telemetry and screenshots | Pending a successful actual SITL run; no mock screenshot is presented as flight evidence |
 
-### Launch the development simulation locally
+### Launch the simulation locally from main
 
-Use an Ubuntu 24.04 graphical desktop with ROS 2 Jazzy, and the pinned dependency versions documented on the integration branch. The following commands target the navigation development branch, not main:
+Use an Ubuntu 24.04 graphical desktop with ROS 2 Jazzy, and the pinned dependency versions documented above. In the cloned repository:
 
 ```bash
 git fetch origin
-git switch --track origin/sitl-navigation-visualization
+git switch main
+git pull --ff-only origin main
 INSTALL_SYSTEM_DEPS=1 bash scripts/sitl/prepare_dependencies.sh
 bash scripts/sitl/build_ros2.sh
 SITL_GUI=1 SITL_RVIZ=true bash scripts/sitl/run_scenario.sh high_risk
 ```
 
-Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For headless evidence, use `bash scripts/sitl/verify_scenario.sh high_risk` on the same branch.
+Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For a headless mode-transition smoke test, use `bash scripts/sitl/verify_scenario.sh high_risk`. The stricter return verification and recorded telemetry plots are still in PR #83.
 
 ## At a glance
 
@@ -67,7 +68,7 @@ Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home
 | **Risk** | Monte Carlo safe-arrival probability with finite-sample interval |
 | **Policies** | Threshold, distance, deterministic margin, and probabilistic return baselines |
 | **Validation** | Synthetic policy experiments plus offline real-flight segment-energy evaluation |
-| **Boundary** | Offline energy evidence only; no closed-loop flight validation or certified safety claim |
+| **Boundary** | Offline energy evidence and ROS build/test validation; no completed SITL flight validation or certified safety claim |
 
 ## Research question
 
