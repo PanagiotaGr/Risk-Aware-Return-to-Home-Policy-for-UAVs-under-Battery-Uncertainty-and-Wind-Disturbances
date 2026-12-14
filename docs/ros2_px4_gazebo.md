@@ -289,3 +289,5 @@ rviz2 -d "$(ros2 pkg prefix --share uav_bringup)/config/sitl_navigation.rviz"
 ```
 
 Or enable rviz:=true in px4_risk_sitl.launch.py. Headless CI leaves RViz disabled. This source is not yet a captured or validated SITL visualization. Record actual runs with ros2 bag record /uav/state /uav/battery /uav/wind /uav/mission_supervisor/decision /uav/navigation/trail /fmu/out/vehicle_status; preserve logs and Git revision before publishing screenshots or video.
+
+For a desktop with graphical display support, use `SITL_GUI=1 SITL_RVIZ=true scripts/sitl/run_scenario.sh high_risk`. These options are opt-in and do not alter the headless verifier. GUI execution remains unverified.
