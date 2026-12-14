@@ -198,3 +198,25 @@ while the simulator clock advances. There is deliberately no command
 publisher. Validate RTAB-Map's octomap_full output and exact 0.1 m
 resolution before interpreting the preview. The separate build workflow
 does not by itself prove map runtime functionality.
+
+## Offline localization accuracy and alignment
+
+The rigid SE(3) evaluator fits only rotation and translation using a
+chronological fit subset, then reports translation ATE and relative
+displacement errors on a disjoint held-out subset. It does not claim
+orientation accuracy, identify camera extrinsics, estimate clock offset,
+or publish a live transform. The input must describe corresponding
+positions of the same physical point (camera center or corrected body
+origin), sampled on a verified common clock. Raw PX4 local positions are
+not independent ground truth; use Gazebo reference poses for accuracy.
+Do not infer a live PX4 frame from these metrics alone.
+
+    pytest -q tests/test_pose_alignment.py
+    python scripts/evaluate_pose_alignment.py --pairs matched.json --fit-count 50 --output results/alignment/report.json
+
+Input fields: timestamps_s (ordered unique seconds), slam_xyz_m and
+reference_xyz_m (Nx3 metres), common_clock_confirmed and
+same_physical_point_confirmed (true only when independently checked).
+Use the same sampling cadence when comparing relative displacement
+metrics between runs. Save raw reference and estimator data and record
+the matching procedure; the report records the input SHA256.

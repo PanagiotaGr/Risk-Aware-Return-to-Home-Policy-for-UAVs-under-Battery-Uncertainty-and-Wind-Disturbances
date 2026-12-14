@@ -4,6 +4,9 @@ on:
     paths:
       - "risk_rth/planning/voxel_*.py"
       - "risk_rth/uncertainty/monte_carlo.py"
+      - "risk_rth/estimation/pose_alignment.py"
+      - "tests/test_pose_alignment.py"
+      - "scripts/evaluate_pose_alignment.py"
       - "tests/test_voxel_reference.py"
       - "scripts/run_voxel_reference.py"
       - ".github/workflows/voxel-navigation-reference.yml"
@@ -20,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e '.[dev]'
-      - run: pytest -q tests/test_voxel_reference.py tests/test_core_models.py
+      - run: pytest -q tests/test_voxel_reference.py tests/test_core_models.py tests/test_pose_alignment.py
       - run: python scripts/run_voxel_reference.py --output-dir results/voxel-reference
       - uses: actions/upload-artifact@v4
         if: always()
