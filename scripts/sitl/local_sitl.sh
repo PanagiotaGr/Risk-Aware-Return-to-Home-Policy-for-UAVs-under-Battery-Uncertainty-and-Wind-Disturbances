@@ -93,12 +93,14 @@ if [[ "$mode" == gui && -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
 fi
 
 mkdir -p "$ROOT_DIR/results/sitl/$scenario"
-export RESULT_DIR="$(mktemp -d "$ROOT_DIR/results/sitl/$scenario/local.XXXXXX")"
+RESULT_DIR="$(mktemp -d "$ROOT_DIR/results/sitl/$scenario/local.XXXXXX")"
+export RESULT_DIR
 echo "Run directory: $RESULT_DIR"
 git rev-parse HEAD > "$RESULT_DIR/revision.txt"
 git status --porcelain > "$RESULT_DIR/worktree-status.txt"
 for name in PX4_DIR PX4_MSGS_DIR AGENT_DIR; do
-  git -C "${!name}" rev-parse HEAD >> "$RESULT_DIR/dependency-revisions.txt"
+  revision="$(git -C "${!name}" rev-parse HEAD)"
+  printf '%s %s\n' "$name" "$revision" >> "$RESULT_DIR/dependency-revisions.txt"
 done
 
 flight_status=0
