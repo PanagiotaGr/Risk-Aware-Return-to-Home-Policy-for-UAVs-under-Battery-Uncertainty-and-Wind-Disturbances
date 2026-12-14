@@ -126,5 +126,6 @@ jobs:
           if-no-files-found: warn
           path: |
             .deps/Micro-XRCE-DDS-Agent/agent-linkage.log
+            .deps/Micro-XRCE-DDS-Agent/agent-help.log
             results/sitl/high_risk/*.log
             results/sitl/high_risk/evidence.*/
