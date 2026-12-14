@@ -37,7 +37,7 @@ class EvidenceRecorder(Node):
             MissionSupervisorDecision, '/uav/mission_supervisor/decision', self._decision, 10
         )
         self.create_subscription(
-            VehicleStatus, '/fmu/out/vehicle_status', self._status, px4_qos_profile()
+            VehicleStatus, '/fmu/out/vehicle_status_v1', self._status, px4_qos_profile()
         )
 
     def _write(self, topic, msg, fields):
