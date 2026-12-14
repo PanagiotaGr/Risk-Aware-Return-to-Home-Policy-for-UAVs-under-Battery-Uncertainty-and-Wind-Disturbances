@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "counts": {
+    "rgb": 299,
+    "depth": 246,
+    "info": 1307,
+    "odom": 57,
+    "cloud": 3
+  },
+  "dimensions": {
+    "info": [
+      640,
+      480
+    ],
+    "rgb": [
+      640,
+      480
+    ],
+    "depth": [
+      640,
+      480
+    ]
+  },
+  "odometry_displacement_m": 0.944468139643854,
+  "max_cloud_points": 1686,
+  "evidence_scope": "moving camera fixture; not PX4 flight or SLAM accuracy"
+}
