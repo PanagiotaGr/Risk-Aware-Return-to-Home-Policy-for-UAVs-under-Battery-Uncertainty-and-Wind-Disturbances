@@ -94,8 +94,8 @@ class Px4MissionExecutor(Node):
         msg.from_external = True
         self.command_pub.publish(msg)
         self.last_executed_action = action
-        self._publish_status(f"executed:{action}:{description}")
-        self.get_logger().warning(f"Executed SITL recovery command: {action} ({description}).")
+        self._publish_status(f"published:{action}:{description}")
+        self.get_logger().warning(f"Published SITL recovery command: {action} ({description}); PX4 acceptance unverified.")
 
     def _publish_status(self, text: str) -> None:
         msg = String()

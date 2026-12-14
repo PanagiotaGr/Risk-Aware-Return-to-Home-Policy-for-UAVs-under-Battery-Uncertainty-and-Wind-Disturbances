@@ -6,8 +6,9 @@ import time
 from pathlib import Path
 
 import rclpy
-from px4_msgs.msg import VehicleStatus
+from px4_msgs.msg import VehicleCommand, VehicleCommandAck, VehicleStatus
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, ReliabilityPolicy, QoSProfile
 
 from uav_interfaces.msg import BatteryState, MissionSupervisorDecision, UavState, WindState
 from uav_px4.qos import px4_qos_profile
@@ -38,6 +39,18 @@ class EvidenceRecorder(Node):
         )
         self.create_subscription(
             VehicleStatus, '/fmu/out/vehicle_status_v1', self._status, px4_qos_profile()
+        )
+        # Volatile, best-effort observers do not request replay of old commands.
+        command_qos = QoSProfile(
+            depth=50,
+            durability=DurabilityPolicy.VOLATILE,
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+        )
+        self.create_subscription(
+            VehicleCommand, '/fmu/in/vehicle_command', self._command, command_qos
+        )
+        self.create_subscription(
+            VehicleCommandAck, '/fmu/out/vehicle_command_ack', self._ack, command_qos
         )
 
     def _write(self, topic, msg, fields):
@@ -75,6 +88,20 @@ class EvidenceRecorder(Node):
 
     def _status(self, msg):
         self._write('px4_status', msg, ('nav_state', 'arming_state'))
+
+    def _command(self, msg):
+        self._write(
+            'px4_command', msg,
+            ('command', 'target_system', 'target_component', 'source_system',
+             'source_component', 'from_external'),
+        )
+
+    def _ack(self, msg):
+        self._write(
+            'px4_command_ack', msg,
+            ('command', 'result', 'result_param1', 'result_param2', 'target_system',
+             'target_component', 'from_external'),
+        )
 
     def destroy_node(self):
         """Close the evidence file before releasing the node."""
