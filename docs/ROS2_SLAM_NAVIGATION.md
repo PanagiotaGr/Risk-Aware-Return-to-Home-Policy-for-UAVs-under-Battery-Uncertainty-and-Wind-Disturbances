@@ -116,3 +116,25 @@ are uploaded as artifacts. The fixture is NOT a flight, and the smoke
 test does not measure pose accuracy or prove registration. The separate
 existing ros2-px4-sitl-ci workflow is responsible for PX4 flight evidence.
 Neither passing result alone demonstrates autonomous SLAM-guided flight.
+
+## Offline 3D navigation reference
+
+A separate reproducible graph experiment is now available:
+
+    python -m pip install -e '.[dev]'
+    pytest -q tests/test_voxel_reference.py
+    python scripts/run_voxel_reference.py --output-dir results/voxel-reference
+
+It compares shortest and nominal-energy paths in an explicitly known-free
+voxel graph (six-connected edges and conservative clearance erosion).
+Unknown space is blocked. Route energy sums the existing horizontal energy
+model and an explicit, uncalibrated vertical-energy-per-metre assumption.
+Both candidates share battery and wind Monte Carlo draws; the existing
+Wilson lower-bound criterion rejects candidates below the threshold.
+The benchmark records all candidate outcomes and rejected cases, not just
+successful routes. These paths are not dynamically executable trajectories;
+they do not come from RTAB-Map and do not control PX4. The estimated risk is
+energy-only conditional on the model, not collision or flight-safety risk.
+
+The GitHub workflow voxel-navigation-reference runs the unit tests and
+uploads the experiment report and plot when the runner is available.

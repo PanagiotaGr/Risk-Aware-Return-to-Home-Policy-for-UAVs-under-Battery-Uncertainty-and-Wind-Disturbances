@@ -74,6 +74,22 @@ class MonteCarloRiskEstimator:
             required_energy_samples_wh=required,
         )
 
+    def assess_energy_samples(
+        self,
+        required: NDArray[np.float64],
+        available: NDArray[np.float64],
+    ) -> RiskEstimate:
+        """Assess externally calculated route-energy samples with the same interval."""
+        required = np.asarray(required, dtype=float)
+        available = np.asarray(available, dtype=float)
+        if required.ndim != 1 or available.ndim != 1:
+            raise ValueError("energy samples must be one-dimensional")
+        if not np.all(np.isfinite(required)) or not np.all(np.isfinite(available)):
+            raise ValueError("energy samples must be finite")
+        if np.any(required < 0) or np.any(available < 0):
+            raise ValueError("energy samples must be nonnegative")
+        return self._risk_estimate(required, available)
+
     def estimate(
         self,
         position: NDArray[np.float64],
