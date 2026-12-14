@@ -1,0 +1,20 @@
+{
+  "scope": "Actual Gazebo RGB-D camera fixture; not UAV flight or SLAM-guided navigation",
+  "mode": "lab",
+  "source_revision": "c6086c8850b5156bd11edf575c8e32bec1124a68",
+  "visual_review_required": true,
+  "sha256": {
+    "candidate.mp4": "c6eeec5193b5c9e60d95b7a521da277e494169a5ffce5461576073591ed75d0e",
+    "preview.gif": "125c7ac1a6e89cfa7f09cd4ab4135f72f485f7eceb0794f3334bffa6e97752c1"
+  },
+  "visual_review": "Sampled frames from original full video and 15-40s motion excerpt",
+  "source_run": "https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49331279047",
+  "published_gif_excerpt_seconds": [
+    15,
+    40
+  ],
+  "published_sha256": {
+    "gazebo_slam_lab.mp4": "c6eeec5193b5c9e60d95b7a521da277e494169a5ffce5461576073591ed75d0e",
+    "gazebo_slam_lab.gif": "629dad0da63e1da2c6a69e1ec2f61f1c79509f02ef5d4db2041d8f1825cebdaf"
+  }
+}
