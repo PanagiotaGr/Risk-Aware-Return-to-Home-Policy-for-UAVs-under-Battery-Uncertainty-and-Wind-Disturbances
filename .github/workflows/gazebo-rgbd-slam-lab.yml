@@ -6,6 +6,8 @@ on:
       - "src/uav_bringup/launch/rgbd_slam.launch.py"
       - "scripts/sitl/slam_*"
       - "scripts/sitl/capture_ros_desktop.sh"
+      - "scripts/sitl/publish_readme_media.py"
+      - "tests/test_publish_readme_media.py"
       - ".github/workflows/gazebo-rgbd-slam-lab.yml"
   workflow_dispatch:
 permissions:

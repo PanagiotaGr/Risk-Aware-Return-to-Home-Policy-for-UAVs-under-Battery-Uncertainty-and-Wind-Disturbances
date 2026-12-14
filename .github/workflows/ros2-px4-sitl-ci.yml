@@ -66,6 +66,14 @@ jobs:
           ros2 interface show uav_interfaces/msg/MissionSupervisorDecision
           ros2 launch uav_bringup px4_risk_sitl.launch.py --show-args
 
+      - name: Upload ROS build diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ros2-build-diagnostics
+          if-no-files-found: warn
+          path: log/
+
   px4-gazebo-sitl:
     runs-on: ubuntu-24.04
     needs: ros2-build

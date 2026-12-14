@@ -350,3 +350,15 @@ The workflows now install the Jazzy DDS libraries explicitly and disable
 the unused XRCE Agent P2P profile for this UDP simulation; runtime
 verification is still required. The lab runs once per pull request instead
 of twice for the same branch push. Capture failures retain available logs.
+
+After reviewing a successful flight capture, the README publication helper
+checks capture/probe status, nonempty telemetry, Git revision, media sizes,
+file signatures and SHA256 hashes, copies the actual GIF and MP4, and
+replaces only the marked README section:
+
+    python scripts/sitl/publish_readme_media.py --capture results/ros2-video/flight --reviewed
+
+The review flag is an explicit human assertion, not automated evidence of
+visual correctness. Commit the media and updated README together after
+review. The helper rejects a lab capture as a flight. Its four isolated
+synthetic filesystem tests passed locally (no real flight or video tested).
