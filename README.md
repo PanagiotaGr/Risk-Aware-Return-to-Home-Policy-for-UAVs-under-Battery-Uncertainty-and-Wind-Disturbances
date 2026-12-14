@@ -19,6 +19,44 @@
 
 ---
 
+## 3D flight simulation — ROS 2 / PX4 / Gazebo
+
+The physical simulation integration is being developed in [PR #47](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/47) and the navigation visualization in [PR #81](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/81). They are not yet merged or end-to-end validated. The Python research simulator and measured-data replays on main are reproducible separately.
+
+```mermaid
+flowchart LR
+    G[Gazebo x500 dynamics] <--> P[PX4 SITL navigation and flight control]
+    P --> T[ROS 2 telemetry adapter]
+    T --> B[Battery and wind observations]
+    B --> R[Risk-aware mission supervisor]
+    R --> X[Simulation-only mission executor]
+    X --> P
+    T --> V[nav_msgs/Path and RViz2]
+    R --> V
+```
+
+| Component | Source / evidence |
+|---|---|
+| ROS 2 Jazzy, PX4, Gazebo integration | [Integration branch documentation](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/blob/ros2-px4-gazebo-integration/docs/ros2_px4_gazebo.md) |
+| Navigation and trajectory visualization | [RViz2 launch and configuration branch](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/tree/sitl-navigation-visualization/src/uav_bringup) |
+| Simulation execution and validation | [SITL scripts](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/tree/ros2-px4-gazebo-integration/scripts/sitl) · [SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) |
+| Measured battery and wind experiments | [Real-flight data evidence](evidence/real_flight/amovfly/) |
+| Recorded 3D demo, telemetry and screenshots | Pending a successful actual SITL run; no mock screenshot is presented as flight evidence |
+
+### Launch the development simulation locally
+
+Use an Ubuntu 24.04 graphical desktop with ROS 2 Jazzy, and the pinned dependency versions documented on the integration branch. The following commands target the navigation development branch, not main:
+
+```bash
+git fetch origin
+git switch --track origin/sitl-navigation-visualization
+INSTALL_SYSTEM_DEPS=1 bash scripts/sitl/prepare_dependencies.sh
+bash scripts/sitl/build_ros2.sh
+SITL_GUI=1 SITL_RVIZ=true bash scripts/sitl/run_scenario.sh high_risk
+```
+
+Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For headless evidence, use `bash scripts/sitl/verify_scenario.sh high_risk` on the same branch.
+
 ## At a glance
 
 | Dimension | Current repository evidence |
@@ -28,8 +66,8 @@
 | **Wind** | Constant, stochastic, and gust disturbances in simulation |
 | **Risk** | Monte Carlo safe-arrival probability with finite-sample interval |
 | **Policies** | Threshold, distance, deterministic margin, and probabilistic return baselines |
-| **Validation** | Deterministic synthetic experiments, tests, configs, and generated reports |
-| **Boundary** | Simulation-only; no flight validation or certified safety claim |
+| **Validation** | Synthetic policy experiments plus offline real-flight segment-energy evaluation |
+| **Boundary** | Offline energy evidence only; no closed-loop flight validation or certified safety claim |
 
 ## Research question
 
@@ -124,6 +162,14 @@ The controlled baseline suite includes:
 
 The long-term action space is `CONTINUE`, `REDUCE SPEED`, `HOLD`, `DIRECT RETURN`, `WIND-AWARE REROUTE`, `ALTERNATE LANDING`, and `EMERGENCY LANDING`.
 
+## Real-world telemetry: empirical energy evaluation
+
+Offline analysis of [CMU DJI Matrice 100 flight telemetry](https://doi.org/10.1184/R1/12683453) includes **195 measured flight segments** (148 training / 47 later-date test). On the held-out set, energy MAE decreases from **5.056 Wh to 0.574 Wh** after a training-only scalar correction. RMSE decreases from 5.277 to 0.794 Wh. These are segment-energy results, not evidence of real-world closed-loop RTH safety.
+
+![Measured and predicted energy on held-out flights](evidence/real_flight/cmu_12683453/heldout_energy.svg)
+
+[Reproduction method](docs/REAL_FLIGHT_VALIDATION.md) · [Measured evidence and CSV](evidence/real_flight/cmu_12683453/README.md) · [Machine-readable report](evidence/real_flight/cmu_12683453/report.json)
+
 ## Reproduce
 
 Python 3.10 or newer is required.
@@ -208,9 +254,13 @@ Git commit · timestamp · command · runtime · output paths · summary metrics
 
 Generated data belong under `results/`. Public-facing figures belong under `assets/` only when their source and generation path are documented.
 
+## Independent evaluation audit
+
+A targeted code-level audit is documented in [docs/INDEPENDENT_EVIDENCE_AUDIT.md](docs/INDEPENDENT_EVIDENCE_AUDIT.md). The audit distinguishes implementation from empirical evidence, flags forecast/outcome calibration mismatches and common-random-number limitations, and recommends validation before research claims. Deadline-limited runs are now classified as incomplete rather than unsafe battery depletion; terminal-reason reporting remains future work. The audit does **not** claim that the complete test suite or multi-seed benchmarks have been independently executed.
+
 ## Evidence boundary
 
-This repository is a **simulation-only research platform**.
+The RTH decision policy remains a **simulation-only research platform**. Offline real-flight telemetry supports a limited empirical energy-model evaluation; it does not establish real-world closed-loop RTH safety.
 
 It does not claim:
 

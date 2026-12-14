@@ -1,0 +1,59 @@
+{
+  "dataset_doi": "10.1184/R1/12683453",
+  "train_n": 148,
+  "test_n": 47,
+  "test_dates": 4,
+  "groups": [
+    {
+      "date": "2019-07-24",
+      "n": 16,
+      "mae_gain_sum": 80.41715499739499,
+      "crps_gain_sum": 2.1373391589566406,
+      "mae_gain": 5.026072187337187,
+      "crps_gain": 0.13358369743479004
+    },
+    {
+      "date": "2019-08-05",
+      "n": 21,
+      "mae_gain_sum": 103.43932954720404,
+      "crps_gain_sum": 0.5818799511888227,
+      "mae_gain": 4.9256823593906685,
+      "crps_gain": 0.027708569104229655
+    },
+    {
+      "date": "2019-09-19",
+      "n": 6,
+      "mae_gain_sum": 18.72713707998131,
+      "crps_gain_sum": 3.0727904417899596,
+      "mae_gain": 3.1211895133302185,
+      "crps_gain": 0.5121317402983266
+    },
+    {
+      "date": "2019-10-24",
+      "n": 4,
+      "mae_gain_sum": 8.046255927160711,
+      "crps_gain_sum": 0.9946115514914079,
+      "mae_gain": 2.011563981790178,
+      "crps_gain": 0.24865288787285197
+    }
+  ],
+  "mae": {
+    "flight_weighted_gain": 4.481486756420022,
+    "day_weighted_gain": 3.771127010462063,
+    "bootstrap_low": 2.6773393007142023,
+    "bootstrap_high": 4.969094176881055,
+    "sign_flip_p": 0.125,
+    "bootstrap_resamples": 256,
+    "sign_patterns": 16
+  },
+  "crps": {
+    "flight_weighted_gain": 0.14439619368993256,
+    "day_weighted_gain": 0.23051922367754957,
+    "bootstrap_low": 0.04915163306991276,
+    "bootstrap_high": 0.40674019932813676,
+    "sign_flip_p": 0.125,
+    "bootstrap_resamples": 256,
+    "sign_patterns": 16
+  },
+  "scope": "Exploratory date-cluster resampling conditional on fitted models and previously inspected test dates; not confirmatory inference."
+}

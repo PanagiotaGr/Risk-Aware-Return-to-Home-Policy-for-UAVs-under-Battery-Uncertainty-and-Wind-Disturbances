@@ -71,8 +71,13 @@ def main() -> None:
         distance = [float(row["distance_completed_m"]) for row in policy_rows]
         success_ci = wilson_interval(sum(success), len(success))
         unsafe_ci = wilson_interval(sum(unsafe), len(unsafe))
+        termination_counts: dict[str, int] = {}
+        for row in policy_rows:
+            reason = row.get("termination_reason", "").strip() or "unrecorded"
+            termination_counts[reason] = termination_counts.get(reason, 0) + 1
         policy_report: dict[str, object] = {
             "n_trials": len(policy_rows),
+            "termination_reasons": termination_counts,
             "mission_success_rate": sum(success) / len(success),
             "mission_success_wilson95": list(success_ci),
             "unsafe_failure_rate": sum(unsafe) / len(unsafe),
@@ -89,7 +94,13 @@ def main() -> None:
         if predicted:
             probabilities = [item[0] for item in predicted]
             outcomes = [item[1] for item in predicted]
-            policy_report["calibration"] = {
+            policy_report["exploratory_probability_outcome_association"] = {
+                "warning": (
+                    "Forecast safe-return events are not paired to matching "
+                    "realized counterfactual safe-return outcomes. These "
+                    "scores use terminal success and must NOT be interpreted "
+                    "as safe-return probability calibration."
+                ),
                 "n_predictions": len(predicted),
                 "brier_score": brier_score(probabilities, outcomes),
                 "expected_calibration_error": expected_calibration_error(

@@ -44,3 +44,4 @@ class SimulationResult:
     distance_completed_m: float
     rth_trigger_time_s: float | None
     history: list[dict[str, float | str]]
+    termination_reason: str | None = None

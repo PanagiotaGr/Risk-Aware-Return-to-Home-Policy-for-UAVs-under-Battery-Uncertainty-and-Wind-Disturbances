@@ -1,0 +1,174 @@
+{
+  "source": "https://github.com/YujiaoHu/AMOVFLY-Dataset",
+  "source_ref": "67069ed00ddbebd62b71aa9bb1272415e9b15ff8",
+  "metadata_blob_sha": "489a8166e7f375d96a971951478e03e15c7d7844",
+  "seed": 20261210,
+  "draws_per_flight": 1000,
+  "capacity_wh": [
+    8,
+    16
+  ],
+  "calibration_n": 197,
+  "upper_error_wh": 0.03523227990163402,
+  "overall": {
+    "point": {
+      "n": 4000,
+      "completed": 3652,
+      "depleted": 348,
+      "timeout": 0,
+      "full_target": 1571,
+      "mean_outbound_m": 689.14
+    },
+    "fixed": {
+      "n": 4000,
+      "completed": 3855,
+      "depleted": 145,
+      "timeout": 0,
+      "full_target": 1450,
+      "mean_outbound_m": 675.76
+    },
+    "adaptive": {
+      "n": 4000,
+      "completed": 3932,
+      "depleted": 68,
+      "timeout": 0,
+      "full_target": 1036,
+      "mean_outbound_m": 647.12
+    }
+  },
+  "per_flight": [
+    {
+      "path": "FAVS/FAVS/UavR_P400A40VarS8_1.csv",
+      "eligible_starts": 32,
+      "overall": {
+        "point": {
+          "n": 1000,
+          "completed": 969,
+          "depleted": 31,
+          "timeout": 0,
+          "full_target": 244,
+          "mean_outbound_m": 640.56
+        },
+        "fixed": {
+          "n": 1000,
+          "completed": 1000,
+          "depleted": 0,
+          "timeout": 0,
+          "full_target": 214,
+          "mean_outbound_m": 625.92
+        },
+        "adaptive": {
+          "n": 1000,
+          "completed": 1000,
+          "depleted": 0,
+          "timeout": 0,
+          "full_target": 206,
+          "mean_outbound_m": 623.28
+        }
+      }
+    },
+    {
+      "path": "VAFS/VAFS/UavR_P200VarAS8_7.csv",
+      "eligible_starts": 26,
+      "overall": {
+        "point": {
+          "n": 1000,
+          "completed": 911,
+          "depleted": 89,
+          "timeout": 0,
+          "full_target": 500,
+          "mean_outbound_m": 720
+        },
+        "fixed": {
+          "n": 1000,
+          "completed": 971,
+          "depleted": 29,
+          "timeout": 0,
+          "full_target": 474,
+          "mean_outbound_m": 707.36
+        },
+        "adaptive": {
+          "n": 1000,
+          "completed": 993,
+          "depleted": 7,
+          "timeout": 0,
+          "full_target": 356,
+          "mean_outbound_m": 676.96
+        }
+      }
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_1.csv",
+      "eligible_starts": 19,
+      "overall": {
+        "point": {
+          "n": 1000,
+          "completed": 876,
+          "depleted": 124,
+          "timeout": 0,
+          "full_target": 303,
+          "mean_outbound_m": 672.72
+        },
+        "fixed": {
+          "n": 1000,
+          "completed": 946,
+          "depleted": 54,
+          "timeout": 0,
+          "full_target": 273,
+          "mean_outbound_m": 658.48
+        },
+        "adaptive": {
+          "n": 1000,
+          "completed": 960,
+          "depleted": 40,
+          "timeout": 0,
+          "full_target": 146,
+          "mean_outbound_m": 617.2
+        }
+      }
+    },
+    {
+      "path": "VAFS/VAFS/UavY_P0VarAS8_7.csv",
+      "eligible_starts": 13,
+      "overall": {
+        "point": {
+          "n": 1000,
+          "completed": 896,
+          "depleted": 104,
+          "timeout": 0,
+          "full_target": 524,
+          "mean_outbound_m": 723.28
+        },
+        "fixed": {
+          "n": 1000,
+          "completed": 938,
+          "depleted": 62,
+          "timeout": 0,
+          "full_target": 489,
+          "mean_outbound_m": 711.28
+        },
+        "adaptive": {
+          "n": 1000,
+          "completed": 979,
+          "depleted": 21,
+          "timeout": 0,
+          "full_target": 328,
+          "mean_outbound_m": 671.04
+        }
+      }
+    }
+  ],
+  "paired_adaptive_minus_fixed": {
+    "completion": {
+      "mean_difference": 0.01925,
+      "conditional_mcse": 0.002160927372011184
+    },
+    "outbound_m": {
+      "mean_difference": -28.64,
+      "conditional_mcse": 0.6319000693920628
+    },
+    "adaptive_only_completed": 77,
+    "fixed_only_completed": 0
+  },
+  "scope": "Exploratory conditional Monte Carlo on four previously inspected measured traces; synthetic capacity and start, direction-independent energy replay, not independent flight validation."
+}
