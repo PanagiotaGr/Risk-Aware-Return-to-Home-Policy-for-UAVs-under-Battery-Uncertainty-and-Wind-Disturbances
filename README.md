@@ -2,46 +2,242 @@
 
 # RiskAwareUAV-RTH
 
-### Probabilistic mission management for UAVs under battery and wind uncertainty
+### Risk-aware return-to-home for energy-constrained UAVs
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
-[![CI](https://img.shields.io/badge/CI-research--ci-informational)](.github/workflows/research-ci.yml)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-simulation--only-orange)](#evidence-boundary)
+**Probabilistic decision-making under battery uncertainty and wind disturbances**
 
-**When should an autonomous UAV continue, return, reroute, hold, or land safely when energy and weather are uncertain?**
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Research CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/research-ci.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/research-ci.yml)
+[![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E?logo=ros)](docs/ros2_px4_gazebo.md)
+[![PX4](https://img.shields.io/badge/PX4-SITL-4C9F70)](docs/ros2_px4_gazebo.md)
+[![Scope](https://img.shields.io/badge/Scope-research%20prototype-orange)](#limitations-and-roadmap)
 
-<img src="assets/readme/risk_aware_uav_return_map.svg" alt="Risk-aware UAV return decision map" width="100%">
+<img src="assets/readme/risk_aware_uav_return_map.svg" alt="Conceptual risk-aware UAV return decision map" width="100%">
 
-[Research question](#research-question) · [Method](#probabilistic-method) · [Run](#reproduce) · [Evaluation](#evaluation) · [Status](#implementation-status) · [Roadmap](#research-roadmap)
+[Research](#research-motivation) · [Results](#experimental-evidence) · [Simulation](#robotics-and-simulation) · [Method](#method-and-architecture) · [Quick start](#quick-start) · [Documentation](#documentation)
 
 </div>
 
 ---
 
-## Real measured UAV data — empirical evidence
+## Research motivation
 
-**Physical flight measurements and simulator output are different evidence.** The
-repository analyzes recorded flights from external research datasets; it has
-not yet demonstrated the complete RTH controller on a physical aircraft.
+**When should an autonomous UAV stop pursuing its mission and return to safety?**
 
-| Evidence | Source and scope |
+A fixed battery-percentage threshold cannot account for remaining distance, wind direction, uncertainty in battery state, capacity degradation or route-dependent energy demand. In some situations, home may no longer be the most energy-feasible recovery destination.
+
+RiskAwareUAV-RTH investigates return-to-home (RTH) as a probabilistic decision problem. It combines energy prediction, uncertainty-aware estimation, Monte Carlo risk assessment and recovery decision logic in a reproducible Python research environment, with a ROS 2 / PX4 / Gazebo integration prototype.
+
+**Research scope:** controlled numerical simulation, offline evaluation using external physical-flight datasets, and selected software-in-the-loop (SITL) experiments. The complete risk-aware controller has not been validated on a physical aircraft.
+
+## Key contributions
+
+- **Uncertainty-aware estimation:** battery state of charge (SoC), usable capacity, battery health and stochastic wind disturbances.
+- **Energy prediction:** lightweight wind-dependent return-energy model for controlled experiments, plus multirotor-inspired power decomposition and 2.5D path-energy models for research extensions.
+- **Probabilistic recovery:** Monte Carlo safe-arrival estimates with Wilson confidence intervals; direct-return and alternate-destination selection in controlled simulation.
+- **Comparative evaluation:** battery-threshold, distance-based, deterministic-energy and Monte Carlo policies, with a sequential-supervisor prototype executing a subset of mission actions.
+- **Robotics integration:** ROS 2 telemetry and visualization, PX4 SITL, Gazebo RGB-D perception experiments, and synthetic voxel-route execution.
+- **Empirical evaluation:** recorded flight telemetry, chronological held-out energy-model assessment and verified ROS 2 replay of a physical-flight log.
+
+## Experimental evidence
+
+The following results come from distinct experiments. They should not be combined into a single claim of autonomous flight safety.
+
+| Experiment | Recorded result | Evidence scope |
+|---|---:|---|
+| CMU held-out energy prediction | **5.056 → 0.574 Wh MAE** | Offline physical-flight segment-energy estimation |
+| CMU dataset | **195 eligible segments** | 148 training / 47 later-date test segments |
+| AMOVFLY ROS 2 replay | **2,486 / 2,486 samples** | Exact ordered transport of recorded data at 20× playback |
+| PX4 route execution | **0.138 m** final horizontal target error | One successful synthetic-map SITL fixture |
+| Offline voxel benchmark | **90 synthetic cases** | Graph/route-model assessment, not flight evidence |
+
+### 1. Energy prediction on measured flight data
+
+<img src="evidence/real_flight/cmu_12683453/heldout_energy.svg" alt="Held-out measured energy versus baseline and calibrated model predictions" width="100%">
+
+The external [CMU DJI Matrice 100 dataset](https://doi.org/10.1184/R1/12683453) provides measured flight telemetry. A scalar correction fitted exclusively on the training partition was evaluated on 47 later-date segments.
+
+| Held-out metric | Baseline | Calibrated |
+|---|---:|---:|
+| Mean absolute error (MAE) | 5.056 Wh | **0.574 Wh** |
+| Root mean squared error (RMSE) | 5.277 Wh | **0.794 Wh** |
+
+This corresponds to an **88.6% relative reduction in MAE** in this specific held-out experiment. It does not establish improved RTH success, calibrated safe-return probabilities, or transfer to other aircraft.
+
+[Data paper](https://doi.org/10.1038/s41597-021-00930-x) · [Method and archive hash](docs/REAL_FLIGHT_VALIDATION.md) · [Numerical report](evidence/real_flight/cmu_12683453/report.json) · [Derived segment data and additional analyses](evidence/real_flight/cmu_12683453/)
+
+### 2. Physical-flight telemetry and ROS 2 replay
+
+<img src="assets/readme/amovfly_recorded_flight.svg" alt="Recorded AMOVFLY flight position, altitude, battery indicator, integrated energy and relative airflow" width="100%">
+
+A hash-checked [AMOVFLY flight log](https://github.com/YujiaoHu/AMOVFLY-Dataset/blob/67069ed00ddbebd62b71aa9bb1272415e9b15ff8/FAVS/FAVS/UavG_P200A40VarS6_2.csv) contains 2,486 selected samples spanning 511.590 s, with 38.256 Wh integrated from measured voltage and current. An independent ROS 2 subscriber verified every published sample in exact order and with exact numerical contents.
+
+The logged battery indicator is not independently calibrated SoC; sensor-relative airflow is not an ambient wind vector. This is recorded-data replay, not live aircraft control or SLAM pose estimation.
+
+[Verified ROS 2 run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49343643249) · [Replay report](evidence/real_flight/amovfly/ros2_replay_verified.json) · [Replay implementation](scripts/ros_measured_replay.py)
+
+<details>
+<summary><strong>Additional empirical and offline experiments</strong></summary>
+
+The repository also includes measured-wind directional replay, battery-indicator analysis, empirical energy uncertainty and forecast experiments. The directional replay uses measured wind magnitudes, hypothetical wind directions and a simulated battery budget; its 72 trials are counterfactual, not observed physical recovery outcomes.
+
+<img src="assets/readme/measured_wind_demo.svg" alt="Offline measured-wind replay using simulated energy and distance histories" width="90%">
+
+[AMOVFLY evidence index](evidence/real_flight/amovfly/) · [Directional replay](evidence/real_flight/amovfly/DIRECTIONAL_WIND_REPLAY.md) · [Replay animation](assets/readme/measured_wind_demo.gif) · [CMU analyses](evidence/real_flight/cmu_12683453/) · [Offline voxel benchmark](evidence/voxel_navigation/offline_summary.json)
+
+Original external raw archives are not included. Use the linked primary datasets and documented preprocessing; raw AMOVFLY CSVs are not redistributed without confirmed permission.
+
+</details>
+
+## Robotics and simulation
+
+**ROS 2 Jazzy · PX4 SITL · Gazebo Harmonic · RTAB-Map · RViz2**
+
+### Verified simulated return-route execution
+
+<img src="assets/readme/px4_route_verified.svg" alt="Recorded PX4 SITL outbound, return and landing trajectory" width="100%">
+
+The aircraft completed a 15-cell OFFBOARD return route in a controlled synthetic-map fixture and disarmed near the target. The 476 recorded positions establish a final horizontal error of **0.138 m relative to the fixture's home-cell center** (0.25, 0.25 m). The fixture reported no virtual forbidden-cell violation.
+
+The known-free map and recovery trigger were supplied by the fixture. This is evidence of route execution, not of physical obstacle avoidance, airborne SLAM-guided flight or autonomous native risk-triggered RTH. A native PX4 ULog was archived with a verified header and SHA-256; a full ULog parse was not validated.
+
+[Successful runtime](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49358481176) · [Telemetry summary and provenance](evidence/sitl_diagnostics/route_49358481176.json)
+
+### Gazebo flight recordings and SLAM
+
+<!-- ROS2_MEDIA_START -->
+**Combined aircraft RTH + SLAM recording:** awaiting a successful strict simulated mission and media review. The following diagnostic flight and camera-laboratory recordings document actual simulator experiments, not successful combined RTH.
+<!-- ROS2_MEDIA_END -->
+
+[![Actual Gazebo diagnostic aircraft flight and telemetry dashboard](assets/readme/px4_flight_dashboard.png)](assets/readme/px4_flight_dashboard.mp4)
+
+[Watch Full-HD diagnostic flight (MP4)](assets/readme/px4_flight_dashboard.mp4) · [Original flight excerpt (MP4)](assets/readme/px4_diagnostic_flight.mp4) · [Video provenance](assets/readme/px4_flight_dashboard_manifest.json)
+
+The diagnostic run achieved takeoff and outbound movement (10.050 m maximum recorded altitude and 240.388 m maximum horizontal distance from the integration origin). PX4 acknowledged emergency landing, but native near-home RTL and airborne SLAM validation failed. The dashboard overlays a static telemetry summary, not frame-synchronized measurements.
+
+| Integration experiment | Status |
 |---|---|
-| CMU DJI Matrice 100 | [Original dataset (DOI)](https://doi.org/10.1184/R1/12683453) · [Data paper](https://doi.org/10.1038/s41597-021-00930-x) · [Derived flight-level CSV](evidence/real_flight/cmu_12683453/flight_metrics.csv) · [Battery segments CSV](evidence/real_flight/cmu_12683453/battery_segments.csv) |
-| Measured energy model | 195 eligible flight segments; 164,276 selected telemetry samples; 148 training / 47 chronological held-out segments. Energy MAE: 5.056 Wh baseline vs 0.574 Wh after training-only calibration. [Report](evidence/real_flight/cmu_12683453/report.json) · [Method and archive hash](docs/REAL_FLIGHT_VALIDATION.md). |
-| AMOVFLY | [Pinned original research logs](https://github.com/YujiaoHu/AMOVFLY-Dataset/tree/67069ed00ddbebd62b71aa9bb1272415e9b15ff8) · [Measured wind inputs and 72 simulated policy trials](evidence/real_flight/amovfly/directional_wind_replay.json) · [Recorded voltage/current and battery indicator study](evidence/real_flight/amovfly/battery_indicator.json). |
+| Synthetic-map PX4 route fixture | Passed — controlled return execution |
+| Gazebo RGB-D / RTAB-Map camera laboratory | Passed — moving camera, not an aircraft |
+| PX4 diagnostic aircraft flight | Takeoff and outbound flight observed; strict return failed |
+| Combined native risk-triggered RTH and airborne SLAM | Not demonstrated |
 
-![Held-out measured energy versus model predictions](evidence/real_flight/cmu_12683453/heldout_energy.svg)
+[Failed flight report](evidence/sitl_diagnostics/flight_49354838521.json) · [Original recording artifact](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49354838521#artifacts) · [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md)
 
-The CSVs in this repository are derived segment summaries, not the original
-raw archives. Retrieve the primary sources using the links above; original
-AMOVFLY CSVs are not redistributed without confirmed permission. The measured
-wind replay uses measured magnitudes, hypothetical wind directions and a
-simulated battery budget. No physical-aircraft return-success claim follows
-from those counterfactual trials.
+<details>
+<summary><strong>RGB-D mapping laboratory recording</strong></summary>
 
-Reproduce the measured-data analysis using the official CMU archive or the
-hash-checked AMOVFLY download:
+![Actual Gazebo RGB-D laboratory and RTAB-Map visualization](assets/readme/gazebo_slam_lab.gif)
+
+The moving-camera fixture recorded 299 RGB images, 246 depth images and a point cloud of up to 1,686 points, with 0.944 m observed odometry displacement. It is not a drone flight or an evaluation of airborne localization accuracy.
+
+[Full laboratory video](assets/readme/gazebo_slam_lab.mp4) · [Runtime probe](assets/readme/gazebo_slam_lab_probe.json) · [Capture manifest](assets/readme/gazebo_slam_lab_manifest.json) · [CI run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49331279047)
+
+</details>
+
+## Method and architecture
+
+The research framework estimates the probability of satisfying an energy budget for a candidate route or destination. In conceptual form, with reserve represented explicitly:
+
+```math
+P_{\mathrm{safe}}(\pi \mid b_t)
+= P\left(E_{\mathrm{required}}(\pi,w,\theta_E)+E_{\mathrm{reserve}}
+\leq E_{\mathrm{available}} \mid b_t\right)
+```
+
+Here, $b_t$ represents uncertain battery and environmental state; $\pi$ is the candidate route. In the lightweight simulator, the available-energy model already accounts for the battery reserve.
+
+Monte Carlo sampling approximates this probability:
+
+```math
+\widehat P_{\mathrm{safe}}(\pi)
+= \frac{1}{N}\sum_{i=1}^{N}
+\mathbf{1}\left[E_{\mathrm{required}}^{(i)}+E_{\mathrm{reserve}}
+\leq E_{\mathrm{available}}^{(i)}\right].
+```
+
+Wilson intervals quantify finite-sample uncertainty conditional on the specified models; they do not capture all structural model error or certify physical safety. The controlled Monte Carlo policy uses a configurable probability threshold; the recovery-destination prototype also supports a lower-confidence-bound criterion.
+
+```mermaid
+flowchart TD
+    A["Battery observations / SoC"] --> B["Battery belief and usable energy"]
+    C["Wind and disturbances"] --> D["Wind uncertainty"]
+    E["Position and candidate destinations"] --> F["Route-energy prediction"]
+    B --> G["Monte Carlo safe-arrival assessment"]
+    D --> G
+    F --> G
+    G --> H["Risk-aware policy / mission supervisor"]
+    H --> I["Continue or recovery action"]
+    I --> J["Controlled simulator / SITL integration"]
+    J --> E
+    J --> K["Telemetry, metrics and visualization"]
+```
+
+*Conceptual architecture: not every research component is connected in every executable experiment.*
+
+| Component | Implementation / scientific notes |
+|---|---|
+| Battery-state estimation | [Estimator](risk_rth/estimation/battery_state.py) · [Battery model](docs/BATTERY_MODEL.md) |
+| Energy and wind | [Energy model](risk_rth/models/energy.py) · [Multirotor extension](docs/MULTIROTOR_ENERGY_MODEL.md) · [Wind model](docs/WIND_MODEL.md) |
+| Monte Carlo risk | [Estimator](risk_rth/uncertainty/monte_carlo.py) · [Mathematical formulation](docs/MATHEMATICAL_FORMULATION.md) |
+| Policy and recovery | [Planning code](risk_rth/planning/) · [Closed-loop recovery](docs/CLOSED_LOOP_RECOVERY.md) |
+| Robotics | [ROS packages](src/) · [SITL scripts](scripts/sitl/) · [Integration guide](docs/ros2_px4_gazebo.md) |
+
+## Quick start
+
+### Python research simulator
+
+Requires Python 3.10 or later. From a terminal:
+
+```bash
+git clone https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances.git
+cd Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+```
+
+Run the nominal YAML experiment (20 trials; base seed 7; 512 Monte Carlo samples per configured estimate):
+
+```bash
+python scripts/run_experiment.py \
+  --config configs/experiments/nominal.yaml \
+  --output-dir results/verification
+```
+
+The nominal experiment writes `results/verification/nominal/metrics.csv` and representative trajectory, battery, safe-return probability and wind plots.
+
+```bash
+# Controlled scenario suite
+python scripts/run_all_experiments.py --output-dir results/verification/suite
+
+# Software checks
+ruff check .
+black --check .
+pytest -q
+```
+
+[Experiment configurations](configs/experiments/) · [Evaluation protocol](docs/EVALUATION_PROTOCOL.md) · [Research CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/research-ci.yml)
+
+### ROS 2 / PX4 / Gazebo (simulation only)
+
+For Ubuntu 24.04 with ROS 2 Jazzy installed, use a dedicated simulator host/domain without connected physical aircraft:
+
+```bash
+bash scripts/sitl/local_sitl.sh check
+bash scripts/sitl/local_sitl.sh setup
+bash scripts/sitl/local_sitl.sh verify high_risk
+# Optional GUI
+bash scripts/sitl/local_sitl.sh gui high_risk
+```
+
+The strict native-return verifier is a target validation procedure, not a guarantee of success. Keep failed-run logs and inspect actual recorded telemetry. See the [installation and integration guide](docs/ros2_px4_gazebo.md) and [SITL workflow](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml).
+
+<details>
+<summary><strong>Reproduce the external-data analyses and ROS 2 replay</strong></summary>
+
+Download the official CMU archive from [the dataset DOI](https://doi.org/10.1184/R1/12683453) before running:
 
 ```bash
 python scripts/validate_cmu_dataset.py data/raw/12683453.zip results/real_flight
@@ -49,411 +245,85 @@ python -m scripts.replay_measured_wind --download
 python -m scripts.evaluate_amovfly_battery_indicator --download
 ```
 
-### ROS 2 replay of a physical flight log
-
-[AMOVFLY held-out flight source](https://github.com/YujiaoHu/AMOVFLY-Dataset/blob/67069ed00ddbebd62b71aa9bb1272415e9b15ff8/FAVS/FAVS/UavG_P200A40VarS6_2.csv) · [ROS replay source](scripts/ros_measured_replay.py) · [Replay CI](.github/workflows/measured-ros2-replay.yml)
-
-A hash-checked replay publishes the 2,486 recorded samples in order (511.590 s,
-38.256 Wh integrated from measured voltage/current). The recorded position,
-battery indicator and relative airflow are preserved on
-`/uav/measured_replay/sample`; the recorded position trace is published to
-`/uav/measured_replay/recorded_path` for RViz2. The independent ROS 2
-subscriber checks exact sample order and contents. These are replay topics,
-not flight-control inputs, not live physical telemetry and not a calibrated
-ambient wind vector. The [actual ROS 2 run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49343643249) passed: **2,486 / 2,486 samples received in exact order with exact numerical contents**, at 20× playback. [Machine-readable CI report](evidence/real_flight/amovfly/ros2_replay_verified.json).
-
-![Measured physical flight: trajectory, altitude, battery, energy and relative airflow](assets/readme/amovfly_recorded_flight.svg)
-
-The figure is derived from the same pinned physical-flight log, using all selected samples. It is not a Gazebo recording, an RTH prediction or live physical telemetry.
-
-With ROS 2 Jazzy sourced, run in two terminals (both using the same isolated
-ROS domain):
+With ROS 2 Jazzy sourced, use two terminals on the same isolated ROS domain:
 
 ```bash
+# Terminal 1
 export ROS_DOMAIN_ID=43
 python -m scripts.ros_measured_replay summary --download
 python -m scripts.ros_measured_replay verify
 ```
 
 ```bash
+# Terminal 2
 export ROS_DOMAIN_ID=43
 python -m scripts.ros_measured_replay publish
 ```
 
-For RViz2, choose fixed frame `amovfly_logged_local` and add a Path display
-on `/uav/measured_replay/recorded_path` with Transient Local durability.
-The path represents logged positions, not estimated SLAM poses or aircraft
-attitude. No original source CSV is committed.
-
-## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
-
-<!-- ROS2_MEDIA_START -->
-**PX4 flight + SLAM video:** pending a successful simulated aircraft mission. The [recorded unsuccessful run](evidence/sitl_diagnostics/flight_49336926364.json) delivered RGB-D data but did not depart. The verified moving-camera laboratory is supporting simulation evidence, not real-world flight footage.
-<!-- ROS2_MEDIA_END -->
-
-### Verified PX4 route execution — successful synthetic-map fixture
-
-[Successful runtime (49358481176)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49358481176) · [Measured result and provenance](evidence/sitl_diagnostics/route_49358481176.json)
-
-![Recorded simulated outbound, return and landing trajectory](assets/readme/px4_route_verified.svg)
-
-The PX4 aircraft completed a 15-cell OFFBOARD return and disarmed near the target.
-The 476 recorded positions establish a final horizontal error of **0.138 m** relative to the fixture's home-cell center (0.25, 0.25 m), or 0.474 m from the map origin. No virtual forbidden-cell violation was reported. The native PX4 ULog was archived with a verified header and recorded SHA-256. The plotted path is a downsample of actual simulator telemetry, not a rendered flight video.
-
-**Scope:** the known-free voxel map and recovery trigger were supplied by the test fixture. This is a successful controlled route-execution experiment, not a successful combined SLAM/native risk-triggered RTH mission or a physical obstacle test.
-
-### Recorded Full-HD aircraft flight — diagnostic run (not a successful RTH demo)
-
-[![Reviewed flight with recorded telemetry summary](assets/readme/px4_flight_dashboard.png)](assets/readme/px4_flight_dashboard.mp4)
-
-**[Watch the enhanced Full-HD dashboard MP4](assets/readme/px4_flight_dashboard.mp4)** · [Source hashes and render intervals](assets/readme/px4_flight_dashboard_manifest.json) · [Reproduce the rendering](sim/media/render_flight_dashboard.py).
-
-The enhanced 38-second clip crops the actual Gazebo viewport and adds a static telemetry summary covering the observed 82.3-second armed interval. The charts are not synchronized to individual video frames; the orange marker is the recorded emergency-land decision. The original two-window recording and animated preview remain available below. Simulation only; no successful RTH or airborne SLAM claim.
-
-
-
-![Actual PX4 Gazebo diagnostic flight excerpt, unsuccessful RTH](assets/readme/px4_diagnostic_flight.gif)
-
-**[Watch the Full-HD MP4 (38 seconds)](assets/readme/px4_diagnostic_flight.mp4)** · [Media provenance and SHA-256](assets/readme/px4_diagnostic_flight_manifest.json)
-
-
-
-[**Actual Gazebo desktop video and raw evidence — Actions artifact**](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49354838521#artifacts) · [Machine-readable flight diagnosis](evidence/sitl_diagnostics/flight_49354838521.json)
-
-Download `flight-slam-video-candidate` and open `results/ros2-video/flight/desktop.mkv`. The real 1920 × 1080 capture lasts 334.534 s; the 32–70 s excerpt shows takeoff and outbound movement in the generated inspection site. No rendered or generated substitute footage is used.
-
-| Observed measurement | Result |
-|---|---:|
-| PX4 accepted normal arming and takeoff | Yes |
-| Maximum recorded height above integration origin | 10.050 m |
-| Maximum recorded horizontal distance | 240.388 m |
-| Recorded position / battery messages | 6,935 / 140 |
-| Emergency-land command acknowledged by PX4 | Yes |
-| Disarmed near home after native RTL | No |
-| Airborne SLAM motion / map probe | Failed (41 maximum cloud points) |
-
-The startup-cadence fix enabled actual aircraft departure. The supervisor subsequently selected emergency landing at about 209 m from the integration origin; the aircraft disarmed about 240 m away. Visual odometry lost feature tracking during movement. The result is a failed strict mission, not a physical-aircraft test, SLAM-guided flight or successful return. The original video is preserved in the linked artifact, subject to GitHub retention. The successful-flight media gate above remains unchanged.
-
-
-<details>
-<summary>Supporting evidence: RGB-D camera laboratory (not a drone flight)</summary>
-
-![Real Gazebo RGB-D laboratory and RTAB-Map visualization](assets/readme/gazebo_slam_lab.gif)
-
-**[Watch the full 115-second MP4](assets/readme/gazebo_slam_lab.mp4)** · [Successful CI run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49331279047) · [Capture provenance](assets/readme/gazebo_slam_lab_manifest.json) · [SLAM probe](assets/readme/gazebo_slam_lab_probe.json)
-
-Actual Gazebo Harmonic / ROS 2 Jazzy / RTAB-Map / RViz2 laboratory recording. The 25-second excerpt shows visual odometry changing as the camera moves. The runtime probe received 299 RGB images, 246 depth images, 57 odometry messages and a cloud of up to 1,686 points. Observed displacement: 0.944 m. This is a moving camera fixture, not an aircraft flight or a validated SLAM-guided return-to-home.
+In RViz2, select fixed frame `amovfly_logged_local` and add a Path display for `/uav/measured_replay/recorded_path` with Transient Local durability. The replay topics are not flight-control inputs.
 
 </details>
 
-[![Gazebo / SLAM CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) [![PX4 SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml/badge.svg)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml)
-
-| Actual capture | Evidence status |
-|---|---|
-| [Gazebo + RViz2 RGB-D mapping lab](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/gazebo-rgbd-slam-lab.yml) | Passed real runtime probe and reviewed MP4/GIF; not a drone flight |
-| [PX4 camera flight + concurrent SLAM](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/flight-slam-video.yml) | Automatic registered RGB-D SITL experiment and optional manual workflow; aircraft flight validation pending; not SLAM-guided flight |
-| [Offline navigation experiments](evidence/voxel_navigation/offline_summary.json) | 25 focused Python tests passed; 90 synthetic cases; not flight evidence |
-
-The flight capture now requests a 1920×1080 real Gazebo/RViz desktop with a synthetic inspection site, aircraft-follow camera and a flight-scale point cloud. Buildings and landscaping are visual-only; no physical obstacle-avoidance claim. The capture pipeline produces a full MP4 and an animated GIF for inline README display after visual review. The new presentation has been exercised during actual simulated takeoff and outbound movement; successful RTH and airborne SLAM remain unverified. The [publication helper](scripts/sitl/publish_readme_media.py) checks matching flight/SLAM evidence and media hashes before adding those assets.
-
-See [SLAM and navigation documentation](docs/ROS2_SLAM_NAVIGATION.md) for the architecture, experiment boundaries and review procedure. The RGB-D laboratory passed and has reviewed media; Python CI, the offline voxel reference, and the OctoMap package build passed. Simulated takeoff and outbound flight are observed, but successful end-to-end RTH remains pending. Earlier failures included runner startup, an unrelated APT feed, and the Agent's system fmt incompatibility.
-
-The original ROS 2 / PX4 / Gazebo integration and RViz2 navigation visualization previously passed ROS package builds and tests. The separate SLAM laboratory now has real runtime evidence; the map-based flight controller and full SITL flight remain runtime-unverified. The Python research simulator and measured-data replays on main are reproducible separately. The [full flight evidence implementation (#83)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/pull/83) is also merged; its executable source passed 149 Python tests and the combined ROS build. Actual PX4/Gazebo flight validation remains pending.
-
-```mermaid
-flowchart LR
-    G[Gazebo x500 dynamics] <--> P[PX4 SITL navigation and flight control]
-    P --> T[ROS 2 telemetry adapter]
-    T --> B[Battery and wind observations]
-    B --> R[Risk-aware mission supervisor]
-    R --> X[Simulation-only mission executor]
-    X --> P
-    T --> V[nav_msgs/Path and RViz2]
-    R --> V
-```
-
-| Component | Source / evidence |
-|---|---|
-| ROS 2 Jazzy, PX4, Gazebo integration | [Integration documentation](docs/ros2_px4_gazebo.md) |
-| Navigation and trajectory visualization | [RViz2 launch and configuration](src/uav_bringup/) |
-| Simulation execution and validation | [SITL scripts](scripts/sitl/) · [SITL CI](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) |
-| Measured battery and wind experiments | [Real-flight data evidence](evidence/real_flight/amovfly/) |
-| Recorded 3D demo, telemetry and screenshots | [Actual RGB-D lab video](assets/readme/gazebo_slam_lab.mp4); aircraft telemetry and flight video pending |
-
-### Launch the simulation locally from main
-
-Use Ubuntu 24.04 with [ROS 2 Jazzy installed](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html). The local launcher checks prerequisites, explicitly installs/builds dependencies in setup mode, and preserves each run separately. A graphical desktop is required only for GUI mode. The check command may report missing tools before setup. In the cloned repository:
-
-```bash
-git fetch origin
-git switch main
-git pull --ff-only origin main
-bash scripts/sitl/local_sitl.sh check
-bash scripts/sitl/local_sitl.sh setup
-bash scripts/sitl/local_sitl.sh verify high_risk
-# Optional graphical demonstration (separate run):
-bash scripts/sitl/local_sitl.sh gui high_risk
-```
-
-Gazebo renders aircraft dynamics; RViz2 displays the actual position trail, home and selected horizontal destination. PX4 handles native flight navigation; this does not implement a Nav2 aerial planner. GUI support and full SITL execution remain pending runtime verification. For headless ordered return validation, use `bash scripts/sitl/verify_scenario.sh high_risk`. The verifier requires an armed outbound leg, a direct-return decision, native RTL and near-home disarm. `REQUIRE_HOME_DISARM=false` selects the weaker mode-transition smoke test.
-
-Each run records actual ROS/PX4 telemetry and the scenario/revision into `results/sitl/high_risk/evidence.*`. To render the recorded evidence, pass that run directory to `python3 scripts/sitl/render_flight_evidence.py <run-directory>`. The CI uploads available logs, JSONL telemetry, trajectory and plots; no placeholder trajectory is created. [Combined SITL validation run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/49251292509). These outputs remain pending an actual run.
-
-### Actual Gazebo video capture (runtime validation pending)
-
-The [SITL workflow](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/workflows/ros2-px4-sitl-ci.yml) now supports recording the real Gazebo desktop using an isolated X11 display and FFmpeg while running the strict recovery verifier. Manual runs default to `capture_video=true`; use false for headless mode. The `px4-gazebo-sitl-evidence` artifact can contain `gazebo-flight-candidate.mp4`, recorded telemetry, verification logs and video metadata. A candidate is created only after the strict probe succeeds, the capture sees a Gazebo window, and telemetry and valid video exist. It requires visual review before publication here. No actual Gazebo flight video has been obtained yet; GitHub runner startup remains blocked.
-
-### Measured-wind replay demonstration (offline model, not SITL)
-
-![Animated measured-wind replay — OFFLINE model, not Gazebo flight](assets/readme/measured_wind_demo.gif)
-
-[Static figure](assets/readme/measured_wind_demo.svg) · [Derived numerical histories](evidence/real_flight/amovfly/measured_wind_demo.json) · [Reproduce PNG/MP4](evidence/real_flight/amovfly/MEASURED_WIND_DEMO.md)
-
-**Animation evidence:** the lines are the actual numerical replay histories (simulated distance and energy). No Gazebo screenshot, rendered aircraft, or PX4 telemetry is shown. Full SITL video: pending a successful flight run.
-
-This is an illustrative, post-hoc selected case from the already reproduced directional replay, not an actual Gazebo/PX4 flight. Measured wind magnitude comes from a pinned AMOVFLY hover log; orientation and battery budget are hypothetical. The derived histories reproduce the three committed outcomes. [Demo evidence and reproduction instructions](evidence/real_flight/amovfly/MEASURED_WIND_DEMO.md). Full 3D flight evidence remains pending.
-
-## At a glance
-
-| Dimension | Current repository evidence |
-|---|---|
-| **Battery belief** | Gaussian SoC estimator with uncertainty propagation |
-| **Energy demand** | Multirotor-inspired power decomposition and 2.5D path integration |
-| **Wind** | Constant, stochastic, and gust disturbances in simulation |
-| **Risk** | Monte Carlo safe-arrival probability with finite-sample interval |
-| **Policies** | Threshold, distance, deterministic margin, and probabilistic return baselines |
-| **Validation** | Synthetic policy experiments plus offline real-flight segment-energy evaluation |
-| **Boundary** | Offline energy evidence and ROS build/test validation; no completed SITL flight validation or certified safety claim |
-
-## Research question
-
-> **How should an autonomous UAV decide whether to continue a mission, return home, modify its route, or land at an alternate site when battery state, battery health, wind, energy consumption, and future disturbances are uncertain?**
-
-Fixed battery-percentage triggers ignore distance to safety, wind direction, usable-capacity degradation, route-dependent energy demand, and the possibility that home is no longer the safest reachable destination. This repository studies return-to-home as a **belief-aware sequential decision problem**, not a single threshold.
-
-## Probabilistic method
-
-The latent mission state contains position, velocity, altitude, battery state, battery health, and local wind:
-
-```math
-x_t = \left(p_t, v_t, h_t, SoC_t, q_t, w_t\right).
-```
-
-The estimator maintains a belief over uncertain energy and environment quantities:
-
-```math
-b_t = p\left(SoC_t, q_t, C_{usable}, w_t \mid z_{0:t}, u_{0:t-1}\right).
-```
-
-For a candidate route \(\pi\), safe arrival is the event
-
-```math
-E_{required}(\pi,w,\theta_E) + E_{reserve}
-\leq E_{available}(SoC,q,C_{usable}).
-```
-
-The Monte Carlo estimator approximates
-
-```math
-\widehat P_{safe}(\pi)=\frac{1}{N}\sum_{i=1}^{N}
-\mathbf{1}\left[E^{(i)}_{required}+E_{reserve}\leq E^{(i)}_{available}\right].
-```
-
-Its finite-sample interval measures uncertainty in the Monte Carlo estimate; it does **not** certify that the underlying battery, wind, or energy model is correct.
-
-## Closed-loop research architecture
-
-```mermaid
-flowchart LR
-    A[Deterministic scenario + seed] --> B[Mission simulator]
-    B --> C[Battery observations]
-    B --> D[Wind disturbance]
-    B --> E[Candidate routes]
-    C --> F[SoC and health belief]
-    D --> G[Wind belief]
-    E --> H[Path-energy prediction]
-    F --> I[Safe-arrival estimator]
-    G --> I
-    H --> I
-    I --> J{Mission supervisor}
-    J --> K[Continue]
-    J --> L[Return / reroute]
-    J --> M[Alternate landing]
-    J --> N[Emergency landing]
-    J --> O[Metrics + reports]
-```
-
-## Implemented research components
-
-### Battery-state estimation
-
-`risk_rth/estimation/battery_state.py` provides a transparent Gaussian/Kalman-style SoC estimator with posterior mean and variance, process uncertainty, discharge-rate uncertainty, usable-capacity uncertainty, battery-health representation, and deterministic synthetic observations.
-
-This is not an electrochemical battery model and has not been identified from real flight data.
-
-### Multirotor-inspired energy prediction
-
-The expected electrical demand is decomposed into induced, profile, parasitic, vertical, avionics, efficiency, payload, and model-safety-factor terms:
-
-```math
-P = \frac{s_f}{\eta_b}
-\left(P_{induced}+P_{profile}+P_{parasitic}+P_{vertical}+P_{avionics}\right).
-```
-
-The path-energy layer integrates piecewise 2.5D segments and reports distance, travel time, expected energy, uncertainty, and component-level contributions.
-
-### Wind and disturbances
-
-The simulator supports constant wind, Gaussian uncertainty, and sinusoidal gusts. Spatial-temporal wind fields, online wind-belief updates, wind corridors, forecast bias, and altitude-dependent wind remain research targets.
-
-### Policies and baselines
-
-The controlled baseline suite includes:
-
-- fixed battery threshold;
-- distance-based return;
-- deterministic energy-margin return;
-- Monte Carlo risk-aware return;
-- oracle analysis only as a future-information upper bound.
-
-The long-term action space is `CONTINUE`, `REDUCE SPEED`, `HOLD`, `DIRECT RETURN`, `WIND-AWARE REROUTE`, `ALTERNATE LANDING`, and `EMERGENCY LANDING`.
-
-## Real-world telemetry: empirical energy evaluation
-
-Offline analysis of [CMU DJI Matrice 100 flight telemetry](https://doi.org/10.1184/R1/12683453) includes **195 measured flight segments** (148 training / 47 later-date test). On the held-out set, energy MAE decreases from **5.056 Wh to 0.574 Wh** after a training-only scalar correction. RMSE decreases from 5.277 to 0.794 Wh. These are segment-energy results, not evidence of real-world closed-loop RTH safety.
-
-![Measured and predicted energy on held-out flights](evidence/real_flight/cmu_12683453/heldout_energy.svg)
-
-[Reproduction method](docs/REAL_FLIGHT_VALIDATION.md) · [Measured evidence and CSV](evidence/real_flight/cmu_12683453/README.md) · [Machine-readable report](evidence/real_flight/cmu_12683453/report.json)
-
-## Reproduce
-
-Python 3.10 or newer is required.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e '.[dev]'
-```
-
-Verify the research software:
-
-```bash
-ruff check .
-black --check .
-pytest -q
-```
-
-Run one controlled experiment:
-
-```bash
-python scripts/run_experiment.py \
-  --config configs/experiments/nominal.yaml \
-  --output-dir results/verification/nominal
-```
-
-Run the controlled suite and generate the demonstration media:
-
-```bash
-python scripts/run_all_experiments.py \
-  --output-dir results/verification/suite
-python scripts/make_demo_gif.py
-```
-
-A result is not evidence unless its exact configuration, seed, command, software environment, Git revision, and output path are preserved.
-
-## Evaluation
-
-A rigorous policy comparison should use identical scenarios and random seeds, multiple independent repetitions, explicit failed-run reporting, calibration analysis, subsystem ablations, and failure-case inspection.
-
-| Category | Measures |
-|---|---|
-| **Mission outcome** | completion, return home, alternate landing, emergency landing |
-| **Energy safety** | battery depletion, reserve violation, remaining energy |
-| **Efficiency** | mission progress, path length, early-return rate |
-| **Decision quality** | switches, latency, warning lead time, false alarms, missed failures |
-| **Probability quality** | Brier score, reliability curve, ECE, confidence intervals |
-| **Robustness** | degradation across battery health, wind, payload, route, and model mismatch |
-
-Aggregate reports should include run count, failed runs, mean, standard deviation, median, interquartile range, extrema, and justified confidence intervals.
-
-## Implementation status
-
-| Subsystem | Status | Interpretation |
-|---|---:|---|
-| Controlled mission simulator | **Implemented** | Synthetic outbound and RTH experiments |
-| Gaussian battery SoC estimator | **Research prototype** | No electrochemical validation |
-| Battery-health uncertainty | **Research prototype** | Repeated-mission identification pending |
-| Constant, stochastic, and gust wind | **Implemented — simulation** | Controlled disturbances |
-| Multirotor-inspired power model | **Research prototype** | Generic, not platform identified |
-| 2.5D path-energy integration | **Research prototype** | Segment-wise energy and uncertainty |
-| Monte Carlo safe-return estimation | **Implemented** | Includes finite-sample interval |
-| Threshold and deterministic baselines | **Implemented** | Controlled comparators |
-| Sequential multi-action policy | **Planned** | Full closed-loop decision process pending |
-| Spatial wind belief | **Planned** | Needed for wind-aware route hypotheses |
-| Probability calibration | **Planned** | Reliability and threshold diagnostics |
-| ROS 2 / PX4 / Gazebo bridge | **Prototype / pending validation** | No flight evidence |
-| Real-flight validation | **Required** | Mandatory before operational interpretation |
-| Formal safety guarantee | **Not implemented** | Simulation probability is not certification |
-
-## Reproducibility contract
-
-Every research run should preserve:
+## Repository structure
 
 ```text
-configuration · seed · Python and package versions · operating system
-Git commit · timestamp · command · runtime · output paths · summary metrics
+risk_rth/          Core models, uncertainty estimation, policies and simulation
+risk_rth_platform/ Additional research platform components
+configs/           Experiment configuration files
+scripts/           Experiment runners, analysis and SITL utilities
+src/               ROS 2 packages, integration and visualization
+sim/               Simulation and media utilities
+tests/             Python tests
+evidence/          Derived experimental results and provenance
+assets/            Figures and recorded demonstration media
+docs/              Scientific methods, protocols and integration guides
+paper/             Research manuscript materials
 ```
 
-> **No numerical performance claim without an executable configuration and generated evidence.**
+## Evaluation and reproducibility
 
-Generated data belong under `results/`. Public-facing figures belong under `assets/` only when their source and generation path are documented.
+Policy comparisons should report mission completion, recovery destination, battery depletion and reserve violations, mission progress, early returns, decision latency and probability reliability. Preserve configurations, random seeds, software versions, Git revisions, commands and complete outputs, including failures.
 
-## Independent evaluation audit
+Matching seed identifiers alone does not ensure identical disturbances across policies. Probability calibration additionally requires matched forecasts and realized outcomes. See the [independent code-level audit](docs/INDEPENDENT_EVIDENCE_AUDIT.md) and [reproducibility protocol](docs/REPRODUCIBILITY_PROTOCOL.md).
 
-A targeted code-level audit is documented in [docs/INDEPENDENT_EVIDENCE_AUDIT.md](docs/INDEPENDENT_EVIDENCE_AUDIT.md). The audit distinguishes implementation from empirical evidence, flags forecast/outcome calibration mismatches and common-random-number limitations, and recommends validation before research claims. Deadline-limited runs are now classified as incomplete rather than unsafe battery depletion; terminal-reason reporting remains future work. The audit does **not** claim that the complete test suite or multi-seed benchmarks have been independently executed.
+## Limitations and roadmap
 
-## Evidence boundary
+| Area | Current scope / next milestone |
+|---|---|
+| Battery and energy models | Simplified research models; platform identification and uncertainty validation remain necessary |
+| Decision policy | Controlled return and recovery; full sequential action space and physically meaningful rerouting remain research objectives |
+| Probability calibration | Model-conditional estimates; matched outcome calibration and independent truth scenarios needed |
+| Mapping and recovery | Successful synthetic-map route fixture; combined native risk-triggered recovery and airborne SLAM remain unverified |
+| Hardware and safety | No physical closed-loop controller validation, HIL evidence or formal safety certification |
 
-The RTH decision policy remains a **simulation-only research platform**. Offline real-flight telemetry supports a limited empirical energy-model evaluation; it does not establish real-world closed-loop RTH safety.
+Next priorities: matched multi-seed policy comparisons and ablations, probability calibration under model mismatch, spatial-temporal wind belief, independent perception and map-frame validation, and successful end-to-end SITL recovery before hardware experiments.
 
-It does not claim:
+**This software is a research prototype, not an operational flight-safety system.** Offline physical-flight data and simulator evidence are explicitly distinct. No airworthiness, real-world collision safety, certified chance constraints or regulatory readiness is claimed.
 
-- electrochemical battery fidelity;
-- platform-identified aerodynamics;
-- calibrated real-world safe-arrival probabilities;
-- certified chance constraints;
-- formal safety guarantees;
-- hardware-in-the-loop or real-flight validation;
-- flight or regulatory readiness.
-
-Deployment on a physical aircraft requires platform identification, hardware-in-the-loop testing, independent validation, fault handling, operational risk assessment, regulatory compliance, and real-flight evidence.
-
-## Research roadmap
-
-1. Integrate battery belief into every simulator decision step.
-2. Implement spatial-temporal wind fields and online wind-belief updates.
-3. Compare direct, minimum-energy, wind-aware, and risk-aware return routes.
-4. Implement sequential multi-action decision-making.
-5. Separate policy utility from an independent safety supervisor.
-6. Evaluate alternate landing sites when home is unsafe.
-7. Add chance-constraint and probability-calibration experiments.
-8. Run identical-seed baseline, ablation, and sensitivity studies.
-9. Validate ROS 2/PX4/Gazebo integration before hardware experiments.
+[Research roadmap](docs/ROADMAP.md) · [Evaluation audit](docs/INDEPENDENT_EVIDENCE_AUDIT.md)
 
 ## Documentation
 
-Detailed scientific assumptions and protocols are available in [`docs/`](docs/), including the mathematical formulation, battery and wind models, multirotor energy model, Monte Carlo estimator, evaluation protocol, experiments, reproducibility contract, and roadmap.
+| Topic | Resource |
+|---|---|
+| Research overview and theory | [Overview](docs/RESEARCH_OVERVIEW.md) · [Mathematical framework](docs/MATHEMATICAL_FORMULATION.md) |
+| Experimental design | [Experiments](docs/EXPERIMENTS.md) · [Evaluation protocol](docs/EVALUATION_PROTOCOL.md) |
+| Measured data | [Empirical validation](docs/REAL_FLIGHT_VALIDATION.md) · [Evidence directory](evidence/) |
+| Robotics | [ROS 2 / PX4 / Gazebo](docs/ros2_px4_gazebo.md) · [SLAM and navigation](docs/ROS2_SLAM_NAVIGATION.md) |
+| Greek documentation | [Ελληνικό README](README_EL.md) · [Οδηγίες εγκατάστασης](docs/INSTALLATION_EL.md) |
 
-## Citation and license
+[Previous detailed README (historical snapshot)](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/blob/31a99a6884ae8526ef10916c7dbbce7cedfcfa27/README.md) contains additional historical runtime notes and media provenance; its status statements reflect that revision.
 
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Released under the [MIT License](LICENSE).
+## Citation and author
+
+**Panagiota Grosdouli** · [GitHub](https://github.com/PanagiotaGr)
+
+If you use this research framework, please cite the project using [CITATION.cff](CITATION.cff). The package and citation metadata declare MIT; a standalone license text is not currently present in the repository root. External datasets retain their own terms.
 
 ---
 
 <div align="center">
 
-**RiskAwareUAV-RTH studies when returning home is safe—and when home is no longer the safest option.**
+**RiskAwareUAV-RTH — studying when returning home is energy-feasible, and when home may no longer be the safest reachable option.**
 
 </div>
