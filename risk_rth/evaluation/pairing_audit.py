@@ -14,9 +14,7 @@ def truth_file_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def audit_pairs(
-    rows: Iterable[Mapping[str, object]], policies: Sequence[str]
-) -> dict:
+def audit_pairs(rows: Iterable[Mapping[str, object]], policies: Sequence[str]) -> dict:
     """Check trial completeness and explicitly recorded exogenous truth hashes.
 
     Matching valid hash strings are provenance evidence only; this does not
