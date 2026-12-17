@@ -25,6 +25,7 @@ from scripts.analyze_policy_results import paired_report
 
 BASELINE = "step_energy_unguarded"
 CANDIDATE = "step_energy_guarded"
+GATE_ONLY = "step_energy_guard_gate_only"
 BUFFER_WH = 1.0
 CONFIGS = (
     "wind_matched_control",
@@ -35,7 +36,9 @@ CONFIGS = (
 )
 
 
-def run_scenario(config: dict, trials: int, truth_dir: Path) -> list[TrialRecord]:
+def run_scenario(
+    config: dict, trials: int, truth_dir: Path, include_gate_only: bool = False
+) -> list[TrialRecord]:
     if trials <= 0:
         raise ValueError("positive trial count required")
     sim = SimulatorConfig(**config["simulation"])
@@ -56,13 +59,16 @@ def run_scenario(config: dict, trials: int, truth_dir: Path) -> list[TrialRecord
     sites = config.get("alternate_sites", {})
     steps = int(sim.max_time_s / sim.dt_s)
     records = []
+    arms = [(BASELINE, None, True), (CANDIDATE, BUFFER_WH, True)]
+    if include_gate_only:
+        arms.append((GATE_ONLY, BUFFER_WH, False))
     for seed in range(int(config["seed"]), int(config["seed"]) + trials):
         if correlation_time is None:
             truth = FrozenWind.generate(physical_wind, sim.dt_s, steps, seed)
         else:
             truth = FrozenWind.correlated(physical_wind, sim.dt_s, steps, seed, correlation_time)
         truth.save(truth_dir)
-        for name, buffer in ((BASELINE, None), (CANDIDATE, BUFFER_WH)):
+        for name, buffer, score_residual in arms:
             estimator = StepEnergyRiskEstimator(
                 n_samples=int(policy["mc_samples"]),
                 dt_s=sim.dt_s,
@@ -77,6 +83,7 @@ def run_scenario(config: dict, trials: int, truth_dir: Path) -> list[TrialRecord
                     minimum_reserve_wh=float(policy.get("minimum_reserve_wh", 5.0)),
                 ),
                 continuation_buffer_wh=buffer,
+                score_return_residual=score_residual,
             )
             simulator = MissionSimulator2D(
                 sim,
@@ -99,6 +106,7 @@ def run_scenario(config: dict, trials: int, truth_dir: Path) -> list[TrialRecord
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trials", type=int, default=20)
+    parser.add_argument("--include-gate-only", action="store_true")
     parser.add_argument("--output-dir", type=Path, default=Path("results/reserve-guard"))
     args = parser.parse_args()
     output = args.output_dir
@@ -116,7 +124,7 @@ def main() -> None:
                 "parameters": cfg,
             }
         )
-        records.extend(run_scenario(cfg, args.trials, truth_dir))
+        records.extend(run_scenario(cfg, args.trials, truth_dir, args.include_gate_only))
     dataset = output / "trials.csv"
     with dataset.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(TrialRecord.__dataclass_fields__))
@@ -131,8 +139,12 @@ def main() -> None:
         "config_snapshots": snapshots,
         "comparison": paired_report(rows, CANDIDATE, BASELINE, truth_dir),
     }
+    if args.include_gate_only:
+        report["gate_only_vs_unguarded"] = paired_report(rows, GATE_ONLY, BASELINE, truth_dir)
+        report["gate_only_vs_guarded"] = paired_report(rows, GATE_ONLY, CANDIDATE, truth_dir)
     (output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps(report["comparison"], indent=2))
+    printable = {key: value for key, value in report.items() if key != "config_snapshots"}
+    print(json.dumps(printable, indent=2))
 
 
 if __name__ == "__main__":

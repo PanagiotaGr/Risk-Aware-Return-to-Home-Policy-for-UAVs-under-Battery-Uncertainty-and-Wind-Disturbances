@@ -10,11 +10,12 @@ from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
 
 
-def decide(distance, buffer):
+def decide(distance, buffer, score_residual=True):
     supervisor = RiskAwareMissionSupervisor(
         RiskAwareDestinationSelector(estimator=MonteCarloRiskEstimator(n_samples=512)),
         SequentialRiskPolicy(minimum_reserve_wh=0.5),
         continuation_buffer_wh=buffer,
+        score_return_residual=score_residual,
     )
     return supervisor.decide(
         position=np.array([distance, 0.0]),
@@ -43,3 +44,11 @@ def test_guard_does_not_relax_recovery_reserve():
 def test_invalid_buffer_is_rejected():
     with pytest.raises(ValueError):
         decide(20, float("nan"))
+
+
+def test_gate_only_preserves_original_score_without_relaxing_gate():
+    original = decide(20, None)
+    guarded = decide(20, 1.0, False)
+    assert guarded.evaluation == original.evaluation
+    assert decide(185, 1.0, False).evaluation.action == MissionAction.RETURN_HOME_DIRECT
+    assert decide(230, 1.0, False).evaluation.action == MissionAction.EMERGENCY_LAND

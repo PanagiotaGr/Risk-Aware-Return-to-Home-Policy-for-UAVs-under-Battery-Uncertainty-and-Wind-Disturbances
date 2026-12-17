@@ -44,12 +44,14 @@ class RiskAwareMissionSupervisor:
         selector: RiskAwareDestinationSelector,
         policy: SequentialRiskPolicy,
         continuation_buffer_wh: float | None = None,
+        score_return_residual: bool = True,
     ) -> None:
         if continuation_buffer_wh is not None and (
             not math.isfinite(continuation_buffer_wh) or continuation_buffer_wh < 0
         ):
             raise ValueError("continuation buffer must be finite and nonnegative")
         self.continuation_buffer_wh = continuation_buffer_wh
+        self.score_return_residual = score_return_residual
         self.selector = selector
         self.policy = policy
 
@@ -83,6 +85,7 @@ class RiskAwareMissionSupervisor:
             safe_return_threshold=self.policy.safe_return_threshold,
             continuation_buffer_wh=self.continuation_buffer_wh,
             minimum_reserve_wh=self.policy.minimum_reserve_wh,
+            score_return_residual=self.score_return_residual,
         )
         selected = self.policy.select(candidates)
         destination = self._destination_for(selected, assessments)

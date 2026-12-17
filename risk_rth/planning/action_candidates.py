@@ -43,6 +43,7 @@ def build_recovery_candidates(
     safe_return_threshold: float,
     continuation_buffer_wh: float | None = None,
     minimum_reserve_wh: float = 0.0,
+    score_return_residual: bool = True,
 ) -> list[ActionEvaluation]:
     """Map shared-sample destination estimates into executable actions.
 
@@ -68,7 +69,7 @@ def build_recovery_candidates(
         normal_flight_safe = normal_flight_safe and (
             normal_residual >= minimum_reserve_wh + continuation_buffer_wh
         )
-        normal_residual = max(0.0, normal_residual)
+        normal_residual = max(0.0, normal_residual) if score_return_residual else available
 
     candidates = [
         ActionEvaluation(
