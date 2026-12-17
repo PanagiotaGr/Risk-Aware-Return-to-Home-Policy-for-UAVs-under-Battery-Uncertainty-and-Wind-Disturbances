@@ -129,7 +129,18 @@ jobs:
           rosdep update
           rosdep install --from-paths src .deps/px4_msgs --ignore-src -r -y --rosdistro jazzy
           bash scripts/sitl/build_ros2.sh
+      - name: Verify native RTL and concurrent SLAM without desktop capture
+        env:
+          FLIGHT_SLAM_OUTPUT: ${{ github.workspace }}/results/flight-slam-headless
+          SITL_GUI: "0"
+          SLAM_GUI: "0"
+          SLAM_RVIZ: "false"
+        run: bash scripts/sitl/flight_slam_capture.sh
+      - name: Surface headless flight and perception diagnostics
+        if: always()
+        run: python3 scripts/sitl/print_diagnostics.py results/flight-slam-headless
       - name: Capture actual flight and concurrent SLAM
+        if: github.event_name == 'workflow_dispatch'
         env:
           CAPTURE_WIDTH: "1920"
           CAPTURE_HEIGHT: "1080"
@@ -145,6 +156,7 @@ jobs:
           if-no-files-found: warn
           path: |
             results/ros2-video/flight/
+            results/flight-slam-headless/
             results/registered-rgbd/
             log/
             .deps/Micro-XRCE-DDS-Agent/build-ros-dds/CMakeCache.txt

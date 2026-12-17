@@ -51,6 +51,8 @@ cleanup() {
   echo "Evidence: $OUT"
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 bash scripts/sitl/verify_scenario.sh high_risk > "$OUT/flight-verifier.log" 2>&1 &
 flight_pid=$!
 ready=0

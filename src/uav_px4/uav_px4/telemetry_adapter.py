@@ -94,6 +94,7 @@ class Px4TelemetryAdapter(Node):
         self.origin_ned: tuple[float, float, float] | None = None
         self.status: VehicleStatus | None = None
         self.last_wind_ns: int | None = None
+        self.last_battery_valid: bool | None = None
         self.create_timer(0.5, self._publish_fallback_wind)
 
         self.get_logger().info("PX4 telemetry adapter started (SITL only).")
@@ -159,6 +160,12 @@ class Px4TelemetryAdapter(Node):
     def _battery_callback(self, msg: Px4BatteryStatus) -> None:
         remaining = float(msg.remaining)
         valid = usable_battery(msg.connected, remaining, msg.faults, msg.is_powering_off)
+        if valid != self.last_battery_valid:
+            self.get_logger().info(
+                f"Battery validity transition: valid={valid} connected={msg.connected} "
+                f"remaining={remaining} faults={msg.faults} powering_off={msg.is_powering_off}"
+            )
+            self.last_battery_valid = valid
         # Deliver an explicit invalidation instead of retaining the last valid fraction.
 
         out = BatteryState()
