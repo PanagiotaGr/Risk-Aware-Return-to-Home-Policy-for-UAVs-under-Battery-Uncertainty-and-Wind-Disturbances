@@ -18,9 +18,7 @@ class AdaptiveBatteryObserver:
     point identification under a simplified model, not a calibrated posterior.
     """
 
-    def __init__(
-        self, nominal: BatteryModel, anchor_soc: float, min_span_wh: float = 1.0
-    ) -> None:
+    def __init__(self, nominal: BatteryModel, anchor_soc: float, min_span_wh: float = 1.0) -> None:
         if not math.isfinite(anchor_soc) or not 0 <= anchor_soc <= 1:
             raise ValueError("anchor SoC must be a finite fraction")
         if not math.isfinite(min_span_wh) or min_span_wh <= 0:
