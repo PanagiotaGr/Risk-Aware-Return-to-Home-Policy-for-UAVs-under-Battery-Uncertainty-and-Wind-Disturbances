@@ -60,9 +60,7 @@ def run_scenario(config: dict, trials: int, truth_dir: Path) -> list[TrialRecord
         if correlation_time is None:
             truth = FrozenWind.generate(physical_wind, sim.dt_s, steps, seed)
         else:
-            truth = FrozenWind.correlated(
-                physical_wind, sim.dt_s, steps, seed, correlation_time
-            )
+            truth = FrozenWind.correlated(physical_wind, sim.dt_s, steps, seed, correlation_time)
         truth.save(truth_dir)
         for name, buffer in ((BASELINE, None), (CANDIDATE, BUFFER_WH)):
             estimator = StepEnergyRiskEstimator(
@@ -93,9 +91,7 @@ def run_scenario(config: dict, trials: int, truth_dir: Path) -> list[TrialRecord
             consumed = simulator.consumed_wind_steps
             if consumed != list(range(len(consumed))):
                 raise RuntimeError("noncontiguous wind consumption")
-            row = make_trial_record(
-                str(config["name"]), seed, result, truth.sha256, len(consumed)
-            )
+            row = make_trial_record(str(config["name"]), seed, result, truth.sha256, len(consumed))
             records.append(replace(row, policy=name))
     return records
 
