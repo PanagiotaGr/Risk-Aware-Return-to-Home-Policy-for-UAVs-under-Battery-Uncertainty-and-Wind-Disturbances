@@ -223,6 +223,7 @@ def main() -> None:
                 args.candidate,
                 "--baseline",
                 args.baseline,
+                *(["--truth-dir", str(output_dir / "truth")] if args.frozen_wind else []),
             ],
             check=True,
         )
