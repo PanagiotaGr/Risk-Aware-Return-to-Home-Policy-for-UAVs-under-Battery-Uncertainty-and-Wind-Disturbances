@@ -301,9 +301,10 @@ class RiskAwarePlanner(Node):
         action = evaluation.action
         if action != self.last_traced_action:
             self.last_traced_action = action
+            distance = math.hypot(self.state.x - self.home[0], self.state.y - self.home[1])
             self.get_logger().info(
                 f'Decision trace: index={self.decision_index} action={action.value} '
-                f'soc={soc:.5f} distance_m={math.hypot(self.state.x - self.home[0], self.state.y - self.home[1]):.3f} '
+                f'soc={soc:.5f} distance_m={distance:.3f} '
                 f'wind_ne=({self.wind_state.north_mps:.3f},{self.wind_state.east_mps:.3f}) '
                 f'wind_source={self.wind_state.source}'
             )
@@ -316,8 +317,10 @@ class RiskAwarePlanner(Node):
             for candidate in decision.candidates:
                 self.get_logger().info(
                     f'Decision trace: candidate={candidate.action.value} '
-                    f'destination={candidate.destination_name} feasible={candidate.safety_feasible} '
-                    f'residual_wh={candidate.residual_energy_mean_wh:.5f} score={candidate.score:.5f}'
+                    f'destination={candidate.destination_name} '
+                    f'feasible={candidate.safety_feasible} '
+                    f'residual_wh={candidate.residual_energy_mean_wh:.5f} '
+                    f'score={candidate.score:.5f}'
                 )
         reason = (
             f'core supervisor selected {action.value}; '
