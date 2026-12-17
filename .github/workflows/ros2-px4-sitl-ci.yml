@@ -118,7 +118,7 @@ jobs:
         run: scripts/sitl/build_ros2.sh
 
       - name: Install isolated graphical capture tooling
-        if: github.event_name != 'workflow_dispatch' || inputs.capture_video
+        if: github.event_name == 'workflow_dispatch' && inputs.capture_video
         run: |
           sudo apt-get install -y xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri python3-matplotlib
 
@@ -128,7 +128,7 @@ jobs:
           TIMEOUT_S: "300"
           REQUIRE_HOME_DISARM: "true"
           PX4_WORLD: ${{ inputs.gazebo_world || 'default' }}
-          CAPTURE_VIDEO: ${{ github.event_name != 'workflow_dispatch' || inputs.capture_video }}
+          CAPTURE_VIDEO: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_video }}
         run: |
           case "$PX4_WORLD" in default|windy) ;; *) exit 2 ;; esac
           if [[ "$CAPTURE_VIDEO" == "true" ]]; then
@@ -139,6 +139,10 @@ jobs:
             bash scripts/sitl/verify_scenario.sh high_risk
           fi
 
+      - name: Surface strict-flight diagnostics
+        if: always()
+        run: |
+          python3 scripts/sitl/print_diagnostics.py results/sitl/high_risk
       - name: Set up independent evidence-rendering Python
         if: always()
         uses: actions/setup-python@v5

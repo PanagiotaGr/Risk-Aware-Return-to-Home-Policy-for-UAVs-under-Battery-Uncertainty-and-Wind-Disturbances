@@ -118,4 +118,5 @@ ros2 launch uav_bringup px4_risk_sitl.launch.py \
 probe_status=0
 wait "$probe_pid" || probe_status=$?
 cat "$RESULT_DIR/probe.log"
+python3 "$ROOT_DIR/scripts/sitl/print_diagnostics.py" "$RESULT_DIR" || true
 exit "$probe_status"
