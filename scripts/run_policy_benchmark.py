@@ -16,6 +16,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from risk_rth.estimation.adaptive_battery import AdaptiveBatteryObserver
 from risk_rth.evaluation.benchmark import TrialRecord, make_trial_record
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
@@ -63,7 +64,11 @@ def _run_policy(
     source_policy_cfg: dict,
     alternate_sites: dict[str, tuple[float, float]],
 ):
-    if policy_name not in {"sequential_risk_supervisor", "sequential_step_energy"}:
+    if policy_name not in {
+        "sequential_risk_supervisor",
+        "sequential_step_energy",
+        "sequential_adaptive_step_energy",
+    }:
         if simulator.config.require_round_trip:
             raise ValueError("round-trip endpoint mode supports sequential policies only")
         policy = build_policy(policy_name, _policy_config(policy_name, source_policy_cfg))
@@ -77,7 +82,7 @@ def _run_policy(
             dt_s=simulator.config.dt_s,
             speed_mps=simulator.config.cruise_speed_mps,
         )
-        if policy_name == "sequential_step_energy"
+        if policy_name in {"sequential_step_energy", "sequential_adaptive_step_energy"}
         else MonteCarloRiskEstimator(n_samples=samples)
     )
     supervisor = RiskAwareMissionSupervisor(
@@ -90,7 +95,16 @@ def _run_policy(
             minimum_reserve_wh=float(source_policy_cfg.get("minimum_reserve_wh", 5.0)),
         ),
     )
-    result = simulator.run_supervised(supervisor, alternate_sites=alternate_sites)
+    observer = None
+    if policy_name == "sequential_adaptive_step_energy":
+        if "battery_anchor_soc" not in source_policy_cfg:
+            raise ValueError("adaptive policy requires an independent battery_anchor_soc")
+        observer = AdaptiveBatteryObserver(
+            simulator.battery, float(source_policy_cfg["battery_anchor_soc"])
+        )
+    result = simulator.run_supervised(
+        supervisor, alternate_sites=alternate_sites, battery_observer=observer
+    )
     return replace(result, policy_name=policy_name)
 
 

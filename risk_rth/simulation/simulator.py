@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from risk_rth.estimation.adaptive_battery import AdaptiveBatteryObserver
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.state import SimulationResult
@@ -326,6 +327,7 @@ class MissionSimulator2D:
         alternate_sites: dict[str, tuple[float, float]] | None = None,
         decision_interval_steps: int = 1,
         reduced_speed_fraction: float = 0.5,
+        battery_observer: AdaptiveBatteryObserver | None = None,
     ) -> SimulationResult:
         """Execute sequential supervisor actions in the vehicle integration loop.
 
@@ -358,6 +360,11 @@ class MissionSimulator2D:
         distance_completed = 0.0
         last_p_safe = float("nan")
         last_score = float("nan")
+
+        cumulative_wh = 0.0
+        if battery_observer is not None:
+            observation = self.battery_truth.observe(soc) if self.battery_truth else soc
+            battery_observer.update(observation, cumulative_wh)
 
         round_trip = self.config.require_round_trip
         reached_target = False
@@ -404,11 +411,12 @@ class MissionSimulator2D:
             mission_progress = min(1.0, distance_completed / initial_target_distance)
 
             if committed_goal is None and step % decision_interval_steps == 0:
+                observation = self.battery_truth.observe(soc) if self.battery_truth else soc
                 decision = supervisor.decide(
                     position=position,
                     destinations=destinations,
-                    estimated_soc=(self.battery_truth.observe(soc) if self.battery_truth else soc),
-                    battery=self.battery,
+                    estimated_soc=battery_observer.soc if battery_observer else observation,
+                    battery=battery_observer.battery if battery_observer else self.battery,
                     wind=self.wind,
                     energy=self.energy,
                     rng=self.rng,
@@ -492,6 +500,10 @@ class MissionSimulator2D:
             wind_xy = self._truth_wind(step)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.physical_battery.drain_soc(soc, energy_used)
+            cumulative_wh += energy_used
+            if battery_observer is not None and energy_used > 0:
+                observation = self.battery_truth.observe(soc) if self.battery_truth else soc
+                battery_observer.update(observation, cumulative_wh)
             if soc <= 0.0:
                 if round_trip:
                     return finish("energy_depleted")
@@ -528,6 +540,13 @@ class MissionSimulator2D:
                     "recovering": float(committed_goal is not None),
                 }
             )
+            if battery_observer is not None:
+                history[-1].update(
+                    estimated_soc=battery_observer.soc,
+                    estimated_health=battery_observer.health,
+                    estimated_soc_bias=battery_observer.bias,
+                    health_identified=float(battery_observer.ready),
+                )
 
         # Time limit is a censored/incomplete mission, not evidence of unsafe depletion.
         if round_trip:

@@ -28,5 +28,6 @@ wind_truth:
 policy:
   tau: 0.95
   mc_samples: 256
+  battery_anchor_soc: 0.85
 alternate_sites:
   field: [180.0, 60.0]

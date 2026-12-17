@@ -249,6 +249,23 @@ jobs:
           name: battery-model-mismatch
           path: results/battery-mismatch
           if-no-files-found: error
+      - name: Adaptive battery observer benchmark
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/run_policy_benchmark.py \
+            --config configs/experiments/battery_aged.yaml \
+            --config configs/experiments/battery_soc_bias.yaml \
+            --config configs/experiments/battery_wind_joint.yaml \
+            --policy sequential_step_energy --policy sequential_adaptive_step_energy \
+            --frozen-wind --analyze --candidate sequential_adaptive_step_energy \
+            --baseline sequential_step_energy --output-dir results/adaptive-battery
+      - name: Upload adaptive battery evidence
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-battery-observer
+          path: results/adaptive-battery
+          if-no-files-found: error
       - name: Experiment smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/run_experiment.py --config configs/experiments/nominal.yaml --output-dir results/ci-smoke
