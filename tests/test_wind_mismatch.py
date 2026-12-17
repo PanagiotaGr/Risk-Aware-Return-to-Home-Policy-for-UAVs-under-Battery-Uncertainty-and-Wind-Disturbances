@@ -14,9 +14,7 @@ def test_correlated_wind_stationarity_and_reproducibility():
     residual = np.asarray(truth.samples)[:, 0] - 2
     assert residual.mean() == pytest.approx(0, abs=0.15)
     assert residual.std() == pytest.approx(1.5, abs=0.15)
-    assert np.corrcoef(residual[:-1], residual[1:])[0, 1] == pytest.approx(
-        np.exp(-1 / 8), abs=0.03
-    )
+    assert np.corrcoef(residual[:-1], residual[1:])[0, 1] == pytest.approx(np.exp(-1 / 8), abs=0.03)
 
 
 def test_correlated_wind_rejects_bad_grid():
@@ -36,8 +34,6 @@ def test_truth_override_requires_frozen_mode_and_is_shared(tmp_path):
     with pytest.raises(ValueError, match="requires frozen"):
         run_config(cfg, policies, 1)
     rows = run_config(cfg, policies, 1, tmp_path / "truth")
-    expected = FrozenWind.correlated(
-        WindModel(mean_xy_mps=(5, 0), std_mps=0), 1.0, 10, 7, 2
-    )
+    expected = FrozenWind.correlated(WindModel(mean_xy_mps=(5, 0), std_mps=0), 1.0, 10, 7, 2)
     assert all(row.truth_sha256 == expected.sha256 for row in rows)
     assert all(row.truth_consumed_steps > 0 for row in rows)
