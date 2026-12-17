@@ -54,6 +54,8 @@ class RiskAwarePlanner(Node):
         self.declare_parameter('seed', 7)
         self.declare_parameter('safe_return_threshold', 0.95)
         self.declare_parameter('minimum_reserve_wh', 5.0)
+        self.declare_parameter('guard_continuation_reserve', False)
+        self.declare_parameter('continuation_buffer_wh', 1.0)
         self.declare_parameter('mc_samples', 512)
 
         self.declare_parameter('home_x_m', 0.0)
@@ -98,7 +100,13 @@ class RiskAwarePlanner(Node):
             safe_return_threshold=self.threshold,
             minimum_reserve_wh=float(self.get_parameter('minimum_reserve_wh').value),
         )
-        self.supervisor = RiskAwareMissionSupervisor(selector=selector, policy=policy)
+        buffer_wh = (
+            float(self.get_parameter('continuation_buffer_wh').value)
+            if self.get_parameter('guard_continuation_reserve').value else None
+        )
+        self.supervisor = RiskAwareMissionSupervisor(
+            selector=selector, policy=policy, continuation_buffer_wh=buffer_wh
+        )
 
         self.energy = EnergyModel(
             base_wh_per_m=float(self.get_parameter('energy.base_wh_per_m').value),
