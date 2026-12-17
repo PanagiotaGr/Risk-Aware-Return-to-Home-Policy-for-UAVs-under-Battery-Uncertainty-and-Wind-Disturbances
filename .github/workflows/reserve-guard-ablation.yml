@@ -1,0 +1,28 @@
+name: reserve-guard-ablation
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/evaluate_reserve_guard.py'
+      - 'risk_rth/planning/**'
+      - 'risk_rth/simulation/**'
+      - 'configs/experiments/**'
+      - '.github/workflows/reserve-guard-ablation.yml'
+  workflow_dispatch:
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e .[dev]
+      - run: pytest -q tests/test_reserve_guard_ablation.py tests/test_continuation_reserve.py
+      - run: python -m scripts.evaluate_reserve_guard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reserve-guard-ablation
+          path: results/reserve-guard
+          if-no-files-found: error
