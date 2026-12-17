@@ -78,6 +78,23 @@ def paired_report(
                 [_as_bool(candidate[key][field]) for key in keys],
                 [_as_bool(baseline[key][field]) for key in keys],
             )
+        paired_rows = [candidate[key] for key in keys] + [baseline[key] for key in keys]
+        if all(r.get("target_reached", "").strip() for r in paired_rows):
+            predicates = {
+                "target_reached": lambda r: _as_bool(r["target_reached"]),
+                "home_arrival": lambda r: r["terminal_destination"] == "home",
+                "target_and_home": lambda r: (
+                    _as_bool(r["target_reached"]) and r["terminal_destination"] == "home"
+                ),
+                "arrival_with_reserve": lambda r: (
+                    bool(r["terminal_destination"]) and _as_bool(r["reserve_preserved"])
+                ),
+            }
+            for field, event in predicates.items():
+                binary[field] = paired_binary_events(
+                    [event(candidate[key]) for key in keys],
+                    [event(baseline[key]) for key in keys],
+                )
         return {
             "n_pairs": len(keys),
             "binary_events": binary,
