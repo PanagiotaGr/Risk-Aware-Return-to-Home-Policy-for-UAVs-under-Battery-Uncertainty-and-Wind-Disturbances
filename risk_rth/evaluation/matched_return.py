@@ -6,8 +6,6 @@ of a possibly different mission action. This is a synthetic 2D experiment.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import numpy as np
 
 from risk_rth.models.battery import BatteryModel
@@ -15,44 +13,7 @@ from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
 from risk_rth.simulation.frozen_wind import FrozenWind
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
-
-
-@dataclass(frozen=True)
-class ReturnCase:
-    position_xy_m: tuple[float, float]
-    destination_xy_m: tuple[float, float]
-    estimated_soc: float
-    decision_time_s: float = 0.0
-    dt_s: float = 1.0
-    speed_mps: float = 8.0
-
-    def velocities(self) -> np.ndarray:
-        delta = np.asarray(self.destination_xy_m) - np.asarray(self.position_xy_m)
-        if (
-            delta.shape != (2,)
-            or not np.all(np.isfinite(delta))
-            or not np.isfinite(self.dt_s)
-            or not np.isfinite(self.speed_mps)
-            or not np.isfinite(self.decision_time_s)
-            or self.decision_time_s < 0
-            or self.dt_s <= 0
-            or self.speed_mps <= 0
-            or not 0 <= self.estimated_soc <= 1
-        ):
-            raise ValueError("invalid return state")
-        distance = float(np.linalg.norm(delta))
-        if distance == 0:
-            return np.empty((0, 2))
-        step_distance = self.speed_mps * self.dt_s
-        steps = int(np.ceil(distance / step_distance))
-        lengths = np.minimum(step_distance, distance - np.arange(steps) * step_distance)
-        return lengths[:, None] * (delta / distance)[None, :] / self.dt_s
-
-
-def route_energy(velocities: np.ndarray, winds: np.ndarray, dt_s: float, energy: EnergyModel):
-    """Vectorized equivalent of EnergyModel.step_energy_wh, over the final two axes."""
-    airspeed = np.linalg.norm(velocities - winds, axis=-1)
-    return np.sum(energy.base_wh_per_m * airspeed * dt_s * (1 + 0.01 * airspeed**2), axis=-1)
+from risk_rth.uncertainty.step_energy import ReturnCase, route_energy
 
 
 def evaluate_case(

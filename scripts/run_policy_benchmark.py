@@ -12,6 +12,7 @@ import json
 import platform
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from risk_rth.evaluation.benchmark import TrialRecord, make_trial_record
@@ -25,6 +26,7 @@ from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
 from risk_rth.simulation.frozen_wind import FrozenWind
 from risk_rth.simulation.simulator import MissionSimulator2D, SimulatorConfig
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
+from risk_rth.uncertainty.step_energy import StepEnergyRiskEstimator
 from risk_rth.utils.config import load_yaml
 
 DEFAULT_POLICIES = (
@@ -59,24 +61,33 @@ def _run_policy(
     source_policy_cfg: dict,
     alternate_sites: dict[str, tuple[float, float]],
 ):
-    if policy_name != "sequential_risk_supervisor":
+    if policy_name not in {"sequential_risk_supervisor", "sequential_step_energy"}:
         policy = build_policy(policy_name, _policy_config(policy_name, source_policy_cfg))
         return simulator.run(policy)
 
     threshold = float(source_policy_cfg.get("tau", 0.95))
+    samples = int(source_policy_cfg.get("mc_samples", 512))
+    estimator = (
+        StepEnergyRiskEstimator(
+            n_samples=samples,
+            dt_s=simulator.config.dt_s,
+            speed_mps=simulator.config.cruise_speed_mps,
+        )
+        if policy_name == "sequential_step_energy"
+        else MonteCarloRiskEstimator(n_samples=samples)
+    )
     supervisor = RiskAwareMissionSupervisor(
         selector=RiskAwareDestinationSelector(
             minimum_safe_probability=threshold,
-            estimator=MonteCarloRiskEstimator(
-                n_samples=int(source_policy_cfg.get("mc_samples", 512))
-            ),
+            estimator=estimator,
         ),
         policy=SequentialRiskPolicy(
             safe_return_threshold=threshold,
             minimum_reserve_wh=float(source_policy_cfg.get("minimum_reserve_wh", 5.0)),
         ),
     )
-    return simulator.run_supervised(supervisor, alternate_sites=alternate_sites)
+    result = simulator.run_supervised(supervisor, alternate_sites=alternate_sites)
+    return replace(result, policy_name=policy_name)
 
 
 def run_config(

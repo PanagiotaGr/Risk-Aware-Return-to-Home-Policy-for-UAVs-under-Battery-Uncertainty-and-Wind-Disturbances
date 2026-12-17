@@ -180,6 +180,25 @@ jobs:
           name: matched-return-calibration
           path: results/matched_return/report.json
           if-no-files-found: error
+      - name: Paired step-energy supervisor benchmark
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/run_policy_benchmark.py \
+            --config configs/experiments/step_energy_stress.yaml \
+            --config configs/experiments/nominal.yaml \
+            --policy sequential_risk_supervisor \
+            --policy sequential_step_energy \
+            --frozen-wind --trials 20 --analyze \
+            --candidate sequential_step_energy \
+            --baseline sequential_risk_supervisor \
+            --output-dir results/step-energy-supervisor
+      - name: Upload paired supervisor evidence
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-energy-supervisor
+          path: results/step-energy-supervisor
+          if-no-files-found: error
       - name: Experiment smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/run_experiment.py --config configs/experiments/nominal.yaml --output-dir results/ci-smoke
