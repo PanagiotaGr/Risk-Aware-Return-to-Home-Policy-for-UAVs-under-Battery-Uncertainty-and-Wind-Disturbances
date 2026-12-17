@@ -84,9 +84,7 @@ def evaluate_case(
         [wind.deterministic(case.decision_time_s + i * case.dt_s) for i in range(steps)]
     ).reshape(steps, 2)
     sampled_wind = route_rng.normal(means, wind.std_mps, size=(samples, steps, 2))
-    sampled_available = battery.sample_available_energy_wh(
-        case.estimated_soc, samples, route_rng
-    )
+    sampled_available = battery.sample_available_energy_wh(case.estimated_soc, samples, route_rng)
     sampled_required = route_energy(velocities, sampled_wind, case.dt_s, energy)
     route = estimator.assess_energy_samples(sampled_required, sampled_available)
 
@@ -103,9 +101,7 @@ def evaluate_case(
         )
     )
     truth_hash = (
-        FrozenWind(case.dt_s, tuple(map(tuple, realized_wind.tolist()))).sha256
-        if steps
-        else None
+        FrozenWind(case.dt_s, tuple(map(tuple, realized_wind.tolist()))).sha256 if steps else None
     )
     return {
         "seed": seed,
