@@ -24,6 +24,7 @@ from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.factory import build_policy
 from risk_rth.planning.sequential_policy import SequentialRiskPolicy
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
+from risk_rth.simulation.battery_truth import BatteryTruth
 from risk_rth.simulation.frozen_wind import FrozenWind
 from risk_rth.simulation.simulator import MissionSimulator2D, SimulatorConfig
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
@@ -106,6 +107,13 @@ def run_config(
 
     sim_cfg = SimulatorConfig(**cfg.get("simulation", {}))
     battery_cfg = cfg.get("battery", {})
+    battery_truth_cfg = cfg.get("battery_truth")
+    battery_truth = None
+    if battery_truth_cfg is not None:
+        if truth_dir is None:
+            raise ValueError("battery_truth requires frozen wind mode")
+        parameters = {"health": battery_cfg.get("health", 1.0), **battery_truth_cfg}
+        battery_truth = BatteryTruth(**parameters)
     wind_cfg = cfg.get("wind", {})
     truth_cfg = cfg.get("wind_truth")
     if truth_cfg is not None and truth_dir is None:
@@ -145,6 +153,7 @@ def run_config(
                 EnergyModel(**energy_cfg),
                 seed=seed,
                 frozen_wind=truth,
+                battery_truth=battery_truth,
             )
             result = _run_policy(
                 policy_name,

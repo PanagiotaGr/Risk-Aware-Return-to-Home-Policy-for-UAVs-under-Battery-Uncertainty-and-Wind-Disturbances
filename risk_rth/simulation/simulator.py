@@ -14,6 +14,7 @@ from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.policies import RTHPolicy
 from risk_rth.planning.sequential_policy import MissionAction
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
+from risk_rth.simulation.battery_truth import BatteryTruth
 from risk_rth.simulation.frozen_wind import FrozenWind
 
 
@@ -40,9 +41,12 @@ class MissionSimulator2D:
         energy: EnergyModel,
         seed: int = 7,
         frozen_wind: FrozenWind | None = None,
+        battery_truth: BatteryTruth | None = None,
     ) -> None:
         self.config = config
         self.battery = battery
+        self.battery_truth = battery_truth
+        self.physical_battery = battery_truth.physical_model(battery) if battery_truth else battery
         self.wind = wind
         self.energy = energy
         self.rng = np.random.default_rng(seed)
@@ -62,6 +66,8 @@ class MissionSimulator2D:
 
     def run(self, policy: RTHPolicy) -> SimulationResult:
         """Run the legacy binary continue/return-home policy interface."""
+        if self.battery_truth is not None:
+            raise ValueError("battery truth mismatch supports supervised missions only")
         home = np.asarray(self.config.home_xy_m, dtype=float)
         target = np.asarray(self.config.target_xy_m, dtype=float)
         position = home.copy()
@@ -165,6 +171,8 @@ class MissionSimulator2D:
         decision_interval_steps: int = 1,
     ) -> SimulationResult:
         """Run a closed-loop mission with risk-aware recovery-destination choice."""
+        if self.battery_truth is not None:
+            raise ValueError("battery truth mismatch supports supervised missions only")
         if decision_interval_steps <= 0:
             raise ValueError("decision_interval_steps must be positive")
 
@@ -399,7 +407,7 @@ class MissionSimulator2D:
                 decision = supervisor.decide(
                     position=position,
                     destinations=destinations,
-                    estimated_soc=soc,
+                    estimated_soc=(self.battery_truth.observe(soc) if self.battery_truth else soc),
                     battery=self.battery,
                     wind=self.wind,
                     energy=self.energy,
@@ -483,7 +491,7 @@ class MissionSimulator2D:
 
             wind_xy = self._truth_wind(step)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
-            soc = self.battery.drain_soc(soc, energy_used)
+            soc = self.physical_battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
                 if round_trip:
                     return finish("energy_depleted")
