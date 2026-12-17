@@ -93,7 +93,10 @@ class EvidenceRecorder(Node):
     def _decision(self, msg):
         self._write(
             'decision', msg,
-            ('action', 'probability_safe_return', 'safe_return_threshold', 'recovery_action', 'reason'),
+            ('action', 'probability_safe_return', 'safe_return_threshold', 'recovery_action', 'reason',
+             'decision_index', 'safety_feasible', 'destination_name', 'has_destination',
+             'expected_energy_wh', 'residual_energy_mean_wh', 'residual_energy_variance_wh2',
+             'action_score', 'monte_carlo_samples'),
         )
 
     def _status(self, msg):

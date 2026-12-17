@@ -2,7 +2,12 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from scripts.sitl.prepare_registered_rgbd import TOPIC, add_ground_features, replace_camera
+from scripts.sitl.prepare_registered_rgbd import (
+    TOPIC,
+    add_ground_features,
+    feature_layout,
+    replace_camera,
+)
 
 
 def test_single_registered_sensor_uses_one_pixel_geometry():
@@ -45,3 +50,11 @@ def test_inspection_site_is_original_visual_geometry_only():
     assert site.find("./link/visual[@name='landing_pad_inner']") is not None
     assert site.find("./link/visual[@name='hangar_west_walls']") is not None
     assert not site.findall(".//collision")
+
+
+def test_feature_corridor_extends_beyond_mission_target():
+    features = feature_layout()
+    assert max(y for _, y, _ in features) >= 480
+    assert any(0.1 < scale < 1 and abs(x) > 2 for x, _, scale in features)
+    for north in range(0, 481, 10):
+        assert any(abs(y - north) <= 2 and abs(x) <= 3 for x, y, _ in features)
