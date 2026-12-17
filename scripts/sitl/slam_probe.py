@@ -58,10 +58,7 @@ class Probe(Node):
             self.airborne_receipt = None
 
     def airborne(self):
-        return (
-            self.airborne_receipt is not None
-            and time.monotonic() - self.airborne_receipt <= 0.5
-        )
+        return self.airborne_receipt is not None and time.monotonic() - self.airborne_receipt <= 0.5
 
     def image(self, kind, message):
         if message.width and message.height and message.data:
