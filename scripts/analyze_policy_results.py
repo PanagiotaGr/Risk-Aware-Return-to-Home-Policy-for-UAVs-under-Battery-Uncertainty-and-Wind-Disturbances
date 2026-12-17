@@ -23,6 +23,8 @@ from risk_rth.evaluation.calibration import (
     maximum_calibration_error,
     reliability_bins,
 )
+from risk_rth.evaluation.paired_events import paired_binary_events
+from risk_rth.evaluation.pairing_audit import audit_pairs, truth_file_digest
 from risk_rth.evaluation.statistics import paired_mean_difference, summarize, wilson_interval
 
 
@@ -41,6 +43,83 @@ def _pairing_key(row: dict[str, str]) -> tuple[str, int]:
     return row["scenario"], int(row["seed"])
 
 
+def paired_report(
+    rows: list[dict[str, str]], candidate_name: str, baseline_name: str, truth_dir: Path | None
+) -> dict:
+    if candidate_name == baseline_name:
+        raise ValueError("candidate and baseline must be distinct")
+    selected = [r for r in rows if r["policy"] in {candidate_name, baseline_name}]
+    audit = audit_pairs(selected, [candidate_name, baseline_name])
+    if not selected or audit["duplicates"] or audit["missing"] or audit["truth_mismatched"]:
+        raise ValueError(f"incomplete, duplicate or mismatched comparison: {audit}")
+    if truth_dir is not None:
+        if not audit["complete_matching_hashes"]:
+            raise ValueError("frozen comparison requires verified matching truth hashes")
+        checked = set()
+        for row in selected:
+            digest = row["truth_sha256"]
+            if digest not in checked:
+                if truth_file_digest(truth_dir / (digest + ".json")) != digest:
+                    raise ValueError("frozen truth artifact hash mismatch")
+                checked.add(digest)
+
+    candidate = {_pairing_key(r): r for r in selected if r["policy"] == candidate_name}
+    baseline = {_pairing_key(r): r for r in selected if r["policy"] == baseline_name}
+    if len(candidate) + len(baseline) != len(selected):
+        raise ValueError("duplicate canonical scenario-seed key")
+    if candidate.keys() != baseline.keys():
+        raise ValueError("unmatched canonical scenario-seed key")
+    common = sorted(candidate)
+
+    def comparison(keys):
+        binary = {}
+        for field in ("success", "unsafe_failure", "early_return"):
+            binary[field] = paired_binary_events(
+                [_as_bool(candidate[key][field]) for key in keys],
+                [_as_bool(baseline[key][field]) for key in keys],
+            )
+        return {
+            "n_pairs": len(keys),
+            "binary_events": binary,
+            "distance_completed_difference_m": paired_mean_difference(
+                [float(candidate[key]["distance_completed_m"]) for key in keys],
+                [float(baseline[key]["distance_completed_m"]) for key in keys],
+            ),
+            "remaining_soc_difference": paired_mean_difference(
+                [float(candidate[key]["remaining_soc"]) for key in keys],
+                [float(baseline[key]["remaining_soc"]) for key in keys],
+            ),
+        }
+
+    groups = {
+        scenario: comparison([key for key in common if key[0] == scenario])
+        for scenario in sorted({key[0] for key in common})
+    }
+    # Keep pooled point differences only; heterogeneous strata are not iid.
+    pooled = comparison(common)
+    for result in pooled["binary_events"].values():
+        for key in (
+            "ci95_low",
+            "ci95_high",
+            "discordance_upper95",
+            "exact_mcnemar_p",
+            "interval_method",
+        ):
+            result.pop(key)
+    for field in ("distance_completed_difference_m", "remaining_soc_difference"):
+        for key in ("ci95_low", "ci95_high"):
+            pooled[field].pop(key)
+    return {
+        "candidate": candidate_name,
+        "baseline": baseline_name,
+        "n_common_scenario_seed_pairs": len(common),
+        "pairing_audit": audit,
+        "truth_artifacts_verified": truth_dir is not None,
+        "per_scenario": groups,
+        "pooled_descriptive": pooled,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="Long-form trial CSV")
@@ -48,6 +127,7 @@ def main() -> None:
     parser.add_argument("--candidate", default="risk_aware_mc")
     parser.add_argument("--baseline", default="fixed_battery_threshold")
     parser.add_argument("--calibration-bins", type=int, default=10)
+    parser.add_argument("--truth-dir", type=Path, help="Verify frozen wind artifacts")
     args = parser.parse_args()
 
     rows: list[dict[str, str]] = []
@@ -118,27 +198,12 @@ def main() -> None:
             }
         report["policies"][policy] = policy_report
 
-    candidate = {_pairing_key(row): row for row in by_policy.get(args.candidate, [])}
-    baseline = {_pairing_key(row): row for row in by_policy.get(args.baseline, [])}
-    common = sorted(candidate.keys() & baseline.keys())
-    if common:
-        report["paired_comparison"] = {
-            "candidate": args.candidate,
-            "baseline": args.baseline,
-            "n_common_scenario_seed_pairs": len(common),
-            "unsafe_failure_difference": paired_mean_difference(
-                [float(_as_bool(candidate[item]["unsafe_failure"])) for item in common],
-                [float(_as_bool(baseline[item]["unsafe_failure"])) for item in common],
-            ),
-            "distance_completed_difference_m": paired_mean_difference(
-                [float(candidate[item]["distance_completed_m"]) for item in common],
-                [float(baseline[item]["distance_completed_m"]) for item in common],
-            ),
-            "remaining_soc_difference": paired_mean_difference(
-                [float(candidate[item]["remaining_soc"]) for item in common],
-                [float(baseline[item]["remaining_soc"]) for item in common],
-            ),
-        }
+    if args.candidate in by_policy and args.baseline in by_policy:
+        report["paired_comparison"] = paired_report(
+            rows, args.candidate, args.baseline, args.truth_dir
+        )
+    elif args.truth_dir is not None:
+        raise ValueError("requested paired policies are absent")
 
     with (output_dir / "evaluation_report.json").open("w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, sort_keys=True)
