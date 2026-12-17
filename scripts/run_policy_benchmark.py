@@ -22,6 +22,7 @@ from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.factory import build_policy
 from risk_rth.planning.sequential_policy import SequentialRiskPolicy
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
+from risk_rth.simulation.frozen_wind import FrozenWind
 from risk_rth.simulation.simulator import MissionSimulator2D, SimulatorConfig
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
 from risk_rth.utils.config import load_yaml
@@ -78,7 +79,12 @@ def _run_policy(
     return simulator.run_supervised(supervisor, alternate_sites=alternate_sites)
 
 
-def run_config(config_path: Path, policies: list[str], trials: int | None) -> list[TrialRecord]:
+def run_config(
+    config_path: Path,
+    policies: list[str],
+    trials: int | None,
+    truth_dir: Path | None = None,
+) -> list[TrialRecord]:
     cfg = load_yaml(config_path)
     scenario = str(cfg.get("name", config_path.stem))
     n_trials = int(trials if trials is not None else cfg.get("trials", 1))
@@ -97,6 +103,15 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
     records: list[TrialRecord] = []
     for offset in range(n_trials):
         seed = seed0 + offset
+        truth = None
+        if truth_dir is not None:
+            truth = FrozenWind.generate(
+                WindModel(**wind_cfg),
+                sim_cfg.dt_s,
+                int(sim_cfg.max_time_s / sim_cfg.dt_s),
+                seed,
+            )
+            truth.save(truth_dir)
         for policy_name in policies:
             # Recreate all mutable/stochastic components for every policy while
             # retaining the same seed and scenario definition for paired trials.
@@ -106,6 +121,7 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
                 WindModel(**wind_cfg),
                 EnergyModel(**energy_cfg),
                 seed=seed,
+                frozen_wind=truth,
             )
             result = _run_policy(
                 policy_name,
@@ -113,7 +129,18 @@ def run_config(config_path: Path, policies: list[str], trials: int | None) -> li
                 source_policy_cfg,
                 alternate_sites,
             )
-            records.append(make_trial_record(scenario, seed, result))
+            consumed = simulator.consumed_wind_steps
+            if truth is not None and consumed != list(range(len(consumed))):
+                raise RuntimeError("noncontiguous exogenous wind consumption")
+            records.append(
+                make_trial_record(
+                    scenario,
+                    seed,
+                    result,
+                    truth_sha256=truth.sha256 if truth is not None else None,
+                    truth_consumed_steps=len(consumed) if truth is not None else None,
+                )
+            )
     return records
 
 
@@ -124,6 +151,7 @@ def main() -> None:
     )
     parser.add_argument("--output-dir", default="results/benchmark")
     parser.add_argument("--trials", type=int, help="Override trials per scenario")
+    parser.add_argument("--frozen-wind", action="store_true", help="Use paired stochastic wind truth")
     parser.add_argument(
         "--policy", action="append", dest="policies", help="Repeat to select policies"
     )
@@ -143,7 +171,8 @@ def main() -> None:
     records: list[TrialRecord] = []
     config_paths = [Path(item) for item in args.config]
     for config_path in config_paths:
-        records.extend(run_config(config_path, policies, args.trials))
+        truth_dir = output_dir / "truth" if args.frozen_wind else None
+        records.extend(run_config(config_path, policies, args.trials, truth_dir))
 
     dataset_path = output_dir / "policy_trials.csv"
     fieldnames = list(TrialRecord.__dataclass_fields__)
@@ -153,7 +182,8 @@ def main() -> None:
         writer.writerows(record.as_csv_row() for record in records)
 
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
+        "frozen_wind": args.frozen_wind,
         "dataset": str(dataset_path),
         "configs": [str(path) for path in config_paths],
         "policies": policies,

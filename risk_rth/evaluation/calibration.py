@@ -91,5 +91,5 @@ def _validate(probabilities: list[float], outcomes: list[bool]) -> None:
         raise ValueError("probabilities and outcomes must have identical lengths")
     if not probabilities:
         raise ValueError("At least one prediction is required")
-    if any(probability < 0.0 or probability > 1.0 for probability in probabilities):
+    if any(not 0.0 <= probability <= 1.0 for probability in probabilities):
         raise ValueError("probabilities must lie in [0, 1]")

@@ -14,6 +14,7 @@ from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.policies import RTHPolicy
 from risk_rth.planning.sequential_policy import MissionAction
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
+from risk_rth.simulation.frozen_wind import FrozenWind
 
 
 @dataclass(frozen=True)
@@ -37,12 +38,26 @@ class MissionSimulator2D:
         wind: WindModel,
         energy: EnergyModel,
         seed: int = 7,
+        frozen_wind: FrozenWind | None = None,
     ) -> None:
         self.config = config
         self.battery = battery
         self.wind = wind
         self.energy = energy
         self.rng = np.random.default_rng(seed)
+        self.frozen_wind = frozen_wind
+        self.consumed_wind_steps: list[int] = []
+        if frozen_wind is not None and (
+            frozen_wind.dt_s != config.dt_s
+            or len(frozen_wind.samples) != int(config.max_time_s / config.dt_s)
+        ):
+            raise ValueError("frozen wind grid must match simulation horizon")
+
+    def _truth_wind(self, step: int) -> np.ndarray:
+        if self.frozen_wind is None:
+            return self.wind.deterministic(step * self.config.dt_s)
+        self.consumed_wind_steps.append(step)
+        return np.asarray(self.frozen_wind.samples[step], dtype=float)
 
     def run(self, policy: RTHPolicy) -> SimulationResult:
         """Run the legacy binary continue/return-home policy interface."""
@@ -95,7 +110,7 @@ class MissionSimulator2D:
             direction = delta / max(distance_to_goal, 1e-9)
             step_distance = min(self.config.cruise_speed_mps * self.config.dt_s, distance_to_goal)
             velocity = direction * (step_distance / self.config.dt_s)
-            wind_xy = self.wind.deterministic(time_s)
+            wind_xy = self._truth_wind(step)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
@@ -244,7 +259,7 @@ class MissionSimulator2D:
                 distance_to_goal,
             )
             velocity = direction * (step_distance / self.config.dt_s)
-            wind_xy = self.wind.deterministic(time_s)
+            wind_xy = self._truth_wind(step)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
@@ -420,7 +435,7 @@ class MissionSimulator2D:
                 step_distance = min(speed * self.config.dt_s, distance_to_goal)
                 velocity = direction * (step_distance / self.config.dt_s)
 
-            wind_xy = self.wind.deterministic(time_s)
+            wind_xy = self._truth_wind(step)
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:

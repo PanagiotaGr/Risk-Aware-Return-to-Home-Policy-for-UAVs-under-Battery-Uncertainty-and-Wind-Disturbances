@@ -12,3 +12,17 @@ Next milestones:
 6. Re-run strict native PX4 recovery, including negative cases, before making hardware claims.
 
 This is not a new experiment or a change to any live controller.
+
+## Frozen wind implementation
+
+The optional benchmark flag `--frozen-wind` now generates a time-indexed Gaussian
+wind truth once per scenario and seed, independent of policy RNG. Each of the
+three simulator integration loops uses the shared sequence for energy drain.
+The benchmark saves canonical JSON under `truth/<sha256>.json` and exports the
+hash and consumed prefix length. This verifies implementation-level time-indexed
+wind pairing; it does not yet pair independent battery or spatial truth or
+establish empirical calibration. Old runs without the option remain unverified.
+
+The wind truth is a synthetic independent-per-step perturbation of the configured
+mean/gust; it is not measured wind. The policy sees its configured belief, not
+future draws. No changes to PX4 or physical-flight control are made here.
