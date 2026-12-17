@@ -151,7 +151,9 @@ def main() -> None:
     )
     parser.add_argument("--output-dir", default="results/benchmark")
     parser.add_argument("--trials", type=int, help="Override trials per scenario")
-    parser.add_argument("--frozen-wind", action="store_true", help="Use paired stochastic wind truth")
+    parser.add_argument(
+        "--frozen-wind", action="store_true", help="Use paired stochastic wind truth"
+    )
     parser.add_argument(
         "--policy", action="append", dest="policies", help="Repeat to select policies"
     )
