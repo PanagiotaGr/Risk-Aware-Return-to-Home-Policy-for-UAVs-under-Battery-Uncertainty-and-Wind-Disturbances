@@ -166,6 +166,19 @@ def main() -> None:
             "remaining_soc": asdict(summarize(remaining_soc)),
             "distance_completed_m": asdict(summarize(distance)),
         }
+        round_trip_rows = [r for r in policy_rows if r.get("target_reached", "").strip()]
+        if round_trip_rows:
+            n = len(round_trip_rows)
+            home = [r for r in round_trip_rows if r.get("terminal_destination") == "home"]
+            arrivals = [r for r in round_trip_rows if r.get("terminal_destination")]
+            policy_report["round_trip_endpoints"] = {
+                "n_trials": n,
+                "target_reached": sum(_as_bool(r["target_reached"]) for r in round_trip_rows),
+                "home_arrival": len(home),
+                "target_and_home": sum(_as_bool(r["target_reached"]) for r in home),
+                "alternate_arrival": len(arrivals) - len(home),
+                "arrivals_with_reserve": sum(_as_bool(r["reserve_preserved"]) for r in arrivals),
+            }
         predicted = [
             (float(row["predicted_safe_probability"]), _as_bool(row["success"]))
             for row in policy_rows

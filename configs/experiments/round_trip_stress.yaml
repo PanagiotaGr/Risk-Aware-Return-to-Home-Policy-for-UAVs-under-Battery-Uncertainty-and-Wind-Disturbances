@@ -1,0 +1,23 @@
+name: round_trip_stress
+seed: 61000
+trials: 20
+simulation:
+  require_round_trip: true
+  dt_s: 1.0
+  cruise_speed_mps: 8.0
+  max_time_s: 240.0
+  initial_soc: 0.85
+  target_xy_m: [600.0, 0.0]
+battery:
+  capacity_wh: 30.0
+  soc_noise_std: 0.04
+  reserve_soc: 0.08
+wind:
+  mean_xy_mps: [4.0, 0.0]
+  std_mps: 1.5
+  gust_amplitude_mps: 3.0
+policy:
+  tau: 0.95
+  mc_samples: 256
+alternate_sites:
+  field: [250.0, 60.0]
