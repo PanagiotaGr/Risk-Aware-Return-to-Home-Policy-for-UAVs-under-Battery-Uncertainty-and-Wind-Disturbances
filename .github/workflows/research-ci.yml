@@ -199,6 +199,21 @@ jobs:
           name: step-energy-supervisor
           path: results/step-energy-supervisor
           if-no-files-found: error
+      - name: Round-trip endpoint benchmark
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/run_policy_benchmark.py \
+            --config configs/experiments/round_trip_stress.yaml \
+            --policy sequential_risk_supervisor --policy sequential_step_energy \
+            --frozen-wind --analyze --candidate sequential_step_energy \
+            --baseline sequential_risk_supervisor --output-dir results/round-trip
+      - name: Upload round-trip evidence
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: round-trip-endpoints
+          path: results/round-trip
+          if-no-files-found: error
       - name: Experiment smoke test
         if: matrix.python-version == '3.10'
         run: python scripts/run_experiment.py --config configs/experiments/nominal.yaml --output-dir results/ci-smoke

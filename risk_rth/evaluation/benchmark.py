@@ -26,6 +26,9 @@ class TrialRecord:
     termination_reason: str | None = None
     truth_sha256: str | None = None
     truth_consumed_steps: int | None = None
+    target_reached: bool | None = None
+    terminal_destination: str | None = None
+    reserve_preserved: bool | None = None
 
     def as_csv_row(self) -> dict[str, Any]:
         row = asdict(self)
@@ -76,4 +79,7 @@ def make_trial_record(
         termination_reason=result.termination_reason,
         truth_sha256=truth_sha256,
         truth_consumed_steps=truth_consumed_steps,
+        target_reached=result.target_reached,
+        terminal_destination=result.terminal_destination,
+        reserve_preserved=result.reserve_preserved,
     )

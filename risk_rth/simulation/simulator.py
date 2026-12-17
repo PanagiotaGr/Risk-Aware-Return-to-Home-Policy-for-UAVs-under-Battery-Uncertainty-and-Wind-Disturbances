@@ -26,6 +26,7 @@ class SimulatorConfig:
     home_xy_m: tuple[float, float] = (0.0, 0.0)
     target_xy_m: tuple[float, float] = (600.0, 0.0)
     landing_radius_m: float = 5.0
+    require_round_trip: bool = False
 
 
 class MissionSimulator2D:
@@ -350,8 +351,48 @@ class MissionSimulator2D:
         last_p_safe = float("nan")
         last_score = float("nan")
 
-        for step in range(int(self.config.max_time_s / self.config.dt_s)):
+        round_trip = self.config.require_round_trip
+        reached_target = False
+        horizon = int(self.config.max_time_s / self.config.dt_s)
+
+        def finish(reason: str, arrival: str | None = None) -> SimulationResult:
+            early = not reached_target and (
+                committed_goal is not None or reason == "emergency_landing"
+            )
+            return SimulationResult(
+                policy_name="sequential_risk_supervisor",
+                success=reason == "completed",
+                unsafe_failure=reason == "energy_depleted",
+                early_return=early,
+                remaining_soc=soc,
+                distance_completed_m=distance_completed,
+                rth_trigger_time_s=rth_trigger_time_s,
+                history=history,
+                termination_reason=reason,
+                target_reached=reached_target,
+                terminal_destination=arrival,
+                reserve_preserved=(soc >= self.battery.reserve_soc) if arrival else None,
+            )
+
+        for step in range(horizon + int(round_trip)):
             time_s = step * self.config.dt_s
+            if round_trip:
+                if committed_goal is None and np.linalg.norm(position - target) <= (
+                    self.config.landing_radius_m
+                ):
+                    reached_target = True
+                    committed_goal = home.copy()
+                    committed_name = "home"
+                    current_action = MissionAction.RETURN_HOME_DIRECT
+                    rth_trigger_time_s = time_s
+                    last_p_safe = float("nan")
+                    last_score = float("nan")
+                if committed_goal is not None and np.linalg.norm(position - committed_goal) <= (
+                    self.config.landing_radius_m
+                ):
+                    return finish("completed", committed_name)
+                if step == horizon:
+                    break
             mission_progress = min(1.0, distance_completed / initial_target_distance)
 
             if committed_goal is None and step % decision_interval_steps == 0:
@@ -397,6 +438,9 @@ class MissionSimulator2D:
                             "recovering": 1.0,
                         }
                     )
+                    if round_trip:
+                        rth_trigger_time_s = time_s
+                        return finish("emergency_landing")
                     return SimulationResult(
                         policy_name="sequential_risk_supervisor",
                         success=False,
@@ -413,6 +457,8 @@ class MissionSimulator2D:
             delta = goal - position
             distance_to_goal = float(np.linalg.norm(delta))
             if distance_to_goal <= self.config.landing_radius_m:
+                if round_trip:
+                    return finish("completed", committed_name)
                 return SimulationResult(
                     policy_name="sequential_risk_supervisor",
                     success=True,
@@ -439,6 +485,8 @@ class MissionSimulator2D:
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
+                if round_trip:
+                    return finish("energy_depleted")
                 return SimulationResult(
                     "sequential_risk_supervisor",
                     False,
@@ -474,6 +522,8 @@ class MissionSimulator2D:
             )
 
         # Time limit is a censored/incomplete mission, not evidence of unsafe depletion.
+        if round_trip:
+            return finish("timeout")
         return SimulationResult(
             "sequential_risk_supervisor",
             False,

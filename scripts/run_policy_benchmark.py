@@ -62,6 +62,8 @@ def _run_policy(
     alternate_sites: dict[str, tuple[float, float]],
 ):
     if policy_name not in {"sequential_risk_supervisor", "sequential_step_energy"}:
+        if simulator.config.require_round_trip:
+            raise ValueError("round-trip endpoint mode supports sequential policies only")
         policy = build_policy(policy_name, _policy_config(policy_name, source_policy_cfg))
         return simulator.run(policy)
 

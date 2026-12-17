@@ -45,3 +45,6 @@ class SimulationResult:
     rth_trigger_time_s: float | None
     history: list[dict[str, float | str]]
     termination_reason: str | None = None
+    target_reached: bool | None = None
+    terminal_destination: str | None = None
+    reserve_preserved: bool | None = None
