@@ -109,7 +109,12 @@ class StepEnergyRiskEstimator(MonteCarloRiskEstimator):
             if distance > self.max_route_steps * self.speed_mps * self.dt_s:
                 raise ValueError("route exceeds forecast step limit")
             case = ReturnCase(
-                tuple(position), tuple(destination), estimated_soc, time_s, self.dt_s, self.speed_mps
+                tuple(position),
+                tuple(destination),
+                estimated_soc,
+                time_s,
+                self.dt_s,
+                self.speed_mps,
             )
             routes[name] = case.velocities()
         steps = max(map(len, routes.values()))
