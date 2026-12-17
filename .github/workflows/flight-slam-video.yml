@@ -26,6 +26,10 @@ on:
       - "src/uav_px4/uav_px4/route_sitl_fixture.py"
       - "scripts/sitl/ci_short_dependencies.sh"
       - "scripts/sitl/flight_slam_capture.sh"
+      - "scripts/sitl/slam_probe.py"
+      - "risk_rth/planning/supervisor.py"
+      - "risk_rth/planning/action_candidates.py"
+      - "risk_rth/planning/sequential_policy.py"
       - ".github/workflows/flight-slam-video.yml"
   pull_request:
     paths:
@@ -37,6 +41,10 @@ on:
       - "src/uav_bringup/config/rgbd_slam.rviz"
       - "scripts/sitl/capture_ros_desktop.sh"
       - "scripts/sitl/flight_slam_capture.sh"
+      - "scripts/sitl/slam_probe.py"
+      - "risk_rth/planning/supervisor.py"
+      - "risk_rth/planning/action_candidates.py"
+      - "risk_rth/planning/sequential_policy.py"
       - "scripts/sitl/prepare_dependencies.sh"
       - "scripts/sitl/collect_px4_evidence.py"
       - "scripts/sitl/ci_gcs.py"

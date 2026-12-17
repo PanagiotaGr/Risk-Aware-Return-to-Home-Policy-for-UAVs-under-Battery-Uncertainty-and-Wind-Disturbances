@@ -31,6 +31,7 @@ def _candidate(
         time_cost_s=0.0,
         safety_feasible=assessment.estimate.ci_low > 0.0,
         recovery_value=recovery_value,
+        destination_name=assessment.name,
     )
 
 

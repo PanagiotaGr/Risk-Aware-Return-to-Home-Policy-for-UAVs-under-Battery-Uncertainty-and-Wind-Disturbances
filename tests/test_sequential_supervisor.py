@@ -1,14 +1,18 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.wind import WindModel
-from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
+from risk_rth.planning.destination_selection import (
+    DestinationAssessment,
+    RiskAwareDestinationSelector,
+)
 from risk_rth.planning.sequential_policy import MissionAction, SequentialRiskPolicy
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
-from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
+from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator, RiskEstimate
 
 
 class SequentialSupervisorTests(unittest.TestCase):
@@ -54,6 +58,38 @@ class SequentialSupervisorTests(unittest.TestCase):
         self.assertEqual(decision.evaluation.action, MissionAction.LAND_AT_ALTERNATE_SITE)
         self.assertEqual(decision.destination_name, "alternate")
         np.testing.assert_array_equal(decision.destination_xy_m, np.array([490.0, 0.0]))
+
+    def test_selected_alternate_matches_scored_destination(self):
+        def assessment(name, p, lower, required):
+            return DestinationAssessment(
+                name,
+                np.array([required, 0.0]),
+                RiskEstimate(p, lower, 1.0, 128, np.full(128, required)),
+            )
+
+        # A more probable but much more expensive site need not maximize utility.
+        assessments = [
+            assessment("home", 0.0, 0.0, 100.0),
+            assessment("expensive", 1.0, 0.97, 80.0),
+            assessment("near", 0.98, 0.94, 1.0),
+        ]
+        supervisor = self.make_supervisor(0.95)
+        with patch.object(supervisor.selector, "assess", return_value=assessments):
+            decision = supervisor.decide(
+                position=np.array([50.0, 0.0]),
+                destinations={item.name: item.position_xy_m for item in assessments},
+                estimated_soc=0.9,
+                battery=BatteryModel(capacity_wh=100.0),
+                wind=WindModel(),
+                energy=EnergyModel(),
+                rng=np.random.default_rng(1),
+                mission_progress=0.3,
+            )
+        self.assertEqual(decision.evaluation.action, MissionAction.LAND_AT_ALTERNATE_SITE)
+        self.assertEqual(decision.destination_name, "near")
+        self.assertEqual(decision.evaluation.destination_name, "near")
+        self.assertEqual(decision.evaluation.expected_energy_wh, 1.0)
+        np.testing.assert_array_equal(decision.destination_xy_m, np.array([1.0, 0.0]))
 
     def test_shared_seed_makes_decision_reproducible(self):
         kwargs = dict(

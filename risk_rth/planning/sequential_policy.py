@@ -1,6 +1,7 @@
 """Sequential multi-action mission-management policy."""
 
 from __future__ import annotations
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -33,6 +34,7 @@ class ActionEvaluation:
     safety_feasible: bool
     recovery_value: float = 0.0
     score: float = float("-inf")
+    destination_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -109,10 +111,22 @@ class SequentialRiskPolicy:
             candidate.probability_safe_completion,
             candidate.probability_safe_return,
         )
-        if any(probability < 0.0 or probability > 1.0 for probability in probabilities):
+        if any(not 0.0 <= probability <= 1.0 for probability in probabilities):
             raise ValueError("probabilities must lie in [0, 1]")
         if candidate.expected_energy_wh < 0 or candidate.residual_energy_variance_wh2 < 0:
             raise ValueError("energy and variance terms must be non-negative")
+
+        terms = (
+            candidate.mission_progress,
+            candidate.expected_energy_wh,
+            candidate.residual_energy_mean_wh,
+            candidate.residual_energy_variance_wh2,
+            candidate.wind_exposure,
+            candidate.time_cost_s,
+            candidate.recovery_value,
+        )
+        if not all(math.isfinite(term) for term in terms):
+            raise ValueError("action evaluation terms must be finite")
 
         uncertainty = candidate.residual_energy_variance_wh2**0.5
         failure_risk = 1.0 - min(probabilities)
