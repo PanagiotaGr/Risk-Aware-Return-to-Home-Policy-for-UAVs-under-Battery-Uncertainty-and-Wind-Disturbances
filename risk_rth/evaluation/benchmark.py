@@ -29,6 +29,9 @@ class TrialRecord:
     target_reached: bool | None = None
     terminal_destination: str | None = None
     reserve_preserved: bool | None = None
+    adaptive_soc_mae: float | None = None
+    last_estimated_health: float | None = None
+    last_estimated_soc_bias: float | None = None
 
     def as_csv_row(self) -> dict[str, Any]:
         row = asdict(self)
@@ -65,6 +68,13 @@ def make_trial_record(
 ) -> TrialRecord:
     """Convert a simulator result into the repository's long-form schema."""
 
+    adaptive = [row for row in result.history if "estimated_soc" in row]
+    mae = (
+        sum(abs(float(row["estimated_soc"]) - float(row["soc"])) for row in adaptive)
+        / len(adaptive)
+        if adaptive
+        else None
+    )
     return TrialRecord(
         scenario=scenario,
         seed=seed,
@@ -82,4 +92,7 @@ def make_trial_record(
         target_reached=result.target_reached,
         terminal_destination=result.terminal_destination,
         reserve_preserved=result.reserve_preserved,
+        adaptive_soc_mae=mae,
+        last_estimated_health=float(adaptive[-1]["estimated_health"]) if adaptive else None,
+        last_estimated_soc_bias=float(adaptive[-1]["estimated_soc_bias"]) if adaptive else None,
     )
