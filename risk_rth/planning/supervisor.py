@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -42,7 +43,13 @@ class RiskAwareMissionSupervisor:
         self,
         selector: RiskAwareDestinationSelector,
         policy: SequentialRiskPolicy,
+        continuation_buffer_wh: float | None = None,
     ) -> None:
+        if continuation_buffer_wh is not None and (
+            not math.isfinite(continuation_buffer_wh) or continuation_buffer_wh < 0
+        ):
+            raise ValueError("continuation buffer must be finite and nonnegative")
+        self.continuation_buffer_wh = continuation_buffer_wh
         self.selector = selector
         self.policy = policy
 
@@ -74,6 +81,8 @@ class RiskAwareMissionSupervisor:
             estimated_soc=estimated_soc,
             mission_progress=mission_progress,
             safe_return_threshold=self.policy.safe_return_threshold,
+            continuation_buffer_wh=self.continuation_buffer_wh,
+            minimum_reserve_wh=self.policy.minimum_reserve_wh,
         )
         selected = self.policy.select(candidates)
         destination = self._destination_for(selected, assessments)

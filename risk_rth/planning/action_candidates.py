@@ -41,6 +41,8 @@ def build_recovery_candidates(
     estimated_soc: float,
     mission_progress: float,
     safe_return_threshold: float,
+    continuation_buffer_wh: float | None = None,
+    minimum_reserve_wh: float = 0.0,
 ) -> list[ActionEvaluation]:
     """Map shared-sample destination estimates into executable actions.
 
@@ -59,6 +61,14 @@ def build_recovery_candidates(
     if home is None:
         raise ValueError("assessments must include home")
     normal_flight_safe = home.estimate.ci_low >= safe_return_threshold
+    normal_residual = available
+    if continuation_buffer_wh is not None:
+        # Reserve modeled return energy before permitting further flight.
+        normal_residual = available - home.mean_required_energy_wh
+        normal_flight_safe = normal_flight_safe and (
+            normal_residual >= minimum_reserve_wh + continuation_buffer_wh
+        )
+        normal_residual = max(0.0, normal_residual)
 
     candidates = [
         ActionEvaluation(
@@ -67,7 +77,7 @@ def build_recovery_candidates(
             expected_energy_wh=0.0,
             probability_safe_completion=home.estimate.p_safe,
             probability_safe_return=home.estimate.p_safe,
-            residual_energy_mean_wh=available,
+            residual_energy_mean_wh=normal_residual,
             residual_energy_variance_wh2=0.0,
             wind_exposure=0.0,
             time_cost_s=0.0,
@@ -86,7 +96,7 @@ def build_recovery_candidates(
             expected_energy_wh=0.0,
             probability_safe_completion=home.estimate.p_safe,
             probability_safe_return=home.estimate.p_safe,
-            residual_energy_mean_wh=available,
+            residual_energy_mean_wh=normal_residual,
             residual_energy_variance_wh2=0.0,
             wind_exposure=0.0,
             time_cost_s=1.0,
@@ -98,7 +108,7 @@ def build_recovery_candidates(
             expected_energy_wh=0.0,
             probability_safe_completion=home.estimate.p_safe,
             probability_safe_return=home.estimate.p_safe,
-            residual_energy_mean_wh=available,
+            residual_energy_mean_wh=normal_residual,
             residual_energy_variance_wh2=0.0,
             wind_exposure=0.0,
             time_cost_s=1.0,
