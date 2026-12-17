@@ -188,7 +188,10 @@ class DeterministicScenario(Node):
             self._arm()
         else:
             self.get_logger().info(
-                f"Waiting for PX4 preflight checks; GCS lost={self.status.gcs_connection_lost}"
+                f"Startup blocked: preflight={self.status.pre_flight_checks_pass} "
+                f"battery_fresh={fresh_receipt(self.battery_at, now, 3.0)} "
+                f"battery_age_s={now - self.battery_at if self.battery_at is not None else -1:.3f} "
+                f"armed={armed} GCS_lost={self.status.gcs_connection_lost}"
             )
 
     def _publish_offboard_heartbeat(self) -> None:

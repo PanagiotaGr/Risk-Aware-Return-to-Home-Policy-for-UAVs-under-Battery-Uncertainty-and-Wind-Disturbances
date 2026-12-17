@@ -94,7 +94,9 @@ class RiskAwareMissionSupervisor:
         }:
             return None
         name = selected.destination_name
-        if name is None or (selected.action == MissionAction.RETURN_HOME_DIRECT) != (name == "home"):
+        if name is None or (selected.action == MissionAction.RETURN_HOME_DIRECT) != (
+            name == "home"
+        ):
             raise ValueError("Recovery action has inconsistent destination")
         matches = [item for item in assessments if item.name == name]
         if len(matches) != 1:

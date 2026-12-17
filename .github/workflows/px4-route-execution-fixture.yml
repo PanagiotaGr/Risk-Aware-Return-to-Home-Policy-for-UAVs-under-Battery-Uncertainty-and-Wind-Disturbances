@@ -4,6 +4,9 @@ on:
     paths:
       - "src/uav_px4/**"
       - "risk_rth/planning/route_tracking.py"
+      - "risk_rth/planning/supervisor.py"
+      - "risk_rth/planning/action_candidates.py"
+      - "risk_rth/planning/sequential_policy.py"
       - "risk_rth/planning/voxel_reference.py"
       - "scripts/sitl/route_fixture.sh"
       - "scripts/sitl/prepare_dependencies.sh"
