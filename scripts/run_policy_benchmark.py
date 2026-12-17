@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import platform
 import subprocess
@@ -106,6 +107,9 @@ def run_config(
     sim_cfg = SimulatorConfig(**cfg.get("simulation", {}))
     battery_cfg = cfg.get("battery", {})
     wind_cfg = cfg.get("wind", {})
+    truth_cfg = cfg.get("wind_truth")
+    if truth_cfg is not None and truth_dir is None:
+        raise ValueError("wind_truth requires frozen wind mode")
     energy_cfg = cfg.get("energy", {})
     source_policy_cfg = cfg.get("policy", {})
     alternate_sites = {
@@ -118,12 +122,18 @@ def run_config(
         seed = seed0 + offset
         truth = None
         if truth_dir is not None:
-            truth = FrozenWind.generate(
-                WindModel(**wind_cfg),
-                sim_cfg.dt_s,
-                int(sim_cfg.max_time_s / sim_cfg.dt_s),
-                seed,
-            )
+            truth_parameters = dict(wind_cfg)
+            overrides = dict(truth_cfg or {})
+            correlation_time = overrides.pop("correlation_time_s", None)
+            truth_parameters.update(overrides)
+            model = WindModel(**truth_parameters)
+            steps = int(sim_cfg.max_time_s / sim_cfg.dt_s)
+            if correlation_time is None:
+                truth = FrozenWind.generate(model, sim_cfg.dt_s, steps, seed)
+            else:
+                truth = FrozenWind.correlated(
+                    model, sim_cfg.dt_s, steps, seed, float(correlation_time)
+                )
             truth.save(truth_dir)
         for policy_name in policies:
             # Recreate all mutable/stochastic components for every policy while
@@ -197,10 +207,18 @@ def main() -> None:
         writer.writerows(record.as_csv_row() for record in records)
 
     manifest = {
-        "schema_version": 2,
+        "schema_version": 3,
         "frozen_wind": args.frozen_wind,
         "dataset": str(dataset_path),
         "configs": [str(path) for path in config_paths],
+        "config_snapshots": [
+            {
+                "path": str(path),
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "parameters": load_yaml(path),
+            }
+            for path in config_paths
+        ],
         "policies": policies,
         "rows": len(records),
         "trials_override": args.trials,

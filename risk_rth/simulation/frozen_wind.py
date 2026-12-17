@@ -35,6 +35,30 @@ class FrozenWind:
             samples.append((float(sample[0]), float(sample[1])))
         return cls(dt_s, tuple(samples))
 
+    @classmethod
+    def correlated(
+        cls, wind: WindModel, dt_s: float, steps: int, seed: int, correlation_time_s: float
+    ) -> FrozenWind:
+        """Stationary Gaussian AR(1) residuals with exponential time correlation."""
+        if (
+            steps <= 0
+            or not np.isfinite(dt_s)
+            or dt_s <= 0
+            or not np.isfinite(correlation_time_s)
+            or correlation_time_s <= 0
+        ):
+            raise ValueError("positive finite time grid and correlation time required")
+        rng = np.random.default_rng(np.random.SeedSequence([seed, 9138]))
+        rho = np.exp(-dt_s / correlation_time_s)
+        innovation_std = wind.std_mps * np.sqrt(-np.expm1(-2 * dt_s / correlation_time_s))
+        residual = rng.normal(0.0, wind.std_mps, size=2)
+        samples = []
+        for step in range(steps):
+            sample = wind.deterministic(step * dt_s) + residual
+            samples.append((float(sample[0]), float(sample[1])))
+            residual = rho * residual + rng.normal(0.0, innovation_std, size=2)
+        return cls(dt_s, tuple(samples))
+
     def payload(self) -> bytes:
         return json.dumps(
             {"dt_s": self.dt_s, "wind_xy_mps": self.samples},

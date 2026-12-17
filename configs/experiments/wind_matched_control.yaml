@@ -1,0 +1,23 @@
+name: wind_matched_control
+seed: 71000
+trials: 20
+simulation:
+  require_round_trip: true
+  dt_s: 1.0
+  cruise_speed_mps: 8.0
+  max_time_s: 240.0
+  initial_soc: 0.85
+  target_xy_m: [450.0, 0.0]
+battery:
+  capacity_wh: 45.0
+  soc_noise_std: 0.04
+  reserve_soc: 0.08
+wind:
+  mean_xy_mps: [2.0, 0.0]
+  std_mps: 1.0
+  gust_amplitude_mps: 1.0
+policy:
+  tau: 0.95
+  mc_samples: 256
+alternate_sites:
+  field: [180.0, 60.0]
