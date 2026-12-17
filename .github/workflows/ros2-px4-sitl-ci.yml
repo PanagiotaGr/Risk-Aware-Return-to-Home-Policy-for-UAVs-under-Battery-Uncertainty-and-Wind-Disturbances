@@ -139,6 +139,12 @@ jobs:
             bash scripts/sitl/verify_scenario.sh high_risk
           fi
 
+      - name: Set up independent evidence-rendering Python
+        if: always()
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Render actual recorded flight evidence
         if: always()
         env:
@@ -148,7 +154,11 @@ jobs:
           for directory in results/sitl/high_risk/evidence.*; do
             if [[ -s "$directory/telemetry.jsonl" ]]; then
               found=1
-              python3 scripts/sitl/render_flight_evidence.py "$directory"
+              if [[ ! -x "$RUNNER_TEMP/rth-render/bin/python" ]]; then
+                python -m venv "$RUNNER_TEMP/rth-render"
+                "$RUNNER_TEMP/rth-render/bin/python" -m pip install "numpy==1.26.4" "matplotlib==3.9.4"
+              fi
+              "$RUNNER_TEMP/rth-render/bin/python" scripts/sitl/render_flight_evidence.py "$directory"
             fi
           done
           if [[ "$FLIGHT_OUTCOME" == "success" && "$found" == "0" ]]; then

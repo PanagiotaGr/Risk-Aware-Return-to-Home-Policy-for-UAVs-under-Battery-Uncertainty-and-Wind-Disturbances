@@ -88,20 +88,15 @@ class RiskAwareMissionSupervisor:
         selected: ActionEvaluation,
         assessments: list[DestinationAssessment],
     ) -> DestinationAssessment | None:
-        if selected.action == MissionAction.RETURN_HOME_DIRECT:
-            return next(item for item in assessments if item.name == "home")
-        if selected.action == MissionAction.LAND_AT_ALTERNATE_SITE:
-            alternates = [item for item in assessments if item.name != "home"]
-            if not alternates:
-                return None
-            feasible = [item for item in alternates if item.estimate.ci_low > 0.0]
-            pool = feasible or alternates
-            return max(
-                pool,
-                key=lambda item: (
-                    item.estimate.ci_low,
-                    item.estimate.p_safe,
-                    -item.mean_required_energy_wh,
-                ),
-            )
-        return None
+        if selected.action not in {
+            MissionAction.RETURN_HOME_DIRECT,
+            MissionAction.LAND_AT_ALTERNATE_SITE,
+        }:
+            return None
+        name = selected.destination_name
+        if name is None or (selected.action == MissionAction.RETURN_HOME_DIRECT) != (name == "home"):
+            raise ValueError("Recovery action has inconsistent destination")
+        matches = [item for item in assessments if item.name == name]
+        if len(matches) != 1:
+            raise ValueError("Recovery action must identify exactly one assessed destination")
+        return matches[0]
