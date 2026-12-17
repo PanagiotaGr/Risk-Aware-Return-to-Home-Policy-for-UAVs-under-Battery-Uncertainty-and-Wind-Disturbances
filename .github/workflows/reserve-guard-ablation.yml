@@ -20,7 +20,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -e .[dev]
       - run: pytest -q tests/test_reserve_guard_ablation.py tests/test_continuation_reserve.py
-      - run: python -m scripts.evaluate_reserve_guard
+      - run: python -m scripts.evaluate_reserve_guard --include-gate-only
       - uses: actions/upload-artifact@v4
         with:
           name: reserve-guard-ablation
