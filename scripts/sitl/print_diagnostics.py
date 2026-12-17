@@ -34,6 +34,7 @@ MARKERS = (
     "tracking",
     "timed out",
     "recovery",
+    "decision trace",
 )
 
 
@@ -48,7 +49,9 @@ def excerpts(path: Path, limit: int = 35) -> list[str]:
             tail.append(line)
             if any(marker in line.lower() for marker in MARKERS):
                 matches.append(line)
-    if path.suffix in {".json", ".txt"}:
+    if path.suffix == ".json":
+        return path.read_text(encoding="utf-8", errors="replace").splitlines()[:limit]
+    if path.suffix == ".txt":
         return list(tail)
     return list(matches or tail)
 

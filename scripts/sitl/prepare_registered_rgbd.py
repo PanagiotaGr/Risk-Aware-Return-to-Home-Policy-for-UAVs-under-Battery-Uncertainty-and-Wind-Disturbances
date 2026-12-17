@@ -48,6 +48,16 @@ def replace_camera(root: ET.Element) -> ET.Element:
     return root
 
 
+def feature_layout() -> list[tuple[float, float, float]]:
+    """Visual-only landmarks along the synthetic northbound inspection corridor."""
+    return (
+        [(x * 1.8, y * 1.8, 1.25) for x in range(-9, 10) for y in range(-10, 95)]
+        + [(x * 0.045, y * 0.045, 0.034) for x in range(-13, 14) for y in range(-13, 14)]
+        + [(x * 0.35, y * 0.35, 0.23) for x in range(-11, 12) for y in range(-11, 12)]
+        + [(x * 2.4, y * 2.4, 1.55) for x in range(-7, 8) for y in range(71, 211)]
+    )
+
+
 def add_ground_features(root: ET.Element) -> ET.Element:
     world = root.find("./world[@name='default']")
     if world is None:
@@ -72,12 +82,9 @@ def add_ground_features(root: ET.Element) -> ET.Element:
     link = ET.SubElement(model, "link", name="pattern")
     rng = random.Random(42)
     # Ground-only landmarks: no collision geometry or simulated flight barriers.
-    for index, (x, y, scale) in enumerate(
-        [(x * 1.8, y * 1.8, 1.25) for x in range(-9, 10) for y in range(-10, 95)]
-        + [(x * 0.045, y * 0.045, 0.034) for x in range(-13, 14) for y in range(-13, 14)]
-    ):
+    for index, (x, y, scale) in enumerate(feature_layout()):
         visual = ET.SubElement(link, "visual", name=f"feature_{index}")
-        z = 0.005 if scale > 1 else 0.031
+        z = 0.005 if scale > 1 else (0.034 if scale > 0.1 else 0.031)
         yaw = rng.uniform(-0.3, 0.3)
         ET.SubElement(visual, "pose").text = f"{x} {y} {z} 0 0 {yaw}"
         geometry = ET.SubElement(visual, "geometry")
@@ -129,6 +136,8 @@ def prepare(px4: Path, output: Path) -> None:
         "width": 640,
         "height": 480,
         "horizontal_fov_rad": 1.2,
+        "visual_feature_count": len(feature_layout()),
+        "visual_corridor_north_max_m": max(y for _, y, _ in feature_layout()),
         "presentation": "Synthetic inspection site, visual-only buildings and landscaping",
         "limitations": "Idealized downward-facing geometry; visual-only site, not obstacle tests.",
     }

@@ -132,6 +132,7 @@ class RiskAwarePlanner(Node):
         self.battery_received_at = None
         self.wind_received_at = None
         self.sitl_abort_latched = False
+        self.last_traced_action = None
 
         self.create_subscription(UavState, '/uav/state', self._state_callback, 10)
         self.create_subscription(
@@ -298,6 +299,26 @@ class RiskAwarePlanner(Node):
 
         evaluation = decision.evaluation
         action = evaluation.action
+        if action != self.last_traced_action:
+            self.last_traced_action = action
+            self.get_logger().info(
+                f'Decision trace: index={self.decision_index} action={action.value} '
+                f'soc={soc:.5f} distance_m={math.hypot(self.state.x - self.home[0], self.state.y - self.home[1]):.3f} '
+                f'wind_ne=({self.wind_state.north_mps:.3f},{self.wind_state.east_mps:.3f}) '
+                f'wind_source={self.wind_state.source}'
+            )
+            for assessment in decision.assessments:
+                self.get_logger().info(
+                    f'Decision trace: destination={assessment.name} '
+                    f'p={assessment.estimate.p_safe:.5f} ci_low={assessment.estimate.ci_low:.5f} '
+                    f'mean_required_wh={assessment.mean_required_energy_wh:.5f}'
+                )
+            for candidate in decision.candidates:
+                self.get_logger().info(
+                    f'Decision trace: candidate={candidate.action.value} '
+                    f'destination={candidate.destination_name} feasible={candidate.safety_feasible} '
+                    f'residual_wh={candidate.residual_energy_mean_wh:.5f} score={candidate.score:.5f}'
+                )
         reason = (
             f'core supervisor selected {action.value}; '
             f'P_safe_return={evaluation.probability_safe_return:.3f}'

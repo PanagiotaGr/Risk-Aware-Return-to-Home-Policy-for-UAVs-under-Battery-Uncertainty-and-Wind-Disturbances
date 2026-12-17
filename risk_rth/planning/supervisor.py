@@ -26,6 +26,8 @@ class SupervisorDecision:
     evaluation: ActionEvaluation
     destination_name: str | None = None
     destination_xy_m: np.ndarray | None = None
+    assessments: tuple[DestinationAssessment, ...] = ()
+    candidates: tuple[ActionEvaluation, ...] = ()
 
 
 class RiskAwareMissionSupervisor:
@@ -81,6 +83,8 @@ class RiskAwareMissionSupervisor:
             destination_xy_m=(
                 destination.position_xy_m.copy() if destination is not None else None
             ),
+            assessments=tuple(assessments),
+            candidates=tuple(self.policy.score(candidate) for candidate in candidates),
         )
 
     @staticmethod
