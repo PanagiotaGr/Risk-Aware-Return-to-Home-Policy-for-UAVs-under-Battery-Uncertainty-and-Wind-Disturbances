@@ -20,6 +20,7 @@ from risk_rth.planning.sequential_policy import (
     MissionAction,
     SequentialRiskPolicy,
 )
+from risk_rth.planning.transition_energy import transition_energy_wh
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class SupervisorDecision:
     destination_xy_m: np.ndarray | None = None
     assessments: tuple[DestinationAssessment, ...] = ()
     candidates: tuple[ActionEvaluation, ...] = ()
+    continuation_buffer_wh: float | None = None
 
 
 class RiskAwareMissionSupervisor:
@@ -44,11 +46,17 @@ class RiskAwareMissionSupervisor:
         selector: RiskAwareDestinationSelector,
         policy: SequentialRiskPolicy,
         continuation_buffer_wh: float | None = None,
+        transition_horizon_s: float = 0.0,
     ) -> None:
         if continuation_buffer_wh is not None and (
             not math.isfinite(continuation_buffer_wh) or continuation_buffer_wh < 0
         ):
             raise ValueError("continuation buffer must be finite and nonnegative")
+        if not math.isfinite(transition_horizon_s) or transition_horizon_s < 0:
+            raise ValueError("transition horizon must be finite and nonnegative")
+        if transition_horizon_s > 0 and continuation_buffer_wh is None:
+            raise ValueError("transition horizon requires continuation reserve guard")
+        self.transition_horizon_s = transition_horizon_s
         self.continuation_buffer_wh = continuation_buffer_wh
         self.selector = selector
         self.policy = policy
@@ -64,6 +72,7 @@ class RiskAwareMissionSupervisor:
         rng: np.random.Generator,
         mission_progress: float,
         time_s: float = 0.0,
+        velocity_xy_mps: np.ndarray | None = None,
     ) -> SupervisorDecision:
         assessments = self.selector.assess(
             position=position,
@@ -75,13 +84,26 @@ class RiskAwareMissionSupervisor:
             rng=rng,
             time_s=time_s,
         )
+        buffer_wh = self.continuation_buffer_wh
+        if self.transition_horizon_s > 0:
+            if velocity_xy_mps is None or buffer_wh is None:
+                raise ValueError("transition prediction requires measured velocity and guard")
+            buffer_wh += transition_energy_wh(
+                position,
+                destinations["home"],
+                velocity_xy_mps,
+                self.transition_horizon_s,
+                time_s,
+                wind,
+                energy,
+            )
         candidates = build_recovery_candidates(
             assessments=assessments,
             battery=battery,
             estimated_soc=estimated_soc,
             mission_progress=mission_progress,
             safe_return_threshold=self.policy.safe_return_threshold,
-            continuation_buffer_wh=self.continuation_buffer_wh,
+            continuation_buffer_wh=buffer_wh,
             minimum_reserve_wh=self.policy.minimum_reserve_wh,
         )
         selected = self.policy.select(candidates)
@@ -94,6 +116,7 @@ class RiskAwareMissionSupervisor:
             ),
             assessments=tuple(assessments),
             candidates=tuple(self.policy.score(candidate) for candidate in candidates),
+            continuation_buffer_wh=buffer_wh,
         )
 
     @staticmethod

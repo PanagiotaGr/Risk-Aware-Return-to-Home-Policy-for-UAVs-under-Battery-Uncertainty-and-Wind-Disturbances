@@ -56,6 +56,7 @@ class RiskAwarePlanner(Node):
         self.declare_parameter('minimum_reserve_wh', 5.0)
         self.declare_parameter('guard_continuation_reserve', False)
         self.declare_parameter('continuation_buffer_wh', 1.0)
+        self.declare_parameter('transition_horizon_s', 0.0)
         self.declare_parameter('mc_samples', 512)
 
         self.declare_parameter('home_x_m', 0.0)
@@ -105,7 +106,8 @@ class RiskAwarePlanner(Node):
             if self.get_parameter('guard_continuation_reserve').value else None
         )
         self.supervisor = RiskAwareMissionSupervisor(
-            selector=selector, policy=policy, continuation_buffer_wh=buffer_wh
+            selector=selector, policy=policy, continuation_buffer_wh=buffer_wh,
+            transition_horizon_s=float(self.get_parameter('transition_horizon_s').value),
         )
 
         self.energy = EnergyModel(
@@ -252,7 +254,10 @@ class RiskAwarePlanner(Node):
             self.wind_state is not None
             and fresh_receipt(self.wind_received_at, now, 3.0)
         )
-        if battery_ok and wind_ok and not self.sitl_abort_latched:
+        velocity_ok = self.supervisor.transition_horizon_s == 0 or (
+            math.isfinite(self.state.vx) and math.isfinite(self.state.vy)
+        )
+        if battery_ok and wind_ok and velocity_ok and not self.sitl_abort_latched:
             return True
         if self.state.armed and not self.sitl_abort_latched:
             self.sitl_abort_latched = True
@@ -293,6 +298,10 @@ class RiskAwarePlanner(Node):
             self.start_time_ns = now_ns
         time_s = max(0.0, (now_ns - self.start_time_ns) * 1e-9)
 
+        velocity = np.array([self.state.vx, self.state.vy], dtype=float)
+        if self.supervisor.transition_horizon_s > 0 and not np.all(np.isfinite(velocity)):
+            self.get_logger().error('Transition prediction unavailable: invalid ground velocity')
+            return
         decision = self.supervisor.decide(
             position=np.array([self.state.x, self.state.y], dtype=float),
             destinations=self.destinations,
@@ -303,6 +312,7 @@ class RiskAwarePlanner(Node):
             rng=self.rng,
             mission_progress=min(1.0, max(0.0, float(self.state.mission_progress))),
             time_s=time_s,
+            velocity_xy_mps=velocity,
         )
 
         evaluation = decision.evaluation
@@ -314,7 +324,8 @@ class RiskAwarePlanner(Node):
                 f'Decision trace: index={self.decision_index} action={action.value} '
                 f'soc={soc:.5f} distance_m={distance:.3f} '
                 f'wind_ne=({self.wind_state.north_mps:.3f},{self.wind_state.east_mps:.3f}) '
-                f'wind_source={self.wind_state.source}'
+                f'wind_source={self.wind_state.source} '
+                f'continuation_buffer_wh={decision.continuation_buffer_wh}'
             )
             for assessment in decision.assessments:
                 self.get_logger().info(
