@@ -18,12 +18,10 @@ def test_transition_energy_accounts_for_motion_and_delay():
     wind = WindModel(std_mps=0)
     outbound = np.array([10.0, 0.0])
     inbound = -outbound
-    assert transition_energy_wh(position, home, outbound, 3, 0, wind, energy) == (
-        pytest.approx(1.2 + 0.69)
-    )
-    assert transition_energy_wh(position, home, inbound, 3, 0, wind, energy) == (
-        pytest.approx(1.2)
-    )
+    outward_cost = transition_energy_wh(position, home, outbound, 3, 0, wind, energy)
+    inward_cost = transition_energy_wh(position, home, inbound, 3, 0, wind, energy)
+    assert outward_cost == pytest.approx(1.2 + 0.69)
+    assert inward_cost == pytest.approx(1.2)
     assert transition_energy_wh(position, home, outbound, 0, 0, wind, energy) == 0
 
 

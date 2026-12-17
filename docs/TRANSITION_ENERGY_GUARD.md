@@ -17,6 +17,7 @@ diagnostic assumption based on the observed 2 s transition and decision
 period, not a measured upper bound. Only the high-risk SITL config enables it.
 The 2D nominal forecast omits vertical motion, actuator limits, battery
 transients, wind realization uncertainty and actual handover dynamics.
-Invalid velocity prevents the planner from issuing a new modeled decision.
+Invalid velocity in SITL uses the existing telemetry abort latch when armed;
+elsewhere it prevents a new modeled decision.
 No change to the strict probe or PX4 emergency behavior. No claim of
 successful full RTL, SLAM, or real flight until independent evidence exists.

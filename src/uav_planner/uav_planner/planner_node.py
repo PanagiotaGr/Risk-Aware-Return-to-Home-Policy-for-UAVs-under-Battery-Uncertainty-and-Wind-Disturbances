@@ -254,7 +254,10 @@ class RiskAwarePlanner(Node):
             self.wind_state is not None
             and fresh_receipt(self.wind_received_at, now, 3.0)
         )
-        if battery_ok and wind_ok and not self.sitl_abort_latched:
+        velocity_ok = self.supervisor.transition_horizon_s == 0 or (
+            math.isfinite(self.state.vx) and math.isfinite(self.state.vy)
+        )
+        if battery_ok and wind_ok and velocity_ok and not self.sitl_abort_latched:
             return True
         if self.state.armed and not self.sitl_abort_latched:
             self.sitl_abort_latched = True
