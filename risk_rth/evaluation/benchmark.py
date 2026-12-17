@@ -24,6 +24,8 @@ class TrialRecord:
     predicted_safe_probability: float | None
     rth_trigger_time_s: float | None
     termination_reason: str | None = None
+    truth_sha256: str | None = None
+    truth_consumed_steps: int | None = None
 
     def as_csv_row(self) -> dict[str, Any]:
         row = asdict(self)
@@ -51,7 +53,13 @@ def last_pre_return_probability(result: SimulationResult) -> float | None:
     return estimates[-1] if estimates else None
 
 
-def make_trial_record(scenario: str, seed: int, result: SimulationResult) -> TrialRecord:
+def make_trial_record(
+    scenario: str,
+    seed: int,
+    result: SimulationResult,
+    truth_sha256: str | None = None,
+    truth_consumed_steps: int | None = None,
+) -> TrialRecord:
     """Convert a simulator result into the repository's long-form schema."""
 
     return TrialRecord(
@@ -66,4 +74,6 @@ def make_trial_record(scenario: str, seed: int, result: SimulationResult) -> Tri
         predicted_safe_probability=last_pre_return_probability(result),
         rth_trigger_time_s=result.rth_trigger_time_s,
         termination_reason=result.termination_reason,
+        truth_sha256=truth_sha256,
+        truth_consumed_steps=truth_consumed_steps,
     )
