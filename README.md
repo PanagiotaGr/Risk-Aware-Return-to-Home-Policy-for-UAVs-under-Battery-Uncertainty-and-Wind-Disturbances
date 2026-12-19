@@ -19,6 +19,30 @@
 
 ---
 
+## Project at a glance
+
+RiskAwareUAV-RTH is a research framework for **risk-aware UAV mission management under battery uncertainty and wind disturbances**. It combines probabilistic energy estimation, wind-aware return-to-home reasoning, Monte Carlo risk assessment, ROS 2 replay, and controlled PX4/Gazebo experiments.
+
+The decision layer is designed to evaluate whether a UAV should **continue, return, reroute, hold, or land**, based on predicted energy demand, uncertainty, wind conditions, and the estimated probability of a safe return.
+
+### Key results
+
+| Area | Result |
+|---|---|
+| Held-out energy evaluation | Energy MAE reduced from **5.056 Wh to 0.574 Wh** after training-only calibration (**88.65% reduction**) across **195 measured flight segments** and **164,276 selected telemetry samples**. |
+| Generalisation protocol | Chronological split with **148 training** and **47 held-out** flight segments. |
+| ROS 2 replay | **2,486 / 2,486** recorded telemetry samples reproduced in exact order with exact numerical contents. |
+| PX4 route execution | Controlled synthetic-map return experiment achieved **0.138 m** final horizontal error relative to the fixture home-cell centre. |
+| Wind-aware assessment | **72 simulated policy trials** using measured wind magnitudes and explicitly documented counterfactual conditions. |
+
+### Technologies
+
+Python · ROS 2 · PX4 · Gazebo · RViz2 · RTAB-Map · Monte Carlo simulation · Probabilistic modelling
+
+> **Evidence boundary:** Real-flight data are used for offline energy-model evaluation and telemetry replay. The PX4 result is a controlled synthetic-map simulation. The repository does not claim physical-aircraft efficacy, closed-loop real-world RTH safety, or certification.
+
+---
+
 ## Real measured UAV data — empirical evidence
 
 **Physical flight measurements and simulator output are different evidence.** The
