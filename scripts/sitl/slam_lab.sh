@@ -33,6 +33,12 @@ cleanup() {
     kill -TERM "$pid" 2>/dev/null || true
   done
   wait 2>/dev/null || true
+  for file in gazebo.log slam.log bag.log readiness.log probe.log motion.log; do
+    if [[ -f "$OUT/$file" ]]; then
+      echo "--- $file ---"
+      tail -n 120 "$OUT/$file" || true
+    fi
+  done
   rm -rf "$ROS_HOME"
 }
 trap cleanup EXIT
