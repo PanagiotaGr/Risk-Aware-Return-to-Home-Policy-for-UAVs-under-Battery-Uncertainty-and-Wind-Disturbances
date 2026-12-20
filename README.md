@@ -111,6 +111,42 @@ attitude. No original source CSV is committed.
 
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
+### Airborne risk-aware RTH visualization
+
+![Illustrative airborne risk-aware return-to-home simulation](assets/readme/airborne_rth_demo.gif)
+
+[Download the MP4 version](assets/readme/airborne_rth_demo.mp4)
+
+The animation above is a compact, code-generated 3-D presentation of the
+repository's risk-aware simulator: the UAV leaves `HOME`, the estimated
+safe-return probability crosses the threshold `τ`, and the vehicle follows the
+return path. The altitude layer and scene are illustrative presentation
+geometry; this GIF is **not** a recorded flight, Gazebo output, or new flight
+evidence. Rebuild it with:
+
+```bash
+PYTHONPATH=. python scripts/make_airborne_demo_gif.py
+```
+
+### ROS 2-native closed-loop simulation
+
+For a practical ROS 2 simulation, launch the same topic contract used by the PX4
+adapter. The simulated vehicle publishes `/uav/state`, `/uav/battery`,
+`/uav/wind`, `/uav/sim/odometry` and `/uav/sim/trail`; the risk planner
+publishes `/uav/mission_supervisor/decision`; and the simulator executes the
+resulting mission, RTH, divert or landing state transition.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch uav_bringup rth_simulation.launch.py rviz:=true
+```
+
+This is simulation-only, but it uses real ROS 2 nodes, parameters, timers,
+topics, messages, QoS defaults and RViz2 visualization. It is not a physical
+flight or a substitute for PX4/Gazebo validation.
+
 <!-- ROS2_MEDIA_START -->
 **PX4 flight + SLAM video:** pending a successful simulated aircraft mission. The [recorded unsuccessful run](evidence/sitl_diagnostics/flight_49336926364.json) delivered RGB-D data but did not depart. The verified moving-camera laboratory is supporting simulation evidence, not real-world flight footage.
 <!-- ROS2_MEDIA_END -->
