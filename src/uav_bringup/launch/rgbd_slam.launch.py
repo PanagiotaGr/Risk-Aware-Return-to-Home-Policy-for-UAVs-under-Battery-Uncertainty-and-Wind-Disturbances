@@ -67,7 +67,12 @@ def setup(context):
         "approx_sync_max_interval": 0.03,
         "qos_image": 2,
         "qos_camera_info": 2,
-        "Reg/Force3DoF": "false",\n        "Vis/FeatureType": 6,\n        "Vis/MinInliers": 5,\n        "Odom/Strategy": 0,\n        "Odom/MinInliers": 5,\n        "Odom/GuessMotion": True,
+        "Reg/Force3DoF": "false",
+        "Vis/FeatureType": 6,
+        "Vis/MinInliers": 5,
+        "Odom/Strategy": 0,
+        "Odom/MinInliers": 5,
+        "Odom/GuessMotion": True,
     }
     remaps = [
         ("rgb/image", "/uav/slam/rgb/image"),
