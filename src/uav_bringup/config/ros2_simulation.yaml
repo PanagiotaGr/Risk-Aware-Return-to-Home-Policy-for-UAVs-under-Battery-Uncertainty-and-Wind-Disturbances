@@ -1,0 +1,53 @@
+# ROS 2-native, simulation-only closed-loop scenario.
+# The topics and decision contract match the PX4 adapter; no hardware is used.
+uav_sim:
+  ros__parameters:
+    rate_hz: 20.0
+    target_x_m: 1000.0
+    target_y_m: 200.0
+    altitude_m: 24.0
+    cruise_speed_mps: 8.0
+    rth_speed_mps: 9.0
+    initial_soc: 1.0
+    battery_capacity_wh: 25.0
+    battery_health: 1.0
+    reserve_soc: 0.08
+    base_wh_per_m: 0.012
+    wind_north_mps: -2.0
+    wind_east_mps: 0.5
+    wind_std_mps: 0.8
+    gust_amplitude_mps: 0.8
+    gust_period_s: 20.0
+    landing_radius_m: 3.0
+    auto_rth_at_target: false
+    seed: 7
+    frame_id: rth_sim_map
+
+uav_planner:
+  ros__parameters:
+    decision_period_s: 0.5
+    seed: 7
+    safe_return_threshold: 0.80
+    minimum_reserve_wh: 0.5
+    mc_samples: 256
+    home_x_m: 0.0
+    home_y_m: 0.0
+    alternate_sites: ""
+    battery.capacity_wh: 25.0
+    battery.soc_noise_std_fallback: 0.04
+    battery.health: 1.0
+    battery.reserve_soc: 0.08
+    wind.std_mps_fallback: 0.8
+    wind.gust_amplitude_mps: 0.8
+    wind.gust_period_s: 20.0
+    energy.base_wh_per_m: 0.012
+    energy.airspeed_mps: 8.0
+    energy.headwind_gain: 0.08
+    energy.crosswind_gain: 0.03
+    energy.safety_factor: 1.15
+
+uav_navigation_view:
+  ros__parameters:
+    frame_id: rth_sim_map
+    accepted_sources: [ros2_sim]
+    max_path_points: 3000

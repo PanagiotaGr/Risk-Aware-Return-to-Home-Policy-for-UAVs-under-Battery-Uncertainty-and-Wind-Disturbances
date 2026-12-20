@@ -29,10 +29,14 @@ class NavigationView(Node):
     def __init__(self):
         super().__init__('uav_navigation_view')
         self.declare_parameter('max_path_points', 3000)
+        self.declare_parameter('frame_id', FRAME)
+        self.declare_parameter('accepted_sources', ['px4_sitl', 'ros2_sim'])
         limit = int(self.get_parameter('max_path_points').value)
         if limit < 1:
             raise ValueError('max_path_points must be positive')
         self.path = deque(maxlen=limit)
+        self.frame_id = str(self.get_parameter('frame_id').value)
+        self.accepted_sources = set(self.get_parameter('accepted_sources').value)
         self.path_pub = self.create_publisher(Path, '/uav/navigation/trail', 10)
         self.home_pub = self.create_publisher(Marker, '/uav/navigation/home', 10)
         self.goal_pub = self.create_publisher(Marker, '/uav/navigation/destination', 10)
@@ -45,13 +49,13 @@ class NavigationView(Node):
         self.create_timer(0.5, self._publish)
 
     def _state(self, msg):
-        if msg.source != 'px4_sitl' or not all(
+        if msg.source not in self.accepted_sources or not all(
             math.isfinite(v) for v in (msg.x, msg.y, msg.z)
         ):
             return
         pose = PoseStamped()
         pose.header.stamp = msg.header.stamp
-        pose.header.frame_id = FRAME
+        pose.header.frame_id = self.frame_id
         pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = to_enu(
             msg.x, msg.y, msg.z
         )
@@ -65,7 +69,7 @@ class NavigationView(Node):
 
     def _marker(self, marker_id, north, east, label, color):
         marker = Marker()
-        marker.header.frame_id = FRAME
+        marker.header.frame_id = self.frame_id
         marker.header.stamp = self.get_clock().now().to_msg()
         marker.ns = label
         marker.id = marker_id

@@ -16,7 +16,7 @@ TOPIC = "/uav/rgbd_registered"
 WORLD_NAME = "registered_rgbd_lab"
 
 SENSOR_XML = """<sensor name="registered_rgbd" type="rgbd_camera">
-  <pose>0.08 -0.03 0.01878 0 0.9 0</pose>
+  <pose>0.08 -0.03 0.01878 0 1.57079632679 0</pose>
   <always_on>true</always_on>
   <update_rate>15</update_rate>
   <topic>/uav/rgbd_registered</topic>

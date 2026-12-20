@@ -68,6 +68,11 @@ def setup(context):
         "qos_image": 2,
         "qos_camera_info": 2,
         "Reg/Force3DoF": "false",
+        "Vis/FeatureType": 6,
+        "Vis/MinInliers": 5,
+        "Odom/Strategy": 0,
+        "Odom/MinInliers": 5,
+        "Odom/GuessMotion": True,
     }
     remaps = [
         ("rgb/image", "/uav/slam/rgb/image"),

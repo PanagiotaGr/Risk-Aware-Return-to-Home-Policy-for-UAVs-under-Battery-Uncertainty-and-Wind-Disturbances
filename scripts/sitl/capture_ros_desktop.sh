@@ -77,6 +77,10 @@ done
 status=0
 wait "$experiment_pid" || status=$?
 experiment_pid=
+if [[ "$status" != 0 && -f "$OUT/experiment.log" ]]; then
+  echo "--- experiment.log ---"
+  cat "$OUT/experiment.log" || true
+fi
 if ! kill -0 "$recorder_pid" 2>/dev/null; then early=1; fi
 kill -INT "$recorder_pid" 2>/dev/null || true
 wait "$recorder_pid" || true

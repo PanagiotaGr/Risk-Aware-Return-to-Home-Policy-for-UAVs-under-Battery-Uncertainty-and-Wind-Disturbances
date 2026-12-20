@@ -35,7 +35,7 @@
     <light name="sun" type="directional"><pose>0 0 10 0 0 0</pose><direction>-0.5 0.1 -0.9</direction><diffuse>0.8 0.8 0.8 1</diffuse></light>
     <model name="floor"><static>true</static><link name="link"><collision name="collision"><geometry><box><size>40 40 0.1</size></box></geometry></collision><visual name="visual"><geometry><box><size>40 40 0.1</size></box></geometry><material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.55 0.58 0.62 1</diffuse></material></visual></link></model>
     <model name="rgbd_rig">
-      <static>true</static><pose>0 0 1.2 0 0 0</pose>
+      <static>false</static><pose>0 0 1.2 0 0 0</pose>
       <link name="camera_link">
         <visual name="camera_housing"><pose>-0.10 0 0 0 0 0</pose><geometry><box><size>0.16 0.24 0.13</size></box></geometry><material><ambient>0.08 0.5 0.85 1</ambient><diffuse>0.08 0.5 0.85 1</diffuse></material></visual>
         <sensor name="rgbd" type="rgbd_camera">
