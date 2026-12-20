@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 
-'''ROS 2-native UAV flight dynamics used by the local simulation launch.
-
-The node follows the same topic contract as the PX4 adapter. It is a controlled
-simulator, not a physical-aircraft model.
-'''
+"""ROS 2-native UAV flight dynamics for the local simulation launch."""
 
 from __future__ import annotations
 
@@ -36,7 +32,7 @@ RECOVERY_ACTIONS = {
 
 
 class UAVSimNode(Node):
-    '''Publish flight-like ROS 2 telemetry and execute supervisor decisions.'''
+    """Publish flight-like ROS 2 telemetry and execute supervisor decisions."""
 
     def __init__(self) -> None:
         super().__init__('uav_sim')
@@ -320,8 +316,7 @@ class UAVSimNode(Node):
 
 
 def main(args=None) -> None:
-    '''Run the ROS 2 simulator node.'''
-
+    """Run the ROS 2 simulator node."""
     rclpy.init(args=args)
     node = UAVSimNode()
     try:
