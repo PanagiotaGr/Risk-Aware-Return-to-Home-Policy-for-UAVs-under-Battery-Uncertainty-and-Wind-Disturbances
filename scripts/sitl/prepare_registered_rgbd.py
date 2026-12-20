@@ -151,8 +151,16 @@ def main():
     parser.add_argument("--px4-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        raise RuntimeError("Only modify the disposable GitHub SITL checkout")
+    # The patch intentionally modifies only a disposable PX4 checkout. CI is
+    # the default execution path, while local users may opt in explicitly.
+    local_opt_in = os.environ.get("ALLOW_DISPOSABLE_PX4_MODIFICATION") == "true"
+    if os.environ.get("GITHUB_ACTIONS") != "true" and not local_opt_in:
+        raise RuntimeError(
+            "Pass ALLOW_DISPOSABLE_PX4_MODIFICATION=true for an explicit local "
+            "run against a disposable PX4 checkout"
+        )
+    if args.px4_dir.resolve() == Path.cwd().resolve():
+        raise RuntimeError("Refusing to modify the repository checkout as PX4_DIR")
     prepare(args.px4_dir, args.output)
 
 

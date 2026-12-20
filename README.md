@@ -147,6 +147,25 @@ This is simulation-only, but it uses real ROS 2 nodes, parameters, timers,
 topics, messages, QoS defaults and RViz2 visualization. It is not a physical
 flight or a substitute for PX4/Gazebo validation.
 
+### Native PX4 + Gazebo + SLAM run
+
+The actual 3-D flight path is separate from the fast ROS 2-only simulator above.
+The repository also contains a native integration path where PX4 SITL controls
+the Gazebo `gz_x500_depth` vehicle, ROS 2 adapts PX4 telemetry, RTAB-Map
+estimates camera motion and builds the cloud, RViz2 displays the result, and the
+supervisor/executor handles the recovery decision. Run it locally with:
+
+```bash
+INSTALL_SYSTEM_DEPS=1 scripts/sitl/prepare_dependencies.sh
+scripts/sitl/build_ros2.sh
+scripts/sitl/run_local_flight_slam.sh
+```
+
+The wrapper verifies the real camera topics, uses a disposable patched PX4
+checkout for registered RGB-D, records the ROS 2/PX4 topics and runs the strict
+flight and SLAM probes. Its output is evidence from the actual runtime; it does
+not create a synthetic flight video when the native run fails.
+
 <!-- ROS2_MEDIA_START -->
 **PX4 flight + SLAM video:** pending a successful simulated aircraft mission. The [recorded unsuccessful run](evidence/sitl_diagnostics/flight_49336926364.json) delivered RGB-D data but did not depart. The verified moving-camera laboratory is supporting simulation evidence, not real-world flight footage.
 <!-- ROS2_MEDIA_END -->

@@ -17,6 +17,21 @@ The existing uav_bringup CMake install rule includes the new launch file.
 
 ## Run camera-equipped SITL
 
+For a complete local PX4/Gazebo/ROS 2/SLAM run, use the repository wrapper:
+
+    INSTALL_SYSTEM_DEPS=1 scripts/sitl/prepare_dependencies.sh
+    scripts/sitl/build_ros2.sh
+    scripts/sitl/run_local_flight_slam.sh
+
+The wrapper uses the pinned `gz_x500_depth` target, prepares a disposable
+registered RGB-D camera, starts the native PX4/Gazebo flight verifier, launches
+RTAB-Map through ROS 2, records the topics and requires both the flight and
+perception probes to pass. It never substitutes the illustrative GIF for a
+runtime result.
+
+For a manual run with already prepared dependencies, the lower-level commands
+below remain available.
+
 Terminal 1, use a dedicated simulator host/domain and no physical vehicles:
 
     export ROS_DOMAIN_ID=42
