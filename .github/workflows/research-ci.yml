@@ -170,6 +170,18 @@ jobs:
           verify(expected, actual)
           print("Margin sensitivity reproduced:", sum(r["n"] for r in actual["results"]), "runs")
           PY
+      - name: Adaptive risk ablation pilot
+        if: matrix.python-version == '3.12'
+        run: |
+          mkdir -p results/adaptive-risk
+          python -m scripts.evaluate_adaptive_risk | tee results/adaptive-risk/summary.txt
+      - name: Upload adaptive risk pilot
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-risk-pilot
+          path: results/adaptive-risk/summary.txt
+          if-no-files-found: error
       - name: Matched direct-return calibration experiment
         if: matrix.python-version == '3.12'
         run: python -m scripts.evaluate_matched_return
