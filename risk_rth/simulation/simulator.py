@@ -44,6 +44,7 @@ class MissionSimulator2D:
         seed: int = 7,
         frozen_wind: FrozenWind | None = None,
         battery_truth: BatteryTruth | None = None,
+        truth_energy: EnergyModel | None = None,
     ) -> None:
         self.config = config
         self.battery = battery
@@ -51,6 +52,7 @@ class MissionSimulator2D:
         self.physical_battery = battery_truth.physical_model(battery) if battery_truth else battery
         self.wind = wind
         self.energy = energy
+        self.truth_energy = truth_energy if truth_energy is not None else energy
         self.rng = np.random.default_rng(seed)
         self.frozen_wind = frozen_wind
         self.consumed_wind_steps: list[int] = []
@@ -120,7 +122,7 @@ class MissionSimulator2D:
             step_distance = min(self.config.cruise_speed_mps * self.config.dt_s, distance_to_goal)
             velocity = direction * (step_distance / self.config.dt_s)
             wind_xy = self._truth_wind(step)
-            energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
+            energy_used = self.truth_energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
                 return SimulationResult(
@@ -271,7 +273,7 @@ class MissionSimulator2D:
             )
             velocity = direction * (step_distance / self.config.dt_s)
             wind_xy = self._truth_wind(step)
-            energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
+            energy_used = self.truth_energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.battery.drain_soc(soc, energy_used)
             if soc <= 0.0:
                 return SimulationResult(
@@ -509,7 +511,7 @@ class MissionSimulator2D:
                 velocity = direction * (step_distance / self.config.dt_s)
 
             wind_xy = self._truth_wind(step)
-            energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
+            energy_used = self.truth_energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.physical_battery.drain_soc(soc, energy_used)
             cumulative_wh += energy_used
             if adaptive_supervisor is not None:
