@@ -500,3 +500,20 @@ Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Released under 
 **RiskAwareUAV-RTH studies when returning home is safe—and when home is no longer the safest option.**
 
 </div>
+
+## Joint adaptive risk estimation — synthetic telemetry
+
+A paired synthetic experiment compares five estimators across 1,000 scenarios per telemetry condition, using 1,024 Monte Carlo samples per forecast. The same reserve-sufficiency events are used in both conditions (event frequency 0.631).
+
+| Estimator | Ideal Brier | Noisy Brier |
+|---|---:|---:|
+| Baseline | 0.28232 | 0.27682 |
+| Battery | 0.24136 | 0.23325 |
+| Energy | 0.24243 | 0.23817 |
+| Wind | 0.16895 | 0.17092 |
+| Joint | 0.02264 | 0.07578 |
+
+Joint adaptation reduces Brier loss by 92.0% and 72.6%, respectively, relative to the baseline. This is a synthetic fixed-route energy-reserve forecast experiment, not evidence of closed-loop flight safety. The telemetry noise parameters are assumed rather than hardware-calibrated. Observer point estimates do not represent a calibrated joint posterior.
+
+Reproduce: `python -m scripts.evaluate_adaptive_statistics`.
+Evidence: [successful CI run](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/52278267732), [statistics artifact](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/52278267732/artifacts/18043550474).
