@@ -22,7 +22,7 @@ VARIANTS = {
 }
 
 
-def experiment(repeats=20, seed=41000, samples=256, detailed=False):
+def experiment(repeats=20, seed=41000, samples=256, detailed=False, noise=False):
     if repeats <= 0:
         raise ValueError("repeats must be positive")
     battery = BatteryModel(capacity_wh=30, soc_noise_std=0.03)
@@ -33,6 +33,7 @@ def experiment(repeats=20, seed=41000, samples=256, detailed=False):
     trials = []
     for i in range(repeats):
         rng = np.random.default_rng(seed + i)
+        sensor_rng = np.random.default_rng(np.random.SeedSequence([seed, i, 1]))
         health = rng.uniform(0.6, 1.0)
         scale = rng.uniform(1.0, 1.5)
         bias = rng.uniform(0.0, 5.0)
@@ -51,6 +52,7 @@ def experiment(repeats=20, seed=41000, samples=256, detailed=False):
         for adapter in adapters.values():
             adapter.battery = AdaptiveBatteryObserver(battery, anchor)
         cumulative = 0.0
+        meter = 0.0
         ground = np.array([8.0, 0.0])
         for t in range(20):
             actual_wind = truth_wind.sample(1, rng, t)[0]
@@ -59,10 +61,18 @@ def experiment(repeats=20, seed=41000, samples=256, detailed=False):
             measured = truth_energy.step_energy_wh(ground, actual_wind, 1.0)
             cumulative += measured
             soc = max(0.0, anchor - cumulative / (30 * health))
+            observed_soc = soc
+            if noise:
+                observed_soc = float(np.clip(soc + sensor_rng.normal(0, 0.02), 0, 1))
+            if noise:
+                air = air + sensor_rng.normal(0, 0.5, size=2)
+                measured *= max(0.01, 1 + sensor_rng.normal(0, 0.05))
+                predicted = energy.step_energy_wh(ground, ground - air, 1.0)
+            meter += measured
             for name, (b, e, w) in VARIANTS.items():
                 adapter = adapters[name]
                 if b:
-                    adapter.battery.update(soc, cumulative)
+                    adapter.battery.update(observed_soc, meter)
                 if e:
                     adapter.energy.update(predicted, measured)
                 if w:
@@ -76,7 +86,9 @@ def experiment(repeats=20, seed=41000, samples=256, detailed=False):
         event = realized <= max(0.0, soc - battery.reserve_soc) * 30 * health
         row = {"seed": seed + i, "event": int(event), "probabilities": {}}
         for name, adapter in adapters.items():
-            result = adapter.estimate(position, home, soc, np.random.default_rng(seed + i), 20.0)
+            result = adapter.estimate(
+                position, home, observed_soc, np.random.default_rng(seed + i), 20.0
+            )
             losses[name].append((result.p_safe - float(event)) ** 2)
             row["probabilities"][name] = result.p_safe
         trials.append(row)
