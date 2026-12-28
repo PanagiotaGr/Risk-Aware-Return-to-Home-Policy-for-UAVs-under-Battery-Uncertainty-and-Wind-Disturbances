@@ -1,0 +1,82 @@
+"""Controlled pre-decision adaptation experiment; not a closed-loop flight test."""
+
+from dataclasses import replace
+
+import numpy as np
+
+from risk_rth.estimation.adaptive_battery import AdaptiveBatteryObserver
+from risk_rth.estimation.adaptive_energy import AdaptiveEnergyObserver
+from risk_rth.estimation.adaptive_risk import AdaptiveRiskEstimator
+from risk_rth.estimation.adaptive_wind import AdaptiveWindObserver
+from risk_rth.models.battery import BatteryModel
+from risk_rth.models.energy import EnergyModel
+from risk_rth.models.wind import WindModel
+from risk_rth.uncertainty.step_energy import StepEnergyRiskEstimator
+
+VARIANTS = {
+    "baseline": (False, False, False),
+    "battery": (True, False, False),
+    "energy": (False, True, False),
+    "wind": (False, False, True),
+    "joint": (True, True, True),
+}
+
+
+def experiment(repeats=20, seed=41000):
+    if repeats <= 0:
+        raise ValueError("repeats must be positive")
+    battery = BatteryModel(capacity_wh=30, soc_noise_std=0.03)
+    energy = EnergyModel()
+    wind = WindModel(std_mps=0.5)
+    estimator = StepEnergyRiskEstimator(n_samples=256)
+    losses = {name: [] for name in VARIANTS}
+    for i in range(repeats):
+        rng = np.random.default_rng(seed + i)
+        health = rng.uniform(0.6, 1.0)
+        scale = rng.uniform(1.0, 1.5)
+        bias = rng.uniform(0.0, 5.0)
+        truth_energy = replace(energy, base_wh_per_m=energy.base_wh_per_m * scale)
+        truth_wind = replace(wind, mean_xy_mps=(bias, 0.0))
+        adapters = {
+            name: AdaptiveRiskEstimator(
+                AdaptiveBatteryObserver(battery, 0.8),
+                AdaptiveWindObserver(wind),
+                AdaptiveEnergyObserver(energy),
+                estimator,
+            )
+            for name in VARIANTS
+        }
+        cumulative = 0.0
+        ground = np.array([8.0, 0.0])
+        for t in range(20):
+            actual_wind = truth_wind.sample(1, rng, t)[0]
+            air = ground - actual_wind
+            predicted = energy.step_energy_wh(ground, actual_wind, 1.0)
+            measured = truth_energy.step_energy_wh(ground, actual_wind, 1.0)
+            cumulative += measured
+            soc = max(0.0, 0.8 - cumulative / (30 * health))
+            for name, (b, e, w) in VARIANTS.items():
+                adapter = adapters[name]
+                if b:
+                    adapter.battery.update(soc, cumulative)
+                if e:
+                    adapter.energy.update(predicted, measured)
+                if w:
+                    adapter.wind.update(tuple(ground), tuple(air), float(t))
+        position = np.array([160.0, 0.0])
+        home = np.zeros(2)
+        realized = sum(
+            truth_energy.step_energy_wh(
+                -ground, truth_wind.sample(1, rng, 20 + t)[0], 1.0
+            )
+            for t in range(20)
+        )
+        event = realized <= max(0.0, soc - battery.reserve_soc) * 30 * health
+        for name, adapter in adapters.items():
+            result = adapter.estimate(position, home, soc, np.random.default_rng(seed + i), 20.0)
+            losses[name].append((result.p_safe - float(event)) ** 2)
+    return {name: float(np.mean(values)) for name, values in losses.items()}
+
+
+if __name__ == "__main__":
+    print(experiment())
