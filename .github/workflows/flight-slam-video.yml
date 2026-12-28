@@ -130,6 +130,7 @@ jobs:
           rosdep install --from-paths src .deps/px4_msgs --ignore-src -r -y --rosdistro jazzy
           bash scripts/sitl/build_ros2.sh
       - name: Verify native RTL and concurrent SLAM without desktop capture
+        id: headless
         env:
           FLIGHT_SLAM_OUTPUT: ${{ github.workspace }}/results/flight-slam-headless
           SITL_GUI: "0"
@@ -140,7 +141,7 @@ jobs:
         if: always()
         run: python3 scripts/sitl/print_diagnostics.py results/flight-slam-headless
       - name: Capture actual flight and concurrent SLAM
-        if: github.event_name == 'workflow_dispatch'
+        if: always() && !cancelled() && steps.headless.outcome == 'success'
         env:
           CAPTURE_WIDTH: "1920"
           CAPTURE_HEIGHT: "1080"
