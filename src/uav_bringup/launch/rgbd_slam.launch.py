@@ -80,7 +80,16 @@ def setup(context):
         Node(
             package="rtabmap_odom", executable="rgbd_odometry",
             namespace="uav/slam", name="rgbd_odometry",
-            parameters=[common, {"odom_frame_id": "slam_odom", "publish_tf": True}],
+            parameters=[common, {
+                "odom_frame_id": "slam_odom",
+                "publish_tf": True,
+                # The synthetic inspection corridor is better conditioned frame-to-frame
+                # than with the default frame-to-map registration at CI resolution.
+                "Odom/Strategy": 1,
+                "Vis/MinInliers": 5,
+                "Vis/MaxFeatures": 400,
+                "Odom/GuessMotion": True,
+            }],
             remappings=remaps, output="screen",
         ),
         Node(
