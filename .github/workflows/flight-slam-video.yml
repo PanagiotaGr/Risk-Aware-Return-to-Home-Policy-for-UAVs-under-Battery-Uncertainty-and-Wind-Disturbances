@@ -138,6 +138,7 @@ jobs:
           SLAM_GUI: "0"
           SLAM_RVIZ: "false"
           SITL_SCENARIO: flight_slam
+          # Re-run bounded flight-SLAM validation with the latest scenario config.
           SITL_EXPECTED_ACTION: RETURN_HOME_DIRECT
           SITL_EXPECTED_PX4_MODE: AUTO_RTL
         run: bash scripts/sitl/flight_slam_capture.sh
