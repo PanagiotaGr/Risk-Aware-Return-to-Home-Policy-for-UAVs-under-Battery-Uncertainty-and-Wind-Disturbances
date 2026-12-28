@@ -28,6 +28,16 @@ jobs:
         run: black --check --diff risk_rth tests scripts
       - name: Tests
         run: pytest -q
+      - name: Paired adaptive closed-loop pilot
+        if: matrix.python-version == '3.12'
+        run: python -m scripts.evaluate_adaptive_closed_loop
+      - name: Upload adaptive closed-loop pilot
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-closed-loop-pilot
+          path: results/adaptive-closed-loop/report.json
+          if-no-files-found: error
       - name: Reproduce measured-wind evidence from pinned source
         if: matrix.python-version == '3.12' && hashFiles('scripts/replay_measured_wind.py') != ''
         run: |
