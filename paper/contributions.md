@@ -9,6 +9,8 @@
 5. Deterministic and probabilistic policy baselines under a common interface.
 6. YAML-driven reproducibility, tests, and generated visualization scripts.
 
+7. A matched direct-return calibration experiment with independent forecast and synthetic truth models, eight controlled mismatch scenarios, and paired Brier-loss analysis. See [results and limitations](../docs/DIRECT_RETURN_MISMATCH_RESULTS.md).
+
 ## Prototype contributions
 
 - Demo GIF/MP4 generation from simulator traces.
