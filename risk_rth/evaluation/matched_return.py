@@ -23,8 +23,15 @@ def evaluate_case(
     energy: EnergyModel,
     seed: int,
     samples: int = 256,
+    *,
+    truth_battery: BatteryModel | None = None,
+    truth_wind: WindModel | None = None,
+    truth_energy: EnergyModel | None = None,
 ) -> dict:
-    """Compare legacy and step-energy forecasts with one independent realized event."""
+    """Compare forecasts against independent truth, optionally under model mismatch."""
+    truth_battery = battery if truth_battery is None else truth_battery
+    truth_wind = wind if truth_wind is None else truth_wind
+    truth_energy = energy if truth_energy is None else truth_energy
     velocities = case.velocities()
     steps = len(velocities)
     estimator = MonteCarloRiskEstimator(n_samples=samples)
@@ -51,13 +58,16 @@ def evaluate_case(
 
     # Realization is drawn independently of both forecasts; future truth is not
     # passed to either estimator. All steps are evaluated to the exact destination.
-    realized_wind = truth_rng.normal(means, wind.std_mps)
+    truth_means = np.asarray(
+        [truth_wind.deterministic(case.decision_time_s + i * case.dt_s) for i in range(steps)]
+    ).reshape(steps, 2)
+    realized_wind = truth_rng.normal(truth_means, truth_wind.std_mps)
     realized_available = float(
-        battery.sample_available_energy_wh(case.estimated_soc, 1, truth_rng)[0]
+        truth_battery.sample_available_energy_wh(case.estimated_soc, 1, truth_rng)[0]
     )
     actual = float(
         sum(
-            energy.step_energy_wh(v, w, case.dt_s)
+            truth_energy.step_energy_wh(v, w, case.dt_s)
             for v, w in zip(velocities, realized_wind, strict=True)
         )
     )
