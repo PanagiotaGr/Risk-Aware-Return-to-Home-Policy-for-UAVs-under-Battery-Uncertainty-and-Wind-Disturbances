@@ -26,9 +26,7 @@ from risk_rth.uncertainty.step_energy import StepEnergyRiskEstimator
 def experiment(repeats=3, samples=512, seed=42000):
     if repeats < 1:
         raise ValueError("repeats must be positive")
-    config = SimulatorConfig(
-        target_xy_m=(600.0, 0.0), initial_soc=0.8, require_round_trip=True
-    )
+    config = SimulatorConfig(target_xy_m=(600.0, 0.0), initial_soc=0.8, require_round_trip=True)
     battery, wind, energy = BatteryModel(), WindModel(), EnergyModel()
     rows = []
     cells = product((0.6, 0.8, 1.0), (0.0, 2.0, 5.0), (1.0, 1.2, 1.5), (0.01, 0.05, 0.1))
