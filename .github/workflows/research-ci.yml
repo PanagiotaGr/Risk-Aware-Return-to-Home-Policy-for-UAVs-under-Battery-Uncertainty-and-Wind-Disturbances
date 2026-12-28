@@ -180,6 +180,16 @@ jobs:
           name: matched-return-calibration
           path: results/matched_return/report.json
           if-no-files-found: error
+      - name: Direct-return model mismatch experiment
+        if: matrix.python-version == '3.12'
+        run: python -m scripts.evaluate_model_mismatch
+      - name: Upload direct-return mismatch evidence
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: direct-return-model-mismatch
+          path: results/mismatch/report.json
+          if-no-files-found: error
       - name: Paired step-energy supervisor benchmark
         if: matrix.python-version == '3.12'
         run: |
