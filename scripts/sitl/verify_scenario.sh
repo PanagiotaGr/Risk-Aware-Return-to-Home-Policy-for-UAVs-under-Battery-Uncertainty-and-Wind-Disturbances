@@ -3,6 +3,8 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SCENARIO="${1:-high_risk}"
+EXPECTED_ACTION="${SITL_EXPECTED_ACTION:-RETURN_HOME_DIRECT}"
+EXPECTED_PX4_MODE="${SITL_EXPECTED_PX4_MODE:-AUTO_RTL}"
 DEPS_DIR="${DEPS_DIR:-$ROOT_DIR/.deps}"
 PX4_DIR="${PX4_DIR:-$DEPS_DIR/PX4-Autopilot}"
 AGENT_DIR="${AGENT_DIR:-$DEPS_DIR/Micro-XRCE-DDS-Agent}"
@@ -91,8 +93,8 @@ fi
 READY_FILE="$EVIDENCE_DIR/probe.ready"
 ros2 run uav_px4 sitl_probe --ros-args \
   -p timeout_s:="$TIMEOUT_S" \
-  -p expected_action:="RETURN_HOME_DIRECT" \
-  -p expected_px4_mode:="AUTO_RTL" \
+  -p expected_action:="$EXPECTED_ACTION" \
+  -p expected_px4_mode:="$EXPECTED_PX4_MODE" \
   -p require_home_disarm:="$REQUIRE_HOME_DISARM" \
   -p ready_file:="$READY_FILE" >"$RESULT_DIR/probe.log" 2>&1 &
 probe_pid=$!
