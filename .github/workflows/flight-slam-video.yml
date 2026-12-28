@@ -21,6 +21,7 @@ on:
       - "src/uav_planner/uav_planner/planner_node.py"
       - "risk_rth/planning/telemetry_freshness.py"
       - "src/uav_bringup/config/high_risk.yaml"
+      - "src/uav_bringup/config/flight_slam.yaml"
       - "src/uav_px4/uav_px4/risk_route_sitl.py"
       - "risk_rth/planning/belief_envelope.py"
       - "src/uav_px4/uav_px4/route_sitl_fixture.py"
@@ -136,6 +137,9 @@ jobs:
           SITL_GUI: "0"
           SLAM_GUI: "0"
           SLAM_RVIZ: "false"
+          SITL_SCENARIO: flight_slam
+          SITL_EXPECTED_ACTION: RETURN_HOME_DIRECT
+          SITL_EXPECTED_PX4_MODE: AUTO_RTL
         run: bash scripts/sitl/flight_slam_capture.sh
       - name: Surface headless flight and perception diagnostics
         if: always()
