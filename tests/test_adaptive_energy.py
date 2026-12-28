@@ -13,9 +13,7 @@ def test_constant_scale_convergence():
     for i in range(30):
         assert observer.update(1.0, 1.3)
         assert observer.scale == pytest.approx(1.3 - 0.3 * 0.8 ** (i + 1))
-    assert observer.energy.base_wh_per_m == pytest.approx(
-        nominal.base_wh_per_m * observer.scale
-    )
+    assert observer.energy.base_wh_per_m == pytest.approx(nominal.base_wh_per_m * observer.scale)
     assert observer.nominal == nominal
     assert observer.n_updates == 30
 
