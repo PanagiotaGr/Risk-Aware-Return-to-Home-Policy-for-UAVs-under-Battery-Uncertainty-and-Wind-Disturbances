@@ -47,6 +47,9 @@ def experiment(repeats=20, seed=41000, samples=256, detailed=False):
             )
             for name in VARIANTS
         }
+        anchor = rng.uniform(0.25, 0.85)
+        for adapter in adapters.values():
+            adapter.battery = AdaptiveBatteryObserver(battery, anchor)
         cumulative = 0.0
         ground = np.array([8.0, 0.0])
         for t in range(20):
@@ -55,7 +58,7 @@ def experiment(repeats=20, seed=41000, samples=256, detailed=False):
             predicted = energy.step_energy_wh(ground, actual_wind, 1.0)
             measured = truth_energy.step_energy_wh(ground, actual_wind, 1.0)
             cumulative += measured
-            soc = max(0.0, 0.8 - cumulative / (30 * health))
+            soc = max(0.0, anchor - cumulative / (30 * health))
             for name, (b, e, w) in VARIANTS.items():
                 adapter = adapters[name]
                 if b:
