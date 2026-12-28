@@ -22,14 +22,15 @@ VARIANTS = {
 }
 
 
-def experiment(repeats=20, seed=41000):
+def experiment(repeats=20, seed=41000, samples=256, detailed=False):
     if repeats <= 0:
         raise ValueError("repeats must be positive")
     battery = BatteryModel(capacity_wh=30, soc_noise_std=0.03)
     energy = EnergyModel()
     wind = WindModel(std_mps=0.5)
-    estimator = StepEnergyRiskEstimator(n_samples=256)
+    estimator = StepEnergyRiskEstimator(n_samples=samples)
     losses = {name: [] for name in VARIANTS}
+    trials = []
     for i in range(repeats):
         rng = np.random.default_rng(seed + i)
         health = rng.uniform(0.6, 1.0)
@@ -70,10 +71,16 @@ def experiment(repeats=20, seed=41000):
             for t in range(20)
         )
         event = realized <= max(0.0, soc - battery.reserve_soc) * 30 * health
+        row = {"seed": seed + i, "event": int(event), "probabilities": {}}
         for name, adapter in adapters.items():
             result = adapter.estimate(position, home, soc, np.random.default_rng(seed + i), 20.0)
             losses[name].append((result.p_safe - float(event)) ** 2)
-    return {name: float(np.mean(values)) for name, values in losses.items()}
+            row["probabilities"][name] = result.p_safe
+        trials.append(row)
+    scores = {name: float(np.mean(values)) for name, values in losses.items()}
+    if detailed:
+        return {"brier": scores, "trials": trials}
+    return scores
 
 
 if __name__ == "__main__":
