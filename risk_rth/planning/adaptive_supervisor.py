@@ -19,6 +19,10 @@ class AdaptiveMissionSupervisor:
     adaptive: AdaptiveRiskEstimator
     supervisor: RiskAwareMissionSupervisor
 
+    def __post_init__(self) -> None:
+        if self.supervisor.selector.estimator != self.adaptive.estimator:
+            raise ValueError("Supervisor and adaptive estimator must use the same risk model")
+
     def decide(
         self,
         position: np.ndarray,
