@@ -24,9 +24,7 @@ class AdaptiveEnergyObserver:
         min_scale: float = 0.5,
         max_scale: float = 3.0,
     ) -> None:
-        if not all(
-            math.isfinite(v) for v in (alpha, min_energy_wh, min_scale, max_scale)
-        ):
+        if not all(math.isfinite(v) for v in (alpha, min_energy_wh, min_scale, max_scale)):
             raise ValueError("observer parameters must be finite")
         if not 0 < alpha <= 1 or min_energy_wh <= 0:
             raise ValueError("invalid smoothing or energy threshold")
@@ -42,9 +40,7 @@ class AdaptiveEnergyObserver:
 
     @property
     def energy(self) -> EnergyModel:
-        return replace(
-            self.nominal, base_wh_per_m=self.nominal.base_wh_per_m * self.scale
-        )
+        return replace(self.nominal, base_wh_per_m=self.nominal.base_wh_per_m * self.scale)
 
     def update(self, predicted_wh: float, measured_wh: float) -> bool:
         """Return whether a completed interval was accepted for adaptation."""
