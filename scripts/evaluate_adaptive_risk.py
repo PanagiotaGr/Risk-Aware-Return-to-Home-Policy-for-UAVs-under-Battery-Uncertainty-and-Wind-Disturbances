@@ -66,9 +66,7 @@ def experiment(repeats=20, seed=41000):
         position = np.array([160.0, 0.0])
         home = np.zeros(2)
         realized = sum(
-            truth_energy.step_energy_wh(
-                -ground, truth_wind.sample(1, rng, 20 + t)[0], 1.0
-            )
+            truth_energy.step_energy_wh(-ground, truth_wind.sample(1, rng, 20 + t)[0], 1.0)
             for t in range(20)
         )
         event = realized <= max(0.0, soc - battery.reserve_soc) * 30 * health
