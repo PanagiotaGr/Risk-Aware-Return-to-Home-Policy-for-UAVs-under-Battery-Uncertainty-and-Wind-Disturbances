@@ -11,6 +11,7 @@ from risk_rth.models.battery import BatteryModel
 from risk_rth.models.energy import EnergyModel
 from risk_rth.models.state import SimulationResult
 from risk_rth.models.wind import WindModel
+from risk_rth.planning.adaptive_supervisor import AdaptiveMissionSupervisor
 from risk_rth.planning.destination_selection import RiskAwareDestinationSelector
 from risk_rth.planning.policies import RTHPolicy
 from risk_rth.planning.sequential_policy import MissionAction
@@ -328,6 +329,7 @@ class MissionSimulator2D:
         decision_interval_steps: int = 1,
         reduced_speed_fraction: float = 0.5,
         battery_observer: AdaptiveBatteryObserver | None = None,
+        adaptive_supervisor: AdaptiveMissionSupervisor | None = None,
     ) -> SimulationResult:
         """Execute sequential supervisor actions in the vehicle integration loop.
 
@@ -336,6 +338,10 @@ class MissionSimulator2D:
         and can be reconsidered later. EMERGENCY_LAND is represented as a
         controlled terminal recovery, distinct from unsafe battery depletion.
         """
+        if adaptive_supervisor is not None:
+            if battery_observer is not None or adaptive_supervisor.supervisor is not supervisor:
+                raise ValueError("Adaptive supervisor requires its own observers and shared policy")
+            battery_observer = adaptive_supervisor.adaptive.battery
         if decision_interval_steps <= 0:
             raise ValueError("decision_interval_steps must be positive")
         if not 0.0 < reduced_speed_fraction < 1.0:
@@ -412,17 +418,22 @@ class MissionSimulator2D:
 
             if committed_goal is None and step % decision_interval_steps == 0:
                 observation = self.battery_truth.observe(soc) if self.battery_truth else soc
-                decision = supervisor.decide(
-                    position=position,
-                    destinations=destinations,
-                    estimated_soc=battery_observer.soc if battery_observer else observation,
-                    battery=battery_observer.battery if battery_observer else self.battery,
-                    wind=self.wind,
-                    energy=self.energy,
-                    rng=self.rng,
-                    mission_progress=mission_progress,
-                    time_s=time_s,
-                )
+                if adaptive_supervisor is not None:
+                    decision = adaptive_supervisor.decide(
+                        position, destinations, observation, self.rng, mission_progress, time_s
+                    )
+                else:
+                    decision = supervisor.decide(
+                        position=position,
+                        destinations=destinations,
+                        estimated_soc=battery_observer.soc if battery_observer else observation,
+                        battery=battery_observer.battery if battery_observer else self.battery,
+                        wind=self.wind,
+                        energy=self.energy,
+                        rng=self.rng,
+                        mission_progress=mission_progress,
+                        time_s=time_s,
+                    )
                 current_action = decision.evaluation.action
                 last_p_safe = decision.evaluation.probability_safe_return
                 last_score = decision.evaluation.score
@@ -501,6 +512,14 @@ class MissionSimulator2D:
             energy_used = self.energy.step_energy_wh(velocity, wind_xy, self.config.dt_s)
             soc = self.physical_battery.drain_soc(soc, energy_used)
             cumulative_wh += energy_used
+            if adaptive_supervisor is not None:
+                adaptive = adaptive_supervisor.adaptive
+                # Ideal simulated telemetry from the completed integration interval.
+                adaptive.wind.update(tuple(velocity), tuple(velocity - wind_xy), time_s)
+                predicted = adaptive.energy.nominal.step_energy_wh(
+                    velocity, wind_xy, self.config.dt_s
+                )
+                adaptive.energy.update(predicted, energy_used)
             if battery_observer is not None and energy_used > 0:
                 observation = self.battery_truth.observe(soc) if self.battery_truth else soc
                 battery_observer.update(observation, cumulative_wh)
@@ -540,6 +559,12 @@ class MissionSimulator2D:
                     "recovering": float(committed_goal is not None),
                 }
             )
+            if adaptive_supervisor is not None:
+                history[-1].update(
+                    estimated_energy_scale=adaptive_supervisor.adaptive.energy.scale,
+                    estimated_wind_bias_x=float(adaptive_supervisor.adaptive.wind.bias[0]),
+                    estimated_wind_bias_y=float(adaptive_supervisor.adaptive.wind.bias[1]),
+                )
             if battery_observer is not None:
                 history[-1].update(
                     estimated_soc=battery_observer.soc,
