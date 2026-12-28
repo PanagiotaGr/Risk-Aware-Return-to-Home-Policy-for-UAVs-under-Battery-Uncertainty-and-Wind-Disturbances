@@ -8,8 +8,8 @@ import numpy as np
 from scripts.evaluate_adaptive_risk import experiment
 
 
-def report(repeats=1000, samples=1024, seed=41000, bootstrap=10000):
-    data = experiment(repeats, seed, samples, detailed=True)
+def report(repeats=1000, samples=1024, seed=41000, bootstrap=10000, noise=False):
+    data = experiment(repeats, seed, samples, detailed=True, noise=noise)
     y = np.array([row["event"] for row in data["trials"]])
     rng = np.random.default_rng(seed + 1000000)
     indices = rng.integers(0, repeats, size=(bootstrap, repeats))
@@ -37,7 +37,8 @@ def report(repeats=1000, samples=1024, seed=41000, bootstrap=10000):
             "bins": bins,
         }
     return {
-        "scope": "synthetic ideal telemetry; pointwise paired bootstrap",
+        "scope": "synthetic telemetry; pointwise paired bootstrap",
+        "noise": noise,
         "seed": seed,
         "repeats": repeats,
         "samples": samples,
@@ -49,8 +50,11 @@ def report(repeats=1000, samples=1024, seed=41000, bootstrap=10000):
 
 
 if __name__ == "__main__":
-    result = report()
+    ideal = report()
+    noisy = report(noise=True)
+    assert [r["event"] for r in ideal["trials"]] == [r["event"] for r in noisy["trials"]]
+    result = {"ideal": ideal, "noisy": noisy}
     path = Path("results/adaptive-risk/statistics.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=2, allow_nan=False))
-    print(json.dumps(result["metrics"], indent=2))
+    print(json.dumps({name: value["metrics"] for name, value in result.items()}, indent=2))
