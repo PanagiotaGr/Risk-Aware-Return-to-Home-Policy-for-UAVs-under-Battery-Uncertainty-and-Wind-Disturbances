@@ -387,6 +387,25 @@ python scripts/make_demo_gif.py
 
 A result is not evidence unless its exact configuration, seed, command, software environment, Git revision, and output path are preserved.
 
+## Direct-return model mismatch — synthetic evidence
+
+The [direct-return mismatch experiment](scripts/evaluate_model_mismatch.py) compares legacy and step-energy Monte Carlo forecasts against the same realized energy-reserve event across eight stress scenarios (720 paired cases per scenario; 5,760 evaluations). Forecast models remain fixed while synthetic truth capacity, headwind or energy cost changes.
+
+| Scenario | Legacy Brier | Step-energy Brier |
+|---|---:|---:|
+| Nominal | 0.2213 | 0.0424 |
+| Combined mismatch | 0.5069 | 0.2700 |
+
+Lower Brier scores are better. The step-energy estimator had lower Brier loss in all eight scenarios, but its absolute calibration deteriorated under combined mismatch. The truth generator is structurally closer to the step-energy estimator; these results do not establish real-flight safety or superiority.
+
+See [statistical results and limitations](docs/DIRECT_RETURN_MISMATCH_RESULTS.md) and [CI evidence](https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under-Battery-Uncertainty-and-Wind-Disturbances/actions/runs/52274641981).
+
+Reproduce with:
+
+```bash
+python -m scripts.evaluate_model_mismatch --repeats 20 --samples 256 --seed 41000
+```
+
 ## Evaluation
 
 A rigorous policy comparison should use identical scenarios and random seeds, multiple independent repetitions, explicit failed-run reporting, calibration analysis, subsystem ablations, and failure-case inspection.
