@@ -158,7 +158,7 @@ class FlightRecorder(Node):
         self.finished = True
         state = self.last_state
         summary = {
-            'simulator': 'gazebo',
+            'simulator': state.source if state else 'gazebo',
             'scenario': str(self.get_parameter('scenario').value),
             'policy': str(self.get_parameter('policy').value),
             'seed': int(self.get_parameter('seed').value),

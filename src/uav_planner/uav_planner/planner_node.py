@@ -36,6 +36,7 @@ RECOVERY_ACTIONS = {
 SIMULATOR_BATTERY_SOURCES = {
     'px4_sitl': 'px4_battery_status',
     'gazebo': 'gazebo_battery_estimate',
+    'px4_gazebo': 'gazebo_battery_estimate',
 }
 
 OUTBOUND_MODES = ('MISSION', 'HOLD')
@@ -257,7 +258,7 @@ class RiskAwarePlanner(Node):
         )
         if battery_ok and wind_ok and not self.sitl_abort_latched:
             return True
-        if self.state.source == 'gazebo':
+        if self.state.source in ('gazebo', 'px4_gazebo'):
             # Stay silent: the mission manager returns home if decisions stop.
             self.get_logger().warning(
                 'Skipping decision: simulator inputs are stale.', throttle_duration_sec=2.0

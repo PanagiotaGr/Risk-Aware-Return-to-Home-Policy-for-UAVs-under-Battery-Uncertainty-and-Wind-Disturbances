@@ -1,0 +1,455 @@
+{
+  "autopilot": "PX4 v1.17.0",
+  "flights": [
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "alternate_site",
+      "policy": "risk_aware",
+      "seed": 7,
+      "outcome": "ALTERNATE_LANDED",
+      "safe_landing": true,
+      "mission_completed": false,
+      "mission_progress": 0.7761,
+      "recovery": {
+        "reason": "LAND_AT_ALTERNATE_SITE:field",
+        "time_s": 60.556,
+        "distance_to_home_m": 319.53,
+        "true_soc": 0.7559,
+        "p_safe_return": 1.0
+      },
+      "final_true_soc": 0.4658,
+      "energy_used_wh": 8.5385,
+      "max_distance_m": 345.43,
+      "max_descent_mps": 1.52,
+      "final_distance_to_home_m": 231.938,
+      "duration_s": 109.57,
+      "phases": [
+        {
+          "time_s": 8.8,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 12.216,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 25.912,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 60.556,
+          "phase": "DIVERT"
+        },
+        {
+          "time_s": 97.216,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 118.372,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "fixed_battery",
+      "seed": 1,
+      "outcome": "HOME_LANDED",
+      "safe_landing": true,
+      "mission_completed": true,
+      "mission_progress": 1.0,
+      "recovery": {
+        "reason": "mission_complete",
+        "time_s": 73.052,
+        "distance_to_home_m": 442.12,
+        "true_soc": 0.687,
+        "p_safe_return": null
+      },
+      "final_true_soc": 0.0136,
+      "energy_used_wh": 15.7786,
+      "max_distance_m": 445.74,
+      "max_descent_mps": 1.5,
+      "final_distance_to_home_m": 0.756,
+      "duration_s": 195.64,
+      "phases": [
+        {
+          "time_s": 7.772,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 11.512,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 25.232,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 73.052,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 182.196,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 203.416,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "fixed_battery",
+      "seed": 2,
+      "outcome": "BATTERY_DEPLETED",
+      "safe_landing": false,
+      "mission_completed": true,
+      "mission_progress": 1.0,
+      "recovery": {
+        "reason": "mission_complete",
+        "time_s": 73.8,
+        "distance_to_home_m": 442.13,
+        "true_soc": 0.6867,
+        "p_safe_return": null
+      },
+      "final_true_soc": 0.0,
+      "energy_used_wh": 15.997,
+      "max_distance_m": 445.77,
+      "max_descent_mps": 10.74,
+      "final_distance_to_home_m": 0.28,
+      "duration_s": 199.96,
+      "phases": [
+        {
+          "time_s": 8.784,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 12.28,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 25.96,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 73.8,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 193.944,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 203.828,
+          "phase": "POWER_LOST"
+        },
+        {
+          "time_s": 208.74,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "fixed_battery",
+      "seed": 3,
+      "outcome": "BATTERY_DEPLETED",
+      "safe_landing": false,
+      "mission_completed": true,
+      "mission_progress": 1.0,
+      "recovery": {
+        "reason": "mission_complete",
+        "time_s": 72.528,
+        "distance_to_home_m": 442.07,
+        "true_soc": 0.6871,
+        "p_safe_return": null
+      },
+      "final_true_soc": 0.0,
+      "energy_used_wh": 15.9989,
+      "max_distance_m": 445.88,
+      "max_descent_mps": 14.45,
+      "final_distance_to_home_m": 0.482,
+      "duration_s": 199.6,
+      "phases": [
+        {
+          "time_s": 7.928,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 11.024,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 24.688,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 72.528,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 197.212,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 202.608,
+          "phase": "POWER_LOST"
+        },
+        {
+          "time_s": 207.528,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "nominal",
+      "policy": "risk_aware",
+      "seed": 7,
+      "outcome": "HOME_LANDED",
+      "safe_landing": true,
+      "mission_completed": true,
+      "mission_progress": 1.0,
+      "recovery": {
+        "reason": "mission_complete",
+        "time_s": 69.576,
+        "distance_to_home_m": 44.02,
+        "true_soc": 0.7038,
+        "p_safe_return": 1.0
+      },
+      "final_true_soc": 0.5609,
+      "energy_used_wh": 7.0261,
+      "max_distance_m": 163.07,
+      "max_descent_mps": 1.52,
+      "final_distance_to_home_m": 1.462,
+      "duration_s": 91.36,
+      "phases": [
+        {
+          "time_s": 8.236,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 11.732,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 25.432,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 69.576,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 78.136,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 99.592,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "risk_aware",
+      "seed": 1,
+      "outcome": "HOME_LANDED",
+      "safe_landing": true,
+      "mission_completed": false,
+      "mission_progress": 0.787,
+      "recovery": {
+        "reason": "RETURN_HOME_DIRECT",
+        "time_s": 60.008,
+        "distance_to_home_m": 324.24,
+        "true_soc": 0.7536,
+        "p_safe_return": 0.96875
+      },
+      "final_true_soc": 0.1843,
+      "energy_used_wh": 13.0505,
+      "max_distance_m": 350.2,
+      "max_descent_mps": 1.51,
+      "final_distance_to_home_m": 1.208,
+      "duration_s": 162.74,
+      "phases": [
+        {
+          "time_s": 7.928,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 11.208,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 24.908,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 60.008,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 149.352,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 170.668,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "risk_aware",
+      "seed": 2,
+      "outcome": "HOME_LANDED",
+      "safe_landing": true,
+      "mission_completed": false,
+      "mission_progress": 0.75,
+      "recovery": {
+        "reason": "RETURN_HOME_DIRECT",
+        "time_s": 59.076,
+        "distance_to_home_m": 308.18,
+        "true_soc": 0.7625,
+        "p_safe_return": 0.95117
+      },
+      "final_true_soc": 0.1785,
+      "energy_used_wh": 13.1427,
+      "max_distance_m": 333.73,
+      "max_descent_mps": 1.47,
+      "final_distance_to_home_m": 0.675,
+      "duration_s": 163.6,
+      "phases": [
+        {
+          "time_s": 8.836,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 11.936,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 25.62,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 59.076,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 150.08,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 172.44,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "risk_aware",
+      "seed": 3,
+      "outcome": "HOME_LANDED",
+      "safe_landing": true,
+      "mission_completed": false,
+      "mission_progress": 0.7707,
+      "recovery": {
+        "reason": "RETURN_HOME_DIRECT",
+        "time_s": 60.064,
+        "distance_to_home_m": 317.39,
+        "true_soc": 0.7575,
+        "p_safe_return": 0.96094
+      },
+      "final_true_soc": 0.1518,
+      "energy_used_wh": 13.5703,
+      "max_distance_m": 342.96,
+      "max_descent_mps": 1.52,
+      "final_distance_to_home_m": 0.688,
+      "duration_s": 168.68,
+      "phases": [
+        {
+          "time_s": 8.884,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 11.984,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 25.668,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 60.064,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 156.264,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 177.564,
+          "phase": "FINISHED"
+        }
+      ]
+    },
+    {
+      "simulator": "px4_gazebo",
+      "scenario": "headwind_return",
+      "policy": "risk_aware",
+      "seed": 7,
+      "outcome": "HOME_LANDED",
+      "safe_landing": true,
+      "mission_completed": false,
+      "mission_progress": 0.7731,
+      "recovery": {
+        "reason": "RETURN_HOME_DIRECT",
+        "time_s": 55.004,
+        "distance_to_home_m": 318.28,
+        "true_soc": 0.7576,
+        "p_safe_return": 0.95898
+      },
+      "final_true_soc": 0.1491,
+      "energy_used_wh": 13.6156,
+      "max_distance_m": 344.05,
+      "max_descent_mps": 1.51,
+      "final_distance_to_home_m": 0.807,
+      "duration_s": 170.38,
+      "phases": [
+        {
+          "time_s": 2.724,
+          "phase": "IDLE"
+        },
+        {
+          "time_s": 6.824,
+          "phase": "TAKEOFF"
+        },
+        {
+          "time_s": 20.524,
+          "phase": "MISSION"
+        },
+        {
+          "time_s": 55.004,
+          "phase": "RETURN_HOME"
+        },
+        {
+          "time_s": 151.708,
+          "phase": "LANDING"
+        },
+        {
+          "time_s": 173.1,
+          "phase": "FINISHED"
+        }
+      ],
+      "note": "flight shown in the video"
+    }
+  ]
+}

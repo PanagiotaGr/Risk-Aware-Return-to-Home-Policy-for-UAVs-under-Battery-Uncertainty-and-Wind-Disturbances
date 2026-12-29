@@ -16,9 +16,11 @@ setup(
     maintainer_email="panagiotagrosdouli@gmail.com",
     description="PX4 SITL adapters for the risk-aware RTH research stack",
     license="MIT",
-    tests_require=["pytest"],
+    extras_require={"test": ["pytest"]},
     entry_points={
         "console_scripts": [
+            "offboard_mission = uav_px4.offboard_mission:main",
+            "ground_station = uav_px4.ground_station:main",
             "telemetry_adapter = uav_px4.telemetry_adapter:main",
             "mission_executor = uav_px4.mission_executor:main",
             "deterministic_scenario = uav_px4.deterministic_scenario:main",
