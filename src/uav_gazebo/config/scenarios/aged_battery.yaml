@@ -1,0 +1,8 @@
+# The pack holds 25 % less energy than the planner believes (model mismatch).
+plant:
+  health: 0.75
+mission_manager:
+  waypoints_ne_m: [600.0, 0.0]
+wind_field:
+  mean_north_mps: 3.0
+  mean_east_mps: 0.0

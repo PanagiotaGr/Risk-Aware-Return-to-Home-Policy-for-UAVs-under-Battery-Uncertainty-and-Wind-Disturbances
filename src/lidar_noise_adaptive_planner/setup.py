@@ -1,12 +1,13 @@
-from setuptools import setup
 from glob import glob
 import os
+
+from setuptools import setup
 
 package_name = 'lidar_noise_adaptive_planner'
 
 setup(
     name=package_name,
-    version='0.0.0',
+    version='0.1.0',
     packages=[package_name],
     data_files=[
         ('share/ament_index/resource_index/packages',
@@ -17,11 +18,11 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='panagiotagrosd',
+    maintainer='Panagiota Grosdouli',
     maintainer_email='panagiotagrosdouli@gmail.com',
-    description='Adaptive LiDAR-based local planner parameter tuning',
-    license='TODO: License declaration',
-    tests_require=['pytest'],
+    description='Adapts the vehicle speed to measured lidar range noise',
+    license='MIT',
+    extras_require={'test': ['pytest']},
     entry_points={
         'console_scripts': [
             'noise_adaptive_node = lidar_noise_adaptive_planner.noise_adaptive_node:main',

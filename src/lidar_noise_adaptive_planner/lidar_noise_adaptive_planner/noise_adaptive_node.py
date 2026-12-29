@@ -1,162 +1,137 @@
+"""Estimate lidar range noise and slow the vehicle down when it grows."""
+
+from __future__ import annotations
+
 import math
-import statistics
-from typing import Optional
 
-import rclpy
-from rclpy.node import Node
-
-from sensor_msgs.msg import LaserScan
-
+import numpy as np
+from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
 from rcl_interfaces.srv import SetParameters
-from rcl_interfaces.msg import Parameter, ParameterValue
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
+from std_msgs.msg import Float64
+
+
+def range_noise_std(ranges, max_range=30.0, window=12, minimum_windows=4):
+    """
+    Return the range noise standard deviation (m), or None without enough beams.
+
+    The third difference of neighbouring beams cancels smooth surfaces; for
+    independent noise it has variance 1 + 9 + 9 + 1 = 20. Curved or cluttered
+    surfaces still leave a residue, but they can only add to the noise. So the
+    scan is split into windows and a low percentile of their medians is used.
+    Distant returns are skipped: they are mostly ground seen at a grazing angle.
+    """
+    values = np.asarray(ranges, dtype=float)
+    values = np.where(np.isfinite(values) & (values < max_range), values, np.nan)
+    if values.size < 4:
+        return None
+    difference = values[3:] - 3.0 * values[2:-1] + 3.0 * values[1:-2] - values[:-3]
+    count = difference.size // window
+    windows = np.abs(difference[:count * window].reshape(count, window))
+    windows = windows[np.all(np.isfinite(windows), axis=1)]
+    if len(windows) < minimum_windows:
+        return None
+    medians = np.median(windows, axis=1)
+    return float(1.4826 * np.percentile(medians, 30) / math.sqrt(20.0))
+
+
+def speed_for_noise(noise, low, high, nominal, minimum):
+    """Interpolate linearly between the nominal and the minimum speed."""
+    if high <= low:
+        raise ValueError('high_noise_std_m must exceed low_noise_std_m')
+    fraction = min(1.0, max(0.0, (noise - low) / (high - low)))
+    return nominal + fraction * (minimum - nominal)
 
 
 class LidarNoiseAdaptivePlanner(Node):
-    def __init__(self):
+    """
+    Publish ``/uav/speed_limit`` from the measured lidar noise.
+
+    If ``target_node_name`` is set (for example ``controller_server``), the same
+    limit is also written to that Nav2 controller's ``target_parameter``.
+    """
+
+    def __init__(self) -> None:
+        """Declare the thresholds and connect the scan."""
         super().__init__('lidar_noise_adaptive_planner')
+        self.declare_parameter('low_noise_std_m', 0.03)
+        self.declare_parameter('high_noise_std_m', 0.15)
+        self.declare_parameter('nominal_speed_mps', 8.0)
+        self.declare_parameter('minimum_speed_mps', 4.0)
+        self.declare_parameter('smoothing', 0.2)
+        self.declare_parameter('target_node_name', '')
+        self.declare_parameter('target_parameter', 'FollowPath.max_vel_x')
 
-        # Ποιο node του Nav2 θα πειράζουμε
-        # Συνήθως: /controller_server
-        self.target_node_name = self.declare_parameter(
-            'target_node_name', 'controller_server'
-        ).get_parameter_value().string_value
+        def number(name):
+            return float(self.get_parameter(name).value)
 
-        # Τι params θα αλλάζουμε (ονομα Nav2 παραμέτρων)
-        # Αυτά είναι παραδείγματα, προσαρμόζεις στα δικά σου nav2_params.yaml
-        self.param_low_noise = {
-            'FollowPath.max_vel_x': 0.22,
-            'FollowPath.acc_lim_x': 2.5,
-        }
-        self.param_high_noise = {
-            'FollowPath.max_vel_x': 0.10,
-            'FollowPath.acc_lim_x': 1.0,
-        }
+        self.low, self.high = number('low_noise_std_m'), number('high_noise_std_m')
+        self.nominal, self.minimum = number('nominal_speed_mps'), number('minimum_speed_mps')
+        self.smoothing = min(1.0, max(0.01, number('smoothing')))
+        speed_for_noise(0.0, self.low, self.high, self.nominal, self.minimum)
 
-        # Thresholds για variance
-        self.low_noise_threshold = self.declare_parameter(
-            'low_noise_threshold', 0.01
-        ).get_parameter_value().double_value
-        self.high_noise_threshold = self.declare_parameter(
-            'high_noise_threshold', 0.05
-        ).get_parameter_value().double_value
+        self.noise = None
+        self.announced = None
+        self.speed_pub = self.create_publisher(Float64, '/uav/speed_limit', 10)
+        self.noise_pub = self.create_publisher(Float64, '/uav/lidar_noise_std', 10)
+        self.create_subscription(LaserScan, '/scan', self._scan, qos_profile_sensor_data)
 
-        # Laser subscriber
-        self.scan_sub = self.create_subscription(
-            LaserScan,
-            '/scan',        # αν είναι άλλο topic στο sim σου, άλλαξέ το
-            self.scan_callback,
-            10
+        self.target_parameter = str(self.get_parameter('target_parameter').value)
+        target = str(self.get_parameter('target_node_name').value)
+        self.client = (
+            self.create_client(SetParameters, f'/{target}/set_parameters') if target else None
         )
 
-        # Client για set_parameters στο Nav2 controller_server
-        service_name = f'/{self.target_node_name}/set_parameters'
-        self.param_client = self.create_client(SetParameters, service_name)
-
-        self.get_logger().info(
-            f'Adaptive planner node started. Will reconfigure: {self.target_node_name}'
-        )
-
-        # Κατάσταση θορύβου: 'low', 'medium', 'high'
-        self.current_noise_state: Optional[str] = None
-
-    def scan_callback(self, msg: LaserScan):
-        # Φιλτράρουμε inf / NaN
-        ranges = [r for r in msg.ranges if math.isfinite(r)]
-        if len(ranges) < 5:
+    def _scan(self, msg: LaserScan) -> None:
+        measured = range_noise_std(msg.ranges)
+        if measured is None:
             return
-
-        # Υπολογισμός variance
-        try:
-            var = statistics.pvariance(ranges)
-        except statistics.StatisticsError:
-            return
-
-        # Πολύ απλό noise metric: μόνο variance
-        noise_level = var
-
-        # Κατάσταση θορύβου
-        if noise_level < self.low_noise_threshold:
-            noise_state = 'low'
-        elif noise_level > self.high_noise_threshold:
-            noise_state = 'high'
-        else:
-            noise_state = 'medium'
-
-        # Log ανά κάποια scans
-        self.get_logger().debug(
-            f'Noise metric: {noise_level:.4f}, state={noise_state}'
-        )
-
-        # Αν δεν αλλάζει state, δεν κάνουμε τίποτα
-        if noise_state == self.current_noise_state:
-            return
-
-        # Αν αλλάζει, κάνουμε update Nav2 params
-        self.current_noise_state = noise_state
-        if noise_state == 'low':
+        if self.noise is None:
+            self.noise = measured
+        self.noise += self.smoothing * (measured - self.noise)
+        speed = speed_for_noise(self.noise, self.low, self.high, self.nominal, self.minimum)
+        self.noise_pub.publish(Float64(data=self.noise))
+        self.speed_pub.publish(Float64(data=speed))
+        if self.announced is None or abs(speed - self.announced) > 0.5:
+            self.announced = speed
             self.get_logger().info(
-                f'Noise LOW ({noise_level:.4f}) → applying low-noise params.'
+                f'Lidar noise {self.noise:.3f} m -> speed limit {speed:.1f} m/s'
             )
-            self.apply_params(self.param_low_noise)
-        elif noise_state == 'high':
-            self.get_logger().info(
-                f'Noise HIGH ({noise_level:.4f}) → applying high-noise params.'
-            )
-            self.apply_params(self.param_high_noise)
-        else:
-            # medium: μπορείς να βάλεις κάτι ενδιάμεσο ή τίποτα
-            self.get_logger().info(
-                f'Noise MEDIUM ({noise_level:.4f}) → keeping current params.'
-            )
+            self._set_controller_speed(speed)
 
-    def apply_params(self, param_dict):
-        # Περιμένουμε να υπάρχει το service
-        if not self.param_client.wait_for_service(timeout_sec=1.0):
-            self.get_logger().warn(
-                f'SetParameters service for {self.target_node_name} not available.'
-            )
+    def _set_controller_speed(self, speed) -> None:
+        if self.client is None:
             return
+        if not self.client.service_is_ready():
+            self.get_logger().warning('Target controller is not available.')
+            return
+        request = SetParameters.Request()
+        value = ParameterValue(type=ParameterType.PARAMETER_DOUBLE, double_value=speed)
+        request.parameters = [Parameter(name=self.target_parameter, value=value)]
+        self.client.call_async(request).add_done_callback(self._parameters_set)
 
-        req = SetParameters.Request()
-        for full_name, value in param_dict.items():
-            # Τα plugins του DWB είναι κάτω από FollowPath.
-            # Στο YAML αυτό αντιστοιχεί σε key τύπου:
-            # controller_server:
-            #   ros__parameters:
-            #     FollowPath:
-            #       max_vel_x: ...
-            # Εδώ δίνουμε το "FollowPath.max_vel_x" κλπ.
-            param_msg = Parameter()
-            param_msg.name = full_name
-            param_value = ParameterValue()
-            param_value.type = ParameterValue.TYPE_DOUBLE
-            param_value.double_value = float(value)
-            param_msg.value = param_value
-            req.parameters.append(param_msg)
-
-        future = self.param_client.call_async(req)
-
-        def callback(fut):
-            if fut.result() is not None:
-                self.get_logger().info(
-                    f'Updated parameters on {self.target_node_name}: {param_dict}'
-                )
-            else:
-                self.get_logger().warn('Failed to set parameters.')
-
-        future.add_done_callback(callback)
+    def _parameters_set(self, future) -> None:
+        results = future.result().results if future.exception() is None else []
+        if not results or not all(result.successful for result in results):
+            self.get_logger().warning('The target controller rejected the speed limit.')
 
 
-def main(args=None):
+def main(args=None) -> None:
+    """Run the adaptive speed node."""
     rclpy.init(args=args)
     node = LidarNoiseAdaptivePlanner()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

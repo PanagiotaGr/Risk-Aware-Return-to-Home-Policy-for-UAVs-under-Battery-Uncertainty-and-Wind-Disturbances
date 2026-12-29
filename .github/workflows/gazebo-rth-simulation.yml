@@ -1,0 +1,39 @@
+name: gazebo-rth-simulation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["src/**", "risk_rth/**", "scripts/gazebo/**", ".github/workflows/gazebo-rth-simulation.yml"]
+  workflow_dispatch:
+
+jobs:
+  closed-loop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: scripts/gazebo/environment.yml
+      - name: Build and test
+        shell: bash -el {0}
+        run: RUN_TESTS=true scripts/gazebo/build.sh
+      - name: Fly the closed loop and require safe landings
+        shell: bash -el {0}
+        run: |
+          source install/setup.bash
+          python scripts/gazebo/run_experiments.py \
+            --scenarios nominal headwind_return alternate_site \
+            --policies risk_aware --seeds 7 --rtf 3
+          python - <<'PY'
+          import json
+          rows = json.load(open("results/gazebo/experiments/report.json"))["summary"]
+          assert all(row["safe_landings"] == row["flights"] for row in rows), rows
+          PY
+      - name: Upload flight records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gazebo-flights
+          path: results/gazebo

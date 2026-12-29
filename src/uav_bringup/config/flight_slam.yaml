@@ -13,7 +13,8 @@ uav_planner:
     seed: 7
     # Deliberately trigger direct RTL while the short round trip remains feasible.
     safe_return_threshold: 0.9925
-    minimum_reserve_wh: 0.5
+    # battery.reserve_soc already holds the reserve; a larger value here skips RETURN_HOME.
+    minimum_reserve_wh: 0.0
     mc_samples: 512
     home_x_m: 0.0
     home_y_m: 0.0

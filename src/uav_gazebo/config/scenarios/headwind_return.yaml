@@ -1,0 +1,6 @@
+# Tailwind outbound, headwind home: a fixed battery threshold is misled here.
+mission_manager:
+  waypoints_ne_m: [600.0, 0.0]
+wind_field:
+  mean_north_mps: 4.0
+  mean_east_mps: 0.0

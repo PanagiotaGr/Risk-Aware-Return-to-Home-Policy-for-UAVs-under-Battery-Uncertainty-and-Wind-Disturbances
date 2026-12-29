@@ -1,0 +1,6 @@
+# Short survey in light wind. The mission should finish without a recovery.
+mission_manager:
+  waypoints_ne_m: [180.0, 0.0, 180.0, 90.0, 60.0, 90.0]
+wind_field:
+  mean_north_mps: 1.0
+  mean_east_mps: 0.5

@@ -12,7 +12,8 @@ uav_planner:
     decision_period_s: 0.5
     seed: 11
     safe_return_threshold: 0.95
-    minimum_reserve_wh: 1.0
+    # battery.reserve_soc already holds the reserve; a larger value here skips RETURN_HOME.
+    minimum_reserve_wh: 0.0
     mc_samples: 512
     home_x_m: 0.0
     home_y_m: 0.0

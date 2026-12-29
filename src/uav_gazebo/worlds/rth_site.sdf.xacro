@@ -1,0 +1,268 @@
+<?xml version="1.0"?>
+<!--
+  Return-to-home test site. Gazebo uses ENU: x = east, y = north, z = up.
+  Everything is built from primitives, so no model download is needed.
+  The quadrotor inertia and rotor constants follow the Gazebo X3 example.
+-->
+<sdf version="1.9" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="capacity_wh" default="10.0"/>
+  <xacro:arg name="health" default="1.0"/>
+  <xacro:arg name="initial_soc" default="1.0"/>
+  <xacro:arg name="real_time_factor" default="1.0"/>
+  <xacro:arg name="lidar" default="false"/>
+  <xacro:arg name="lidar_noise_std" default="0.01"/>
+  <xacro:arg name="camera" default="false"/>
+  <xacro:arg name="alternate_north" default="0.0"/>
+  <xacro:arg name="alternate_east" default="0.0"/>
+  <xacro:arg name="has_alternate" default="false"/>
+  <xacro:property name="use_rendering" value="${'$(arg lidar)' == 'true' or '$(arg camera)' == 'true'}"/>
+
+  <xacro:macro name="paint" params="rgb">
+    <material><ambient>${rgb} 1</ambient><diffuse>${rgb} 1</diffuse><specular>0.1 0.1 0.1 1</specular></material>
+  </xacro:macro>
+
+  <xacro:macro name="block" params="name north east sx sy sz rgb">
+    <model name="${name}">
+      <static>true</static>
+      <pose>${east} ${north} ${sz / 2.0} 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>${sx} ${sy} ${sz}</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>${sx} ${sy} ${sz}</size></box></geometry><xacro:paint rgb="${rgb}"/></visual>
+      </link>
+    </model>
+  </xacro:macro>
+
+  <xacro:macro name="tree" params="name north east">
+    <model name="${name}">
+      <static>true</static>
+      <pose>${east} ${north} 0 0 0 0</pose>
+      <link name="link">
+        <visual name="trunk"><pose>0 0 1.5 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>3</length></cylinder></geometry><xacro:paint rgb="0.35 0.22 0.12"/></visual>
+        <visual name="crown"><pose>0 0 4.6 0 0 0</pose><geometry><sphere><radius>2.2</radius></sphere></geometry><xacro:paint rgb="0.13 0.38 0.16"/></visual>
+      </link>
+    </model>
+  </xacro:macro>
+
+  <xacro:macro name="pad" params="name north east rgb">
+    <model name="${name}">
+      <static>true</static>
+      <pose>${east} ${north} 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="disc"><geometry><cylinder><radius>3</radius><length>0.01</length></cylinder></geometry><xacro:paint rgb="${rgb}"/></visual>
+        <visual name="centre"><pose>0 0 0.006 0 0 0</pose><geometry><cylinder><radius>1</radius><length>0.01</length></cylinder></geometry><xacro:paint rgb="0.95 0.95 0.95"/></visual>
+      </link>
+    </model>
+  </xacro:macro>
+
+  <world name="rth_site">
+    <physics name="physics" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>$(arg real_time_factor)</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <xacro:if value="${use_rendering}">
+      <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+        <render_engine>ogre2</render_engine>
+      </plugin>
+    </xacro:if>
+
+    <scene>
+      <ambient>0.55 0.57 0.62 1</ambient>
+      <background>0.62 0.76 0.90 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>0.95 0.93 0.86 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.3 -0.9</direction>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>2000 2000</size></plane></geometry></collision>
+        <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>2000 2000</size></plane></geometry><xacro:paint rgb="0.42 0.52 0.33"/></visual>
+      </link>
+    </model>
+    <model name="service_road">
+      <static>true</static>
+      <pose>0 300 0.001 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>5 700 0.002</size></box></geometry><xacro:paint rgb="0.30 0.31 0.33"/></visual></link>
+    </model>
+
+    <xacro:pad name="home_pad" north="0" east="0" rgb="0.15 0.55 0.25"/>
+    <xacro:if value="$(arg has_alternate)">
+      <xacro:pad name="alternate_pad" north="$(arg alternate_north)" east="$(arg alternate_east)" rgb="0.90 0.55 0.10"/>
+    </xacro:if>
+
+    <!-- Solid buildings stay at least 18 m away from the scripted routes. -->
+    <xacro:block name="depot" north="40" east="-28" sx="16" sy="24" sz="16" rgb="0.72 0.68 0.62"/>
+    <xacro:block name="office" north="115" east="-26" sx="14" sy="18" sz="22" rgb="0.55 0.62 0.70"/>
+    <xacro:block name="plant" north="235" east="-32" sx="22" sy="30" sz="18" rgb="0.66 0.45 0.36"/>
+    <xacro:block name="tower" north="330" east="-28" sx="9" sy="9" sz="30" rgb="0.80 0.80 0.82"/>
+    <xacro:block name="warehouse" north="430" east="-30" sx="20" sy="36" sz="15" rgb="0.60 0.60 0.52"/>
+    <xacro:block name="silo" north="545" east="26" sx="10" sy="10" sz="24" rgb="0.85 0.82 0.74"/>
+    <xacro:tree name="tree_0" north="18" east="12"/>
+    <xacro:tree name="tree_1" north="62" east="14"/>
+    <xacro:tree name="tree_2" north="88" east="-12"/>
+    <xacro:tree name="tree_3" north="165" east="13"/>
+    <xacro:tree name="tree_4" north="190" east="-14"/>
+    <xacro:tree name="tree_5" north="285" east="-13"/>
+    <xacro:tree name="tree_6" north="375" east="12"/>
+    <xacro:tree name="tree_7" north="480" east="14"/>
+
+    <xacro:macro name="rotor" params="index x y direction">
+      <link name="rotor_${index}">
+        <pose>${x} ${y} 0.023 0 0 0</pose>
+        <inertial>
+          <mass>0.005</mass>
+          <inertia><ixx>9.75e-07</ixx><iyy>4.17041e-05</iyy><izz>4.26041e-05</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <visual name="disc">
+          <transparency>0.35</transparency>
+          <geometry><cylinder><radius>0.11</radius><length>0.006</length></cylinder></geometry>
+          <xacro:paint rgb="${'0.9 0.25 0.15' if x &gt; 0 else '0.15 0.15 0.17'}"/>
+        </visual>
+        <visual name="blade">
+          <geometry><box><size>0.21 0.02 0.008</size></box></geometry>
+          <xacro:paint rgb="0.95 0.95 0.95"/>
+        </visual>
+      </link>
+      <joint name="rotor_${index}_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>rotor_${index}</child>
+        <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+      </joint>
+    </xacro:macro>
+
+    <xacro:macro name="motor" params="index direction">
+      <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>uav</robotNamespace>
+        <jointName>rotor_${index}_joint</jointName>
+        <linkName>rotor_${index}</linkName>
+        <turningDirection>${direction}</turningDirection>
+        <timeConstantUp>0.0125</timeConstantUp>
+        <timeConstantDown>0.025</timeConstantDown>
+        <maxRotVelocity>1000.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.016</momentConstant>
+        <commandSubTopic>command/motor_speed</commandSubTopic>
+        <actuator_number>${index}</actuator_number>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <motorSpeedPubTopic>motor_speed/${index}</motorSpeedPubTopic>
+        <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+        <motorType>velocity</motorType>
+      </plugin>
+    </xacro:macro>
+
+    <xacro:macro name="rotor_config" params="index direction">
+      <rotor>
+        <jointName>rotor_${index}_joint</jointName>
+        <forceConstant>8.54858e-06</forceConstant>
+        <momentConstant>0.016</momentConstant>
+        <direction>${direction}</direction>
+      </rotor>
+    </xacro:macro>
+
+    <model name="uav">
+      <pose>0 0 0.06 0 0 ${pi / 2}</pose>
+      <link name="base_link">
+        <inertial>
+          <mass>1.5</mass>
+          <inertia><ixx>0.0347563</ixx><iyy>0.07</iyy><izz>0.0977</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="collision"><geometry><box><size>0.47 0.47 0.11</size></box></geometry></collision>
+        <visual name="body"><geometry><box><size>0.26 0.13 0.07</size></box></geometry><xacro:paint rgb="0.12 0.35 0.75"/></visual>
+        <visual name="arm_a"><pose>0 0 0 0 0 1.037</pose><geometry><box><size>0.51 0.025 0.02</size></box></geometry><xacro:paint rgb="0.1 0.1 0.1"/></visual>
+        <visual name="arm_b"><pose>0 0 0 0 0 -1.037</pose><geometry><box><size>0.51 0.025 0.02</size></box></geometry><xacro:paint rgb="0.1 0.1 0.1"/></visual>
+        <visual name="skid_l"><pose>0 0.12 -0.045 0 0 0</pose><geometry><box><size>0.3 0.015 0.015</size></box></geometry><xacro:paint rgb="0.1 0.1 0.1"/></visual>
+        <visual name="skid_r"><pose>0 -0.12 -0.045 0 0 0</pose><geometry><box><size>0.3 0.015 0.015</size></box></geometry><xacro:paint rgb="0.1 0.1 0.1"/></visual>
+        <sensor name="imu" type="imu">
+          <always_on>true</always_on><update_rate>50</update_rate><topic>/uav/imu</topic>
+          <gz_frame_id>base_link</gz_frame_id>
+        </sensor>
+        <xacro:if value="$(arg lidar)">
+          <sensor name="lidar" type="gpu_lidar">
+            <pose>0 0 0.07 0 0 0</pose>
+            <always_on>true</always_on><update_rate>10</update_rate><topic>/uav/scan</topic>
+            <gz_frame_id>base_link</gz_frame_id>
+            <lidar>
+              <scan><horizontal><samples>360</samples><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
+              <range><min>0.4</min><max>60</max></range>
+              <noise><type>gaussian</type><mean>0</mean><stddev>$(arg lidar_noise_std)</stddev></noise>
+            </lidar>
+          </sensor>
+        </xacro:if>
+        <xacro:if value="$(arg camera)">
+          <sensor name="chase_camera" type="camera">
+            <pose>-2.6 0 1.1 0 0.30 0</pose>
+            <always_on>true</always_on><update_rate>10</update_rate><topic>/uav/chase_camera</topic>
+            <gz_frame_id>base_link</gz_frame_id>
+            <camera>
+              <horizontal_fov>1.25</horizontal_fov>
+              <image><width>960</width><height>540</height><format>R8G8B8</format></image>
+              <clip><near>0.1</near><far>700</far></clip>
+            </camera>
+          </sensor>
+        </xacro:if>
+      </link>
+      <xacro:rotor index="0" x="0.13" y="-0.22" direction="ccw"/>
+      <xacro:rotor index="1" x="-0.13" y="0.20" direction="ccw"/>
+      <xacro:rotor index="2" x="0.13" y="0.22" direction="cw"/>
+      <xacro:rotor index="3" x="-0.13" y="-0.20" direction="cw"/>
+
+      <xacro:motor index="0" direction="ccw"/>
+      <xacro:motor index="1" direction="ccw"/>
+      <xacro:motor index="2" direction="cw"/>
+      <xacro:motor index="3" direction="cw"/>
+
+      <plugin filename="gz-sim-multicopter-control-system" name="gz::sim::systems::MulticopterVelocityControl">
+        <robotNamespace>uav</robotNamespace>
+        <commandSubTopic>cmd_vel</commandSubTopic>
+        <enableSubTopic>motor_gate</enableSubTopic>
+        <comLinkName>base_link</comLinkName>
+        <velocityGain>2.7 2.7 2.7</velocityGain>
+        <attitudeGain>2 3 0.15</attitudeGain>
+        <angularRateGain>0.4 0.52 0.18</angularRateGain>
+        <maximumLinearAcceleration>5 5 4</maximumLinearAcceleration>
+        <rotorConfiguration>
+          <xacro:rotor_config index="0" direction="1"/>
+          <xacro:rotor_config index="1" direction="1"/>
+          <xacro:rotor_config index="2" direction="-1"/>
+          <xacro:rotor_config index="3" direction="-1"/>
+        </rotorConfiguration>
+      </plugin>
+
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <dimensions>3</dimensions>
+        <odom_topic>/uav/odom</odom_topic>
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>base_link</robot_base_frame>
+        <odom_publish_frequency>30</odom_publish_frequency>
+      </plugin>
+
+      <plugin filename="uav_plant_system" name="uav_gazebo::UavPlantSystem">
+        <link_name>base_link</link_name>
+        <rotor_joint>rotor_0_joint</rotor_joint>
+        <rotor_joint>rotor_1_joint</rotor_joint>
+        <rotor_joint>rotor_2_joint</rotor_joint>
+        <rotor_joint>rotor_3_joint</rotor_joint>
+        <!-- momentConstant * motorConstant of the motor model above. -->
+        <torque_coefficient>1.3677728e-7</torque_coefficient>
+        <rotor_velocity_slowdown>10</rotor_velocity_slowdown>
+        <capacity_wh>$(arg capacity_wh)</capacity_wh>
+        <health>$(arg health)</health>
+        <initial_soc>$(arg initial_soc)</initial_soc>
+        <efficiency>0.85</efficiency>
+        <avionics_w>10</avionics_w>
+        <drag_coefficient>0.025</drag_coefficient>
+      </plugin>
+    </model>
+  </world>
+</sdf>
