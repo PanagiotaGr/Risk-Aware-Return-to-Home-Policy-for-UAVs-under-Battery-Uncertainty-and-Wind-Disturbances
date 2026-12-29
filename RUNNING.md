@@ -22,6 +22,15 @@ python scripts/run_experiment.py \
   --output-dir results/verification/nominal
 ```
 
+## Realistic PX4 simulation
+
+```bash
+scripts/px4/setup.sh
+scripts/px4/fly.sh headwind_return gui:=true
+```
+
+See `docs/PX4_REALISTIC_SIMULATION.md`, which also covers Windows (WSL2).
+
 ## Native ROS 2 / Gazebo simulation (no PX4)
 
 ```bash

@@ -109,7 +109,23 @@ on `/uav/measured_replay/recorded_path` with Transient Local durability.
 The path represents logged positions, not estimated SLAM poses or aircraft
 attitude. No original source CSV is committed.
 
-## Closed-loop Gazebo simulation — ROS 2, no PX4 needed
+## Realistic PX4 simulation
+
+[![PX4 x500 returning home in the Gazebo valley](assets/readme/px4_x500_return_home.gif)](assets/readme/px4_x500_return_home.mp4)
+
+*Complete simulated flight, sped up: takeoff, risk-triggered return 318 m out, landing at home with 15 % battery.*
+
+**[Full-size video (MP4)](assets/readme/px4_x500_return_home.mp4)** · [Install and fly, Windows included](docs/PX4_REALISTIC_SIMULATION.md) · [Flight records](evidence/px4_x500/flights.json)
+
+The real PX4 v1.17 autopilot flies the x500 in Gazebo with simulated GPS, IMU, wind and a battery
+drained by rotor speed. The risk-aware supervisor of this repository decides when to turn back.
+
+```bash
+scripts/px4/setup.sh                              # one time
+scripts/px4/fly.sh headwind_return gui:=true
+```
+
+## Lightweight Gazebo simulation — ROS 2, no PX4 needed
 
 [![Simulated return to home in Gazebo](assets/readme/gazebo_rth_flight.gif)](assets/readme/gazebo_rth_flight.mp4)
 

@@ -1,0 +1,40 @@
+# PX4 x500 in the valley world. `common` applies to every scenario below.
+common:
+  plant: {capacity_wh: 16.0, health: 1.0, initial_soc: 1.0}
+  mission_manager:
+    altitude_m: 18.0
+    cruise_airspeed_mps: 8.0
+    max_ground_speed_mps: 10.0
+  wind_field:
+    gust_std_mps: 0.6
+    gust_time_s: 6.0
+    measurement_std_mps: 0.4
+    estimate_window_s: 8.0
+  battery_estimator: {gauge_noise_std: 0.02, gauge_period_s: 1.0, health_std: 0.04}
+  planner:
+    decision_period_s: 0.5
+    safe_return_threshold: 0.95
+    minimum_reserve_wh: 0.0
+    turnaround_time_s: 2.5
+    turnaround_energy_wh: 0.55
+    mc_samples: 512
+    battery.reserve_soc: 0.12
+    battery.health: 1.0
+    energy.base_wh_per_m: 0.0106
+    energy.airspeed_mps: 8.0
+    energy.headwind_gain: 0.25
+    energy.crosswind_gain: 0.03
+    energy.safety_factor: 1.15
+  baseline: {threshold_soc: 0.30, max_distance_m: 350.0}
+
+scenarios:
+  nominal:
+    mission_manager: {waypoints_ne_m: [160.0, 0.0, 160.0, 10.0, 40.0, 10.0]}
+    wind_field: {mean_north_mps: 1.0, mean_east_mps: 0.5}
+  headwind_return:
+    mission_manager: {waypoints_ne_m: [445.0, 0.0]}
+    wind_field: {mean_north_mps: 4.0, mean_east_mps: 0.0}
+  alternate_site:
+    mission_manager: {waypoints_ne_m: [445.0, 0.0]}
+    wind_field: {mean_north_mps: 4.0, mean_east_mps: 0.0}
+    planner: {alternate_sites: "field:230.0:35.0"}

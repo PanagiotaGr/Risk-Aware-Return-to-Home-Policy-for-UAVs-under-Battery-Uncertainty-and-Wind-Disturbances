@@ -50,7 +50,7 @@ class VideoRecorder(Node):
             self.create_subscription(
                 kind, topic, lambda msg, key=name: self.latest.__setitem__(key, msg), 10
             )
-        self.create_subscription(Image, "/uav/chase_camera", self.on_frame, 100)
+        self.create_subscription(Image, options.topic, self.on_frame, 100)
 
     def on_frame(self, msg: Image) -> None:
         if msg.encoding != "rgb8":
@@ -88,7 +88,7 @@ class VideoRecorder(Node):
         ]
         if decision is not None:
             # A recovery is latched, so later supervisor output no longer steers.
-            text = "Recovery latched" if recovering else decision.action.replace("_", " ").title()
+            text = "Return latched" if recovering else decision.action.replace("_", " ").title()
             if math.isfinite(decision.probability_safe_return):
                 text += f"    P(safe) {decision.probability_safe_return:.2f}"
             lines.append(text)
@@ -127,6 +127,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", help="MP4 file to write")
     parser.add_argument("--fps", type=int, default=40, help="the camera runs at 10 Hz: 40 is 4x")
+    parser.add_argument("--topic", default="/uav/chase_camera", help="camera image topic")
     parser.add_argument("--map-span-m", type=float, default=450.0)
     options = parser.parse_args()
     rclpy.init()

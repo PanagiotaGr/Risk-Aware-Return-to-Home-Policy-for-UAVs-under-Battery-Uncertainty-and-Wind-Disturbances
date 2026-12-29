@@ -108,6 +108,16 @@ class MissionLogic:
             self.phase = 'POWER_LOST'
             self._settled_s = 0.0
 
+    def touchdown(self, position) -> None:
+        """Finish the flight after an external autopilot has landed and disarmed."""
+        if self.phase != 'LANDING':
+            return
+        on_target = math.dist(self._target, position[:2]) < self.config.site_tolerance_m
+        if self._landing_outcome == 'EMERGENCY_LANDED' or on_target:
+            self._finish(self._landing_outcome)
+        else:
+            self._finish('OFF_SITE_LANDED')
+
     def apply_decision(self, action, destination=None, destination_name='') -> bool:
         """Apply one supervisor decision. Return True if the phase changed."""
         if self.phase not in ('TAKEOFF', 'MISSION', 'HOLD', 'RETURN_HOME', 'DIVERT'):
@@ -170,8 +180,9 @@ class MissionLogic:
         if self.phase in ('IDLE', 'FINISHED'):
             return Command()
         if self.phase == 'POWER_LOST':
-            if height < 0.5 and math.dist(velocity, (0, 0, 0)) < 0.3:
-                self._settled_s += dt
+            # Lying still, on whatever it fell on.
+            still = math.dist(velocity, (0, 0, 0)) < 0.3
+            self._settled_s = self._settled_s + dt if still else 0.0
             if self._settled_s > 1.0:
                 self._finish('BATTERY_DEPLETED')
             return Command()
