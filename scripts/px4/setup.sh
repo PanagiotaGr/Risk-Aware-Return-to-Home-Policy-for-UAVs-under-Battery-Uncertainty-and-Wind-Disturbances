@@ -37,7 +37,8 @@ sed -i '/add_subdirectory(optical_flow)/d; s/DEPENDS OpticalFlowSystem /DEPENDS 
 
 echo "== 2/4 PX4 build"
 [[ -d "$DEPS/px4-python" ]] || python3 -m venv "$DEPS/px4-python"
-"$DEPS/px4-python/bin/python" -m pip install --quiet "empy==3.3.4" pyros-genmsg jinja2 kconfiglib \
+# Without PYTHONPATH, or pip skips packages that only the ROS environment has.
+env -u PYTHONPATH "$DEPS/px4-python/bin/python" -m pip install --quiet "empy==3.3.4" pyros-genmsg jinja2 kconfiglib \
   jsonschema future toml pyyaml numpy packaging setuptools
 (
   unset PYTHONPATH
