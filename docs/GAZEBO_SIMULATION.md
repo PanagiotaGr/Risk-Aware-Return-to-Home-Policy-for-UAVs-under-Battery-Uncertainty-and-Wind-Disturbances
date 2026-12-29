@@ -50,6 +50,8 @@ ros2 service call /uav/mission/return_home std_srvs/srv/Trigger
 ros2 service call /uav/mission/land_now std_srvs/srv/Trigger
 ```
 
+![RViz2 during an `alternate_site` flight, diverting to the orange landing site](../assets/readme/gazebo_rth_rviz.png)
+
 ## Architecture
 
 ```mermaid

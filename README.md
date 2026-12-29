@@ -111,9 +111,11 @@ attitude. No original source CSV is committed.
 
 ## Closed-loop Gazebo simulation — ROS 2, no PX4 needed
 
-[![Simulated return to home in Gazebo](assets/readme/gazebo_rth_flight.png)](assets/readme/gazebo_rth_flight.mp4)
+[![Simulated return to home in Gazebo](assets/readme/gazebo_rth_flight.gif)](assets/readme/gazebo_rth_flight.mp4)
 
-**[Watch the simulated flight (MP4)](assets/readme/gazebo_rth_flight.mp4)** · [Guide](docs/GAZEBO_SIMULATION.md) · [Results of 36 flights](evidence/gazebo_simulation/report.json)
+*One complete simulated flight (`headwind_return`, risk-aware policy, seed 7), about 8x speed. Blue is the way out, orange the way home.*
+
+**[Full-size video (MP4)](assets/readme/gazebo_rth_flight.mp4)** · [Guide](docs/GAZEBO_SIMULATION.md) · [Results of 36 flights](evidence/gazebo_simulation/report.json)
 
 Gazebo simulates the rotors, wind drag and a battery drained by rotor speed. The risk-aware
 supervisor turns the UAV back when its estimated safe-return probability falls to the threshold.
