@@ -1,0 +1,21 @@
+# ROS 2 Jazzy + Gazebo Harmonic without root, on any Linux distribution:
+#   micromamba create -f scripts/gazebo/environment.yml && micromamba activate uav-rth
+name: uav-rth
+channels:
+  - conda-forge
+  - robostack-jazzy
+dependencies:
+  - ros-jazzy-ros-base
+  - ros-jazzy-ros-gz
+  - ros-jazzy-rviz2
+  - ros-jazzy-xacro
+  - colcon-common-extensions
+  - compilers
+  - cmake
+  - make
+  - ninja
+  - pkg-config
+  - pytest
+  - matplotlib
+  - pillow
+  - ffmpeg

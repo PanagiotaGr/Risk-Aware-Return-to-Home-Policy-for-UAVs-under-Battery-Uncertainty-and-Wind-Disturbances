@@ -1,0 +1,9 @@
+# Calm departure; the wind rises to a strong headwind while the UAV is far out.
+mission_manager:
+  waypoints_ne_m: [600.0, 0.0]
+wind_field:
+  mean_north_mps: 0.5
+  mean_east_mps: 0.0
+  shift_time_s: 45.0
+  shift_north_mps: 5.5
+  shift_east_mps: 0.0

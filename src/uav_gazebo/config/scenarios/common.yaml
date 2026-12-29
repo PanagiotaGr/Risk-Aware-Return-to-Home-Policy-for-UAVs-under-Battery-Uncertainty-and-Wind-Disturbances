@@ -1,0 +1,45 @@
+# Defaults shared by every Gazebo scenario. A scenario file overrides single keys.
+# `plant` configures the simulated hardware; the other sections are ROS nodes.
+plant:
+  capacity_wh: 10.0
+  health: 1.0
+  initial_soc: 1.0
+  lidar_noise_std: 0.01
+
+mission_manager:
+  altitude_m: 12.0
+  cruise_airspeed_mps: 8.0
+  max_ground_speed_mps: 10.0
+
+wind_field:
+  gust_std_mps: 0.5
+  gust_time_s: 6.0
+  measurement_std_mps: 0.4
+  estimate_window_s: 8.0
+
+battery_estimator:
+  gauge_noise_std: 0.02
+  gauge_period_s: 1.0
+  health_std: 0.04
+
+# What the planner believes. Capacity comes from the plant's nominal rating.
+planner:
+  decision_period_s: 0.5
+  safe_return_threshold: 0.95
+  # The reserve is battery.reserve_soc. A second reserve here would make RETURN_HOME
+  # infeasible exactly where CONTINUE_MISSION ends, forcing an emergency landing.
+  minimum_reserve_wh: 0.0
+  turnaround_time_s: 2.5
+  turnaround_energy_wh: 0.35
+  mc_samples: 512
+  battery.reserve_soc: 0.10
+  battery.health: 1.0
+  energy.base_wh_per_m: 0.0068
+  energy.airspeed_mps: 8.0
+  energy.headwind_gain: 0.25
+  energy.crosswind_gain: 0.03
+  energy.safety_factor: 1.15
+
+baseline:
+  threshold_soc: 0.30
+  max_distance_m: 350.0

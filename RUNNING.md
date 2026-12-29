@@ -22,6 +22,16 @@ python scripts/run_experiment.py \
   --output-dir results/verification/nominal
 ```
 
+## Native ROS 2 / Gazebo simulation (no PX4)
+
+```bash
+scripts/gazebo/build.sh
+source install/setup.bash
+ros2 launch uav_gazebo rth.launch.py scenario:=headwind_return gui:=true
+```
+
+See `docs/GAZEBO_SIMULATION.md` for installation, scenarios, policies and limitations.
+
 ## ROS 2 / PX4 / Gazebo SITL path
 
 The integration is simulation-only and preserves the core `risk_rth` mathematical model.

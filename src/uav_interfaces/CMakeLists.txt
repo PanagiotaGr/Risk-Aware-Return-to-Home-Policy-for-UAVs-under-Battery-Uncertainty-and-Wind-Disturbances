@@ -11,6 +11,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/WindState.msg"
   "msg/RTHDecision.msg"
   "msg/MissionSupervisorDecision.msg"
+  "msg/MissionStatus.msg"
   DEPENDENCIES std_msgs
 )
 

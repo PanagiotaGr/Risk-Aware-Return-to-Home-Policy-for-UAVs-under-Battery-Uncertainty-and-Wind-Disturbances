@@ -16,10 +16,11 @@ setup(
     maintainer_email='panagiotagrosdouli@gmail.com',
     description='ROS 2 adapter for the core risk-aware mission supervisor',
     license='MIT',
-    tests_require=['pytest'],
+    extras_require={'test': ['pytest']},
     entry_points={
         'console_scripts': [
             'uav_planner = uav_planner.planner_node:main',
+            'baseline_planner = uav_planner.baseline_node:main',
         ],
     },
 )

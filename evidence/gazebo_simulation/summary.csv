@@ -1,0 +1,13 @@
+scenario,policy,flights,safe_landings,missions_completed,battery_depleted,outcomes,mean_mission_progress,mean_final_soc,mean_max_distance_m
+headwind_return,risk_aware,3,3,0,0,"{'HOME_LANDED': 3, 'BATTERY_DEPLETED': 0}",0.6038,0.1811,362.2467
+headwind_return,fixed_battery,3,0,0,3,{'BATTERY_DEPLETED': 3},1.0,0.0,598.9767
+headwind_return,deterministic_energy,3,2,0,1,"{'HOME_LANDED': 2, 'BATTERY_DEPLETED': 1}",0.7138,0.0545,428.2567
+headwind_return,rl,3,3,0,0,"{'HOME_LANDED': 3, 'BATTERY_DEPLETED': 0}",0.5943,0.1949,356.6
+nominal,risk_aware,3,3,3,0,"{'HOME_LANDED': 3, 'BATTERY_DEPLETED': 0}",1.0,0.5019,200.6667
+nominal,fixed_battery,3,3,3,0,"{'HOME_LANDED': 3, 'BATTERY_DEPLETED': 0}",1.0,0.5021,200.66
+nominal,deterministic_energy,3,3,3,0,"{'HOME_LANDED': 3, 'BATTERY_DEPLETED': 0}",1.0,0.5026,200.66
+nominal,rl,3,3,3,0,"{'HOME_LANDED': 3, 'BATTERY_DEPLETED': 0}",1.0,0.5018,200.6667
+wind_shift,risk_aware,3,0,0,0,"{'EMERGENCY_LANDED': 3, 'BATTERY_DEPLETED': 0}",0.5843,0.3396,350.6033
+wind_shift,fixed_battery,3,0,0,3,{'BATTERY_DEPLETED': 3},1.0,0.0,598.98
+wind_shift,deterministic_energy,3,0,0,3,{'BATTERY_DEPLETED': 3},0.6471,0.0,388.29
+wind_shift,rl,3,0,0,3,{'BATTERY_DEPLETED': 3},0.619,0.0,371.42

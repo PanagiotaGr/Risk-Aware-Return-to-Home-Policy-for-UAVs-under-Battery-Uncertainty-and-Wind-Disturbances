@@ -9,6 +9,7 @@ import time
 
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 
 from risk_rth.models.battery import BatteryModel
@@ -19,14 +20,8 @@ from risk_rth.planning.sequential_policy import MissionAction, SequentialRiskPol
 from risk_rth.planning.supervisor import RiskAwareMissionSupervisor
 from risk_rth.planning.telemetry_freshness import fresh_receipt
 from risk_rth.uncertainty.monte_carlo import MonteCarloRiskEstimator
-from uav_interfaces.msg import (
-    BatteryState,
-    MissionSupervisorDecision,
-    RTHDecision,
-    UavState,
-    WindState,
-)
-
+from uav_interfaces.msg import (BatteryState, MissionSupervisorDecision, RTHDecision, UavState,
+                                WindState)
 
 RECOVERY_ACTIONS = {
     MissionAction.RETURN_HOME_DIRECT,
@@ -36,6 +31,14 @@ RECOVERY_ACTIONS = {
     MissionAction.EMERGENCY_LAND,
     MissionAction.ABORT_MISSION,
 }
+
+# Vehicle sources whose inputs must stay fresh, and the battery source each expects.
+SIMULATOR_BATTERY_SOURCES = {
+    'px4_sitl': 'px4_battery_status',
+    'gazebo': 'gazebo_battery_estimate',
+}
+
+OUTBOUND_MODES = ('MISSION', 'HOLD')
 
 
 class RiskAwarePlanner(Node):
@@ -55,6 +58,10 @@ class RiskAwarePlanner(Node):
         self.declare_parameter('safe_return_threshold', 0.95)
         self.declare_parameter('minimum_reserve_wh', 5.0)
         self.declare_parameter('mc_samples', 512)
+        # Braking and turning cost distance and energy after a return is ordered.
+        # Zero keeps the assessment at the current position.
+        self.declare_parameter('turnaround_time_s', 0.0)
+        self.declare_parameter('turnaround_energy_wh', 0.0)
 
         self.declare_parameter('home_x_m', 0.0)
         self.declare_parameter('home_y_m', 0.0)
@@ -77,6 +84,10 @@ class RiskAwarePlanner(Node):
 
         self.threshold = float(self.get_parameter('safe_return_threshold').value)
         self.mc_samples = int(self.get_parameter('mc_samples').value)
+        self.turnaround_time_s = float(self.get_parameter('turnaround_time_s').value)
+        self.turnaround_energy_wh = float(self.get_parameter('turnaround_energy_wh').value)
+        if self.turnaround_time_s < 0.0 or self.turnaround_energy_wh < 0.0:
+            raise ValueError('turnaround allowances must be non-negative')
         self.home = np.array(
             [
                 float(self.get_parameter('home_x_m').value),
@@ -227,15 +238,15 @@ class RiskAwarePlanner(Node):
         )
 
     def _sitl_inputs_ready(self) -> bool:
-        """For PX4 SITL only: never evaluate energy risk using expired sensor data."""
-        if self.state is None or self.state.source != 'px4_sitl':
+        """For PX4 SITL and Gazebo: never evaluate energy risk using expired data."""
+        if self.state is None or self.state.source not in SIMULATOR_BATTERY_SOURCES:
             return True
         now = time.monotonic()
         if not fresh_receipt(self.state_received_at, now, 0.5):
             return False
         battery_ok = (
             self.battery_state is not None
-            and self.battery_state.source == 'px4_battery_status'
+            and self.battery_state.source == SIMULATOR_BATTERY_SOURCES[self.state.source]
             and math.isfinite(self.battery_state.soc)
             and 0 <= self.battery_state.soc <= 1
             and fresh_receipt(self.battery_received_at, now, 3.0)
@@ -246,6 +257,12 @@ class RiskAwarePlanner(Node):
         )
         if battery_ok and wind_ok and not self.sitl_abort_latched:
             return True
+        if self.state.source == 'gazebo':
+            # Stay silent: the mission manager returns home if decisions stop.
+            self.get_logger().warning(
+                'Skipping decision: simulator inputs are stale.', throttle_duration_sec=2.0
+            )
+            return False
         if self.state.armed and not self.sitl_abort_latched:
             self.sitl_abort_latched = True
             msg = MissionSupervisorDecision()
@@ -268,6 +285,16 @@ class RiskAwarePlanner(Node):
             self.get_logger().error(msg.reason)
         return False
 
+    def _turnaround_state(self, soc: float) -> tuple[np.ndarray, float]:
+        """Return the position and SoC from which a return ordered now would start."""
+        position = np.array([self.state.x, self.state.y], dtype=float)
+        if self.state.mission_mode not in OUTBOUND_MODES:
+            return position, soc
+        velocity = np.array([self.state.vx, self.state.vy], dtype=float)
+        projected = position + velocity * self.turnaround_time_s
+        used = self.turnaround_energy_wh / self.battery_capacity_wh
+        return projected, max(0.0, soc - used)
+
     def _evaluate(self) -> None:
         if not self._sitl_inputs_ready():
             return
@@ -278,7 +305,7 @@ class RiskAwarePlanner(Node):
         if not math.isfinite(soc):
             self.get_logger().warning('Skipping decision: battery SoC is not finite.')
             return
-        soc = min(1.0, max(0.0, soc))
+        position, soc = self._turnaround_state(min(1.0, max(0.0, soc)))
 
         now_ns = self.get_clock().now().nanoseconds
         if self.start_time_ns is None:
@@ -286,7 +313,7 @@ class RiskAwarePlanner(Node):
         time_s = max(0.0, (now_ns - self.start_time_ns) * 1e-9)
 
         decision = self.supervisor.decide(
-            position=np.array([self.state.x, self.state.y], dtype=float),
+            position=position,
             destinations=self.destinations,
             estimated_soc=soc,
             battery=self._battery_model(),
@@ -371,11 +398,12 @@ def main(args=None) -> None:
     node = RiskAwarePlanner()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

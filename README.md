@@ -109,6 +109,24 @@ on `/uav/measured_replay/recorded_path` with Transient Local durability.
 The path represents logged positions, not estimated SLAM poses or aircraft
 attitude. No original source CSV is committed.
 
+## Closed-loop Gazebo simulation — ROS 2, no PX4 needed
+
+[![Simulated return to home in Gazebo](assets/readme/gazebo_rth_flight.png)](assets/readme/gazebo_rth_flight.mp4)
+
+**[Watch the simulated flight (MP4)](assets/readme/gazebo_rth_flight.mp4)** · [Guide](docs/GAZEBO_SIMULATION.md) · [Results of 36 flights](evidence/gazebo_simulation/report.json)
+
+Gazebo simulates the rotors, wind drag and a battery drained by rotor speed. The risk-aware
+supervisor turns the UAV back when its estimated safe-return probability falls to the threshold.
+
+```bash
+micromamba create -f scripts/gazebo/environment.yml && micromamba activate uav-rth
+scripts/gazebo/build.sh && source install/setup.bash
+ros2 launch uav_gazebo rth.launch.py scenario:=headwind_return gui:=true rviz:=true
+```
+
+With a headwind on the way home, the risk-aware policy landed at home in 3 of 3 simulated flights;
+a fixed 30 % battery threshold ran out of energy in 3 of 3. This is simulation evidence only.
+
 ## 3D flight simulation — ROS 2 / PX4 / Gazebo / SLAM
 
 <!-- ROS2_MEDIA_START -->
