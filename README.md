@@ -7,7 +7,7 @@
 Research software for evaluating return-to-home (RTH) decisions for energy-constrained unmanned aerial vehicles under uncertain battery state and wind disturbances.
 
 <video controls muted loop playsinline width="100%">
-  <source src="https://github.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs-under/main/assets/readme/gazebo_rth_flight.mp4" type="video/mp4">
+  <source src="https://raw.githubusercontent.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs/main/assets/readme/gazebo_rth_flight.mp4" type="video/mp4">
   Your browser does not support embedded video. [Watch the Gazebo RTH video](assets/readme/gazebo_rth_flight.mp4).
 </video>
 
