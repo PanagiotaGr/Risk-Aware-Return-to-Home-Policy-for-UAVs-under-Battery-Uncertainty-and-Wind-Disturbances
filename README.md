@@ -7,11 +7,11 @@
 Research software for evaluating return-to-home (RTH) decisions for energy-constrained unmanned aerial vehicles under uncertain battery state and wind disturbances.
 
 <video controls muted loop playsinline width="100%">
-  <source src="https://raw.githubusercontent.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs/main/assets/readme/gazebo_rth_flight.mp4" type="video/mp4">
-  Your browser does not support embedded video. [Watch the Gazebo RTH video](assets/readme/gazebo_rth_flight.mp4).
+  <source src="https://raw.githubusercontent.com/PanagiotaGr/Risk-Aware-Return-to-Home-Policy-for-UAVs/main/assets/readme/px4_x500_return_home.mp4" type="video/mp4">
+  Your browser does not support embedded video. [Watch the latest PX4 x500 RTH video](assets/readme/px4_x500_return_home.mp4).
 </video>
 
-<p align="center"><em>Gazebo return-to-home demonstration.</em></p>
+<p align="center"><em>Latest PX4 x500 return-to-home demonstration.</em></p>
 
 > **Research scope.** This repository is a simulation and evaluation platform. It is not flight-certified software and does not provide a formal safety guarantee.
 
